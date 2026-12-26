@@ -247,7 +247,7 @@ function calcTotalH(ac) { return ac.gearH + ac.fusH + ac.finAboveCrown; }
 function calcLD(ac) { return calcFusLen(ac) / ac.fusW; }
 
 function getWheelRadiusFt(ac) {
-  const base = ac.mtow > 120000 ? 1.45 : (ac.mtow > 70000 ? 1.18 : 0.98);
+  const base = ac.mtow > 350000 ? 2.05 : (ac.mtow > 200000 ? 1.75 : (ac.mtow > 120000 ? 1.45 : (ac.mtow > 70000 ? 1.18 : 0.98)));
   return Math.min(base, ac.gearH * 0.44);
 }
 
@@ -291,14 +291,26 @@ const fmtEngines = (ac) => {
   return `${ac.engines.replace(/\s*\([^)]*\)\s*$/, '')} (${fmtThrustEa(ac.thrustEa)} ea)`;
 };
 
+function parseLayoutBlocks(layoutStr) {
+  return String(layoutStr || '2+2').split('+').map(Number).filter(n => n > 0);
+}
+
 function getPremSpec(layout, cls) {
   const isF = cls === 'F' || cls === 'FY';
+  const blocks = parseLayoutBlocks(layout);
+  const isTwinAisle = blocks.length >= 3;
   if (isF) {
-    const map = { '1+2': '1+1', '2+2': '1+1', '2+3': '1+2', '3+3': '2+2' };
-    return { pitchIn: state.premPitchF, layout: map[layout] || '1+1', code: 'F' };
+    const map = {
+      '1+2': '1+1', '2+2': '1+1', '2+3': '1+2', '3+3': '2+2',
+      '2+3+2': '1+2+1', '2+4+2': '1+2+1', '2+5+2': '1+2+1', '3+3+3': '1+2+1', '3+4+3': '1+2+1'
+    };
+    return { pitchIn: state.premPitchF, layout: map[layout] || (isTwinAisle ? '1+2+1' : '1+1'), code: 'F' };
   }
-  const map = { '1+2': '1+1', '2+2': '1+2', '2+3': '2+2', '3+3': '2+2' };
-  return { pitchIn: state.premPitchC, layout: map[layout] || '1+1', code: 'C' };
+  const map = {
+    '1+2': '1+1', '2+2': '1+2', '2+3': '2+2', '3+3': '2+2',
+    '2+3+2': '2+2+2', '2+4+2': '2+2+2', '2+5+2': '2+2+2', '3+3+3': '2+2+2', '3+4+3': '2+2+2'
+  };
+  return { pitchIn: state.premPitchC, layout: map[layout] || (isTwinAisle ? '2+2+2' : '1+1'), code: 'C' };
 }
 
 function fmtCabinModeTag() {
@@ -313,8 +325,7 @@ function calcCabinLayout(ac) {
   if (ac.isVip) {
     return { total: ac.maxPax, premPax: 0, yPax: ac.maxPax, premRows: 0, yRows: 0, premLayout: null, premPitchIn: 0, code: 'VIP', summary: `${ac.maxPax} VIP` };
   }
-  const [l, r] = ac.layout.split('+').map(Number);
-  const yAbreast = l + r;
+  const yAbreast = parseLayoutBlocks(ac.layout).reduce((s, n) => s + n, 0);
   const yPitchFt = state.seatPitch / 12;
   if (state.cabinClass === 'Y') {
     const rows = Math.min(Math.floor(ac.usableCab / yPitchFt), Math.ceil(ac.maxPax / yAbreast));
@@ -322,8 +333,7 @@ function calcCabinLayout(ac) {
     return { total, premPax: 0, yPax: total, premRows: 0, yRows: rows, premLayout: null, premPitchIn: 0, code: 'Y', summary: `${total}Y` };
   }
   const ps = getPremSpec(ac.layout, state.cabinClass);
-  const [pl, pr] = ps.layout.split('+').map(Number);
-  const pAbreast = pl + pr;
+  const pAbreast = parseLayoutBlocks(ps.layout).reduce((s, n) => s + n, 0);
   const pPitchFt = ps.pitchIn / 12;
   if (state.cabinClass === 'C' || state.cabinClass === 'F') {
     const premRows = Math.max(1, Math.min(Math.floor(ac.usableCab / pPitchFt), Math.ceil(ac.maxPax / pAbreast)));

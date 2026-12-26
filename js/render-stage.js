@@ -408,7 +408,10 @@ function renderStage() {
       stage.innerHTML = fSvg;
     } else {
 
-    const svgW = 900, svgH = 380, pxPerIn = 1.95;
+    const maxOutWIn = Math.max(acA.fusW, acB.fusW) * 12;
+    const maxOutHIn = Math.max(acA.fusH, acB.fusH) * 12;
+    const svgW = 900, svgH = 380;
+    const pxPerIn = Math.min(1.95, 340 / Math.max(170, maxOutWIn), 270 / Math.max(138, maxOutHIn));
     const drawBarrel = (ac, cx, cy) => {
       const clB = calcCabinLayout(ac);
       const hasPrem = !ac.isVip && clB.premRows > 0;
@@ -434,26 +437,40 @@ function renderStage() {
       const usableIn = Math.min(ac.cabW - 6, floorChordIn + 3.5);
 
       const calcRowGeom = (layoutStr, isPrem) => {
-        const [leftN, rightN] = layoutStr.split('+').map(Number);
-        const totalSeats = leftN + rightN;
+        const blocks = parseLayoutBlocks(layoutStr);
+        const aisleCount = Math.max(1, blocks.length - 1);
+        const totalSeats = blocks.reduce((s, n) => s + n, 0);
         let seatWIn;
         if (isPrem) {
-          if (totalSeats === 2) seatWIn = Math.min(26.5, Math.max(21.0, (usableIn - 22) / 2));
+          if (aisleCount >= 2) seatWIn = Math.min(26.0, Math.max(20.0, (usableIn - aisleCount * 20) / totalSeats));
+          else if (totalSeats === 2) seatWIn = Math.min(26.5, Math.max(21.0, (usableIn - 22) / 2));
           else if (totalSeats === 3) seatWIn = Math.min(22.5, Math.max(19.0, (usableIn - 19) / 3));
           else seatWIn = Math.min(22.0, Math.max(19.0, (usableIn - 19) / 4));
         } else {
-          seatWIn = layoutStr === '1+1' ? 23 : (ac.cabW >= 108 ? 18.5 : (ac.cabW >= 98 ? 17.8 : 17.2));
+          seatWIn = layoutStr === '1+1' ? 23 : (aisleCount >= 2 ? 17.8 : (ac.cabW >= 108 ? 18.5 : (ac.cabW >= 98 ? 17.8 : 17.2)));
         }
-        let aisleIn = Math.max(15, usableIn - totalSeats * seatWIn);
-        if (totalSeats * seatWIn + aisleIn > usableIn) {
-          seatWIn = Math.max(16.2, (usableIn - aisleIn) / totalSeats);
-          aisleIn = Math.max(15, usableIn - totalSeats * seatWIn);
+        let aisleIn = Math.max(15, (usableIn - totalSeats * seatWIn) / aisleCount);
+        if (totalSeats * seatWIn + aisleCount * aisleIn > usableIn) {
+          seatWIn = Math.max(16.0, (usableIn - aisleCount * 15) / totalSeats);
+          aisleIn = Math.max(15, (usableIn - totalSeats * seatWIn) / aisleCount);
         }
         const seatW = seatWIn * pxPerIn;
         const aisleW = aisleIn * pxPerIn;
-        const leftStartX = cx - (usableIn * pxPerIn) / 2;
-        const rightStartX = cx + (usableIn * pxPerIn) / 2 - rightN * seatW;
-        return { leftN, rightN, seatWIn, aisleIn, seatW, aisleW, leftStartX, rightStartX, seatH: isPrem ? 44 : 38 };
+        const rowPx = totalSeats * seatW + aisleCount * aisleW;
+        const startX = cx - rowPx / 2;
+        const blockStarts = [];
+        const aisles = [];
+        let cursor = startX;
+        for (let i = 0; i < blocks.length; i++) {
+          blockStarts.push(cursor);
+          cursor += blocks[i] * seatW;
+          if (i < blocks.length - 1) {
+            aisles.push({ left: cursor, right: cursor + aisleW, center: cursor + aisleW / 2 });
+            cursor += aisleW;
+          }
+        }
+        const seatHPx = Math.round((isPrem ? 22.5 : 19.5) * pxPerIn);
+        return { blocks, aisleCount, aisles, blockStarts, leftN: blocks[0], seatWIn, aisleIn, seatW, aisleW, leftStartX: startX, rightStartX: blockStarts[blocks.length - 1], seatH: seatHPx };
       };
 
       const drawRow = (g, isPrem, isDashedBg) => {
@@ -462,17 +479,20 @@ function renderStage() {
         const fillOp = isDashedBg ? 0.11 : (isPrem ? 0.34 : 0.30);
         const strokeW = isDashedBg ? 1.35 : (isPrem ? 1.45 : 1.3);
         let sSvg = '';
+        const armH = Math.max(6, Math.round(g.seatH * 0.23));
+        const armY = floorY - Math.round(g.seatH * 0.39);
         const drawOne = (x) => {
           let out = `<rect x="${(x + 1.2).toFixed(1)}" y="${(floorY - g.seatH).toFixed(1)}" width="${(g.seatW - 2.4).toFixed(1)}" height="${g.seatH}" rx="${isPrem ? 5 : 4}" fill="${col}" fill-opacity="${fillOp}" stroke="${col}" stroke-width="${strokeW}"${dashAttr}/>`;
           if (isPrem && !isDashedBg) {
             out += `<rect x="${(x + g.seatW * 0.18).toFixed(1)}" y="${(floorY - g.seatH - 4).toFixed(1)}" width="${(g.seatW * 0.64).toFixed(1)}" height="6" rx="2.5" fill="${col}" fill-opacity="0.55" stroke="${col}" stroke-width="1"/>`;
-            out += `<rect x="${(x + 1.2).toFixed(1)}" y="${(floorY - 17).toFixed(1)}" width="3.5" height="10" rx="1.5" fill="${col}" fill-opacity="0.7"/>`;
-            out += `<rect x="${(x + g.seatW - 4.7).toFixed(1)}" y="${(floorY - 17).toFixed(1)}" width="3.5" height="10" rx="1.5" fill="${col}" fill-opacity="0.7"/>`;
+            out += `<rect x="${(x + 1.2).toFixed(1)}" y="${armY.toFixed(1)}" width="3.5" height="${armH}" rx="1.5" fill="${col}" fill-opacity="0.7"/>`;
+            out += `<rect x="${(x + g.seatW - 4.7).toFixed(1)}" y="${armY.toFixed(1)}" width="3.5" height="${armH}" rx="1.5" fill="${col}" fill-opacity="0.7"/>`;
           }
           return out;
         };
-        for (let i = 0; i < g.leftN; i++) sSvg += drawOne(g.leftStartX + i * g.seatW);
-        for (let i = 0; i < g.rightN; i++) sSvg += drawOne(g.rightStartX + i * g.seatW);
+        g.blocks.forEach((cnt, bi) => {
+          for (let i = 0; i < cnt; i++) sSvg += drawOne(g.blockStarts[bi] + i * g.seatW);
+        });
         return sSvg;
       };
 
@@ -484,7 +504,7 @@ function renderStage() {
         const refRow = yGeom || calcRowGeom(ac.layout, false);
         const ceilY = Math.max(cy - inRy + 2, floorY - ac.cabH * pxPerIn);
         const binDrop = (ac.cabH >= 80 ? 20.5 : (ac.cabH >= 75 ? 18.0 : 15.5)) * pxPerIn;
-        const binBotBase = Math.min(floorY - 66, ceilY + binDrop);
+        const binBotBase = Math.min(floorY - 34 * pxPerIn, ceilY + binDrop);
         const arcRx = inRx - 2.2, arcRy = inRy - 2.2;
         const yArchAt = (x) => {
           const nx = Math.max(-0.92, Math.min(0.92, (x - cx) / arcRx));
@@ -494,20 +514,15 @@ function renderStage() {
           const ny = Math.max(-0.96, Math.min(0.96, (y - cy) / arcRy));
           return cx + dir * arcRx * Math.sqrt(Math.max(0.02, 1 - ny * ny));
         };
-        // Keep standing aisle corridor centered smoothly above the aisle
-        const aisleLeftEdge = refRow.leftStartX + refRow.leftN * refRow.seatW;
-        const aisleRightEdge = refRow.rightStartX;
-        const aisleCenterX = (aisleLeftEdge + aisleRightEdge) / 2;
-        const aisleHalfClear = Math.max(18, Math.min(26, (aisleRightEdge - aisleLeftEdge) * 0.44));
-
-        const drawBin = (dir, dropScale = 1.0) => {
-          const rawIn = aisleCenterX + dir * aisleHalfClear;
-          const xIn = cx + dir * Math.min(arcRx * 0.62, Math.max(14, dir * (rawIn - cx)));
+        const drawBinAt = (dir, aisleObj, dropScale = 1.0) => {
+          const aisleHalfClear = Math.max(10 * pxPerIn, Math.min(13 * pxPerIn, (aisleObj.right - aisleObj.left) * 0.44));
+          const rawIn = aisleObj.center + dir * aisleHalfClear;
+          const xIn = cx + dir * Math.min(arcRx * 0.66, Math.max(10, dir * (rawIn - cx)));
           const yTopIn = yArchAt(xIn);
-          const bBot = Math.max(yTopIn + 16, ceilY + (binBotBase - ceilY) * dropScale);
+          const bBot = Math.max(yTopIn + 10 * pxPerIn * 0.8, ceilY + (binBotBase - ceilY) * dropScale);
           const xOutBot = xArchAt(bBot, dir);
           const spanPx = dir * (xOutBot - xIn);
-          if (spanPx < 16) return '';
+          if (spanPx < 14) return '';
           const sweepFlag = dir > 0 ? 1 : 0;
           const lipX = xIn + dir * Math.min(7, spanPx * 0.20);
           const d = `M ${xIn.toFixed(1)} ${yTopIn.toFixed(1)} ` +
@@ -517,12 +532,32 @@ function renderStage() {
           const doorSeam = `<path d="M ${(xIn + dir * 2.4).toFixed(1)} ${(yTopIn + 4).toFixed(1)} Q ${(xIn + dir * 3.5).toFixed(1)} ${(bBot - 5.5).toFixed(1)}, ${(lipX + dir * 3.5).toFixed(1)} ${(bBot - 4.2).toFixed(1)}" fill="none" stroke="${theme.muted}" stroke-width="0.75" opacity="0.6"/>`;
           return `<path d="${d}" fill="${theme.surface2}" fill-opacity="0.65" stroke="${theme.muted}" stroke-width="1.15" opacity="0.9"/>` + doorSeam;
         };
-        // Narrow <90" 1+2 tubes (ERJ-145, G2800, G4500, G5500) only fit a full bin over the 2-seat right side
-        const isNarrowSingleSide = refRow.leftN === 1 && ac.cabW < 90;
-        if (!isNarrowSingleSide) {
-          b += drawBin(-1, refRow.leftN === 1 ? 0.80 : 1.0);
+
+        if (refRow.aisleCount >= 2) {
+          // Twin-aisle widebody: outer left/right bins + sculpted center overhead bin
+          const leftAisle = refRow.aisles[0];
+          const rightAisle = refRow.aisles[refRow.aisles.length - 1];
+          b += drawBinAt(-1, leftAisle, 1.0);
+          b += drawBinAt(1, rightAisle, 1.0);
+          const cHalfClearL = Math.max(10 * pxPerIn, Math.min(13 * pxPerIn, (leftAisle.right - leftAisle.left) * 0.44));
+          const cHalfClearR = Math.max(10 * pxPerIn, Math.min(13 * pxPerIn, (rightAisle.right - rightAisle.left) * 0.44));
+          const cx1 = leftAisle.center + cHalfClearL;
+          const cx2 = rightAisle.center - cHalfClearR;
+          if (cx2 - cx1 > 18) {
+            const cTop = Math.max(yArchAt(cx) + 4, (yArchAt(cx1) + ceilY) * 0.5);
+            const cBot = Math.max(cTop + 14, binBotBase);
+            b += `<rect x="${cx1.toFixed(1)}" y="${cTop.toFixed(1)}" width="${(cx2 - cx1).toFixed(1)}" height="${(cBot - cTop).toFixed(1)}" rx="5" fill="${theme.surface2}" fill-opacity="0.65" stroke="${theme.muted}" stroke-width="1.15" opacity="0.9"/>`;
+            b += `<line x1="${((cx1 + cx2) / 2).toFixed(1)}" y1="${(cTop + 2).toFixed(1)}" x2="${((cx1 + cx2) / 2).toFixed(1)}" y2="${(cBot - 2).toFixed(1)}" stroke="${theme.muted}" stroke-width="0.7" opacity="0.55"/>`;
+          }
+        } else {
+          // Single-aisle: narrow <90" 1+2 tubes only fit a full bin over the 2-seat right side
+          const onlyAisle = refRow.aisles[0];
+          const isNarrowSingleSide = refRow.leftN === 1 && ac.cabW < 90;
+          if (!isNarrowSingleSide) {
+            b += drawBinAt(-1, onlyAisle, refRow.leftN === 1 ? 0.80 : 1.0);
+          }
+          b += drawBinAt(1, onlyAisle, 1.0);
         }
-        b += drawBin(1, 1.0);
       }
 
       // Looking aft from the nose: Y seats sit behind in dashed outline, C/F seats sit in front in solid fill

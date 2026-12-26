@@ -505,8 +505,24 @@ function drawSideAircraft(ac, datumX, groundY, s, theme, opts = {}) {
     out += `<line x1="${mgX.toFixed(1)}" y1="${bellyY.toFixed(1)}" x2="${mgX.toFixed(1)}" y2="${mgCY.toFixed(1)}" stroke="${strokeCol}" stroke-width="1.9"/>`;
     out += `<line x1="${(mgX - 3.4).toFixed(1)}" y1="${bellyY.toFixed(1)}" x2="${mgX.toFixed(1)}" y2="${(bellyY + (mgCY - bellyY) * 0.58).toFixed(1)}" stroke="${strokeCol}" stroke-width="1.1" opacity="0.85"/>`;
     out += `<polyline points="${mgX.toFixed(1)},${(bellyY + (mgCY - bellyY) * 0.40).toFixed(1)} ${(mgX + 2.6).toFixed(1)},${(bellyY + (mgCY - bellyY) * 0.56).toFixed(1)} ${mgX.toFixed(1)},${(bellyY + (mgCY - bellyY) * 0.72).toFixed(1)}" fill="none" stroke="${strokeCol}" stroke-width="0.9"/>`;
-    out += `<circle cx="${mgX.toFixed(1)}" cy="${mgCY.toFixed(1)}" r="${wheelR.toFixed(1)}" fill="${theme.winFill}" stroke="${strokeCol}" stroke-width="1.25"/>`;
-    out += `<circle cx="${mgX.toFixed(1)}" cy="${mgCY.toFixed(1)}" r="${(wheelR * 0.48).toFixed(1)}" fill="none" stroke="${strokeCol}" stroke-width="0.9"/>`;
+    const bogieWheels = ac.mainBogie || 2;
+    if (bogieWheels >= 4) {
+      // Multi-axle main gear bogie truck (4-wheel tandem or 6-wheel triple-axle)
+      const axles = bogieWheels >= 6 ? 3 : 2;
+      const bR = wheelR * 0.76;
+      const bCY = groundY - bR;
+      const spacing = bR * 2.35;
+      const startX = mgX - ((axles - 1) * spacing) / 2;
+      out += `<line x1="${startX.toFixed(1)}" y1="${bCY.toFixed(1)}" x2="${(startX + (axles - 1) * spacing).toFixed(1)}" y2="${bCY.toFixed(1)}" stroke="${strokeCol}" stroke-width="1.8"/>`;
+      for (let i = 0; i < axles; i++) {
+        const wx = startX + i * spacing;
+        out += `<circle cx="${wx.toFixed(1)}" cy="${bCY.toFixed(1)}" r="${bR.toFixed(1)}" fill="${theme.winFill}" stroke="${strokeCol}" stroke-width="1.15"/>`;
+        out += `<circle cx="${wx.toFixed(1)}" cy="${bCY.toFixed(1)}" r="${(bR * 0.46).toFixed(1)}" fill="none" stroke="${strokeCol}" stroke-width="0.8"/>`;
+      }
+    } else {
+      out += `<circle cx="${mgX.toFixed(1)}" cy="${mgCY.toFixed(1)}" r="${wheelR.toFixed(1)}" fill="${theme.winFill}" stroke="${strokeCol}" stroke-width="1.25"/>`;
+      out += `<circle cx="${mgX.toFixed(1)}" cy="${mgCY.toFixed(1)}" r="${(wheelR * 0.48).toFixed(1)}" fill="none" stroke="${strokeCol}" stroke-width="0.9"/>`;
+    }
 
     if (state.layers.tailstrike) {
       out += `<line x1="${mgX.toFixed(1)}" y1="${groundY.toFixed(1)}" x2="${(fuse.tailStartX + tl * 0.10).toFixed(1)}" y2="${bellyY.toFixed(1)}" stroke="#f43f5e" stroke-width="1" stroke-dasharray="3,2" opacity="0.85"/>`;
