@@ -92,10 +92,12 @@ function calcEconomics(ac, stageOverride, fuelOverride) {
   const spillPax = state.loadMode === 'fixed' ? Math.max(0, state.fixedPax - seats) : 0;
   const effLF = carriedPax / seats;
 
-  // 1. Installed TSFC (core family + small-core Reynolds/bleed penalty + trijet S-duct recovery loss)
+  // 1. Installed TSFC (core family + Reynolds/bleed scaling + trijet center-engine duct loss)
   const ec = DATASET.econ;
   const coreScale = Math.pow(ec.coreRefThrust / Math.max(ec.coreMinThrust, Math.min(ec.coreMaxThrust, ac.thrustEa)), ec.coreScaleExp);
-  const sDuctPen = ac.tailType === 'trijet-cruciform' ? 1.018 : 1.0;
+  const isSDuct = ac.tailType === 'trijet-cruciform' || (ac.engLayout === 'wing-trijet' && ac.centerEngMount === 's-duct');
+  const isStraightThrough = ac.engLayout === 'wing-trijet' && ac.centerEngMount === 'straight-through';
+  const sDuctPen = isSDuct ? (ec.sDuctPen ?? 1.018) : (isStraightThrough ? (ec.straightThroughPen ?? 1.005) : 1.0);
   const tsfc = getBaseTSFC(ac.engines) * coreScale * sDuctPen;
 
   // 2. Wetted-area drag polar & cruise L/D
@@ -108,17 +110,17 @@ function calcEconomics(ac, stageOverride, fuelOverride) {
   const sWetWing = 2.05 * Math.max(120, ac.wArea - ac.fusW * ac.wingRootChord * 0.70);
   const sWetTail = ac.wArea * (ac.tailType === 'conventional' ? 0.35 : 0.40);
   const nacL = ac.nacOD * (ac.nacOD >= 7.0 ? 1.95 : 2.28);
-  const sWetNac = ac.engCount * Math.PI * ac.nacOD * nacL * (ac.tailType === 'trijet-cruciform' ? 1.26 : 1.18);
+  const sWetNac = ac.engCount * Math.PI * ac.nacOD * nacL * (isSDuct ? 1.26 : 1.18);
   const sWet = sWetFus + sWetWing + sWetTail + sWetNac;
 
   const mac = ac.wArea / ac.span;
-  const reScale = Math.pow(10.0 / Math.max(5.5, mac), 0.14);
+  const reScale = Math.pow((ec.reMacRef ?? 10.0) / Math.max(ec.reMinMac ?? 5.5, mac), ec.reExp ?? 0.14);
   let cfe = (ac.eis >= 2016 ? 0.00315 : (ac.eis >= 2001 ? 0.00340 : 0.00360)) * reScale;
   if (ac.isHighWing) cfe += 0.00040;
   const cd0 = cfe * (sWet / ac.wArea);
 
   const ar = (ac.span * ac.span) / ac.wArea;
-  const wlFactor = (ac.wingtips === 'sharklet' || ac.wingtips === 'blended') ? 1.06 : (ac.wingtips !== 'none' ? 1.03 : 1.00);
+  const wlFactor = (ac.wingtips === 'sharklet' || ac.wingtips === 'blended' || ac.wingtips === 'raked') ? 1.06 : (ac.wingtips !== 'none' ? 1.03 : 1.00);
   const oswald = (ac.eis >= 2015 ? 0.82 : 0.78) * (ac.engCount >= 3 ? 0.95 : 1.0);
   const k = 1 / (Math.PI * ar * wlFactor * oswald);
   const ldMax = 1 / (2 * Math.sqrt(cd0 * k));
@@ -137,25 +139,26 @@ function calcEconomics(ac, stageOverride, fuelOverride) {
   const climbOverhead = ec.climbCoeff * landW * (tsfc / 0.60);
   const wStart = landW * Math.exp(((airDist - 25) * tsfc) / (V * ldCruise));
   const blockFuelLb = Math.round((wStart - landW) + climbOverhead + taxiFuel);
-  const flightHr = stageNm / (V * 0.91) + 0.12;
-  const blockHr = flightHr + 0.22;
+  const flightHr = stageNm / (V * (ec.flightCruiseEff ?? 0.91)) + (ec.flightPadHr ?? 0.12);
+  const blockHr = flightHr + (ec.taxiBlockPadHr ?? 0.22);
 
   // 4. Direct Operating Cost (Constant-2026-USD new-build airline basis)
   const fuelCost = (blockFuelLb / 6.70) * fuelGalPrice;
   const fas = ac.isVip ? 1 : calcFAs(ac); // FAA Part 121 staffing based on installed seats
-  const pilotRate = 470 + 2.35 * (ac.mtow / 1000);
-  const crewCost = (pilotRate + fas * 105) * blockHr;
-  const afMaint = (155 + 3.4 * (ac.oew / 1000)) * flightHr + (95 + 1.8 * (ac.oew / 1000));
-  const engMaint = ac.engCount * (85 * flightHr + 65) + (totThrust / 1000) * (6.2 * flightHr + 4.4);
+  const pilotMult = ec.reliefCrewHr && blockHr > ec.reliefCrewHr ? (blockHr > ec.reliefCrewHr + 4.0 ? 2.0 : 1.5) : 1.0;
+  const pilotRate = ((ec.pilotBaseRate ?? 470) + (ec.pilotMtowRate ?? 2.35) * (ac.mtow / 1000)) * pilotMult;
+  const crewCost = (pilotRate + fas * (ec.faRate ?? 105)) * blockHr;
+  const afMaint = ((ec.afMaintHrBase ?? 155) + (ec.afMaintHrOew ?? 3.4) * (ac.oew / 1000)) * flightHr + ((ec.afMaintCycBase ?? 95) + (ec.afMaintCycOew ?? 1.8) * (ac.oew / 1000));
+  const engMaint = ac.engCount * ((ec.engMaintHrPerEng ?? 85) * flightHr + (ec.engMaintCycPerEng ?? 65)) + (totThrust / 1000) * ((ec.engMaintHrThrust ?? 6.2) * flightHr + (ec.engMaintCycThrust ?? 4.4));
   const maintCost = afMaint + engMaint;
-  const feesCost = 3.30 * (ac.mtow / 1000) + 0.85 * (stageNm / 100) * Math.sqrt(ac.mtow / 2204.6) + 160 + 2.50 * carriedPax;
+  const feesCost = (ec.feeMtowRate ?? 3.30) * (ac.mtow / 1000) + (ec.feeNavRate ?? 0.85) * (stageNm / 100) * Math.sqrt(ac.mtow / 2204.6) + (ec.feeFixed ?? 160) + (ec.feePerPax ?? 2.50) * carriedPax;
 
   const buildMult = ec.getBuildMult ? ec.getBuildMult(ac) : 1.0;
   const estPriceM = (ec.basePriceM + ec.oewPriceCoeff * (ac.oew / 1000) + ec.thrustPriceCoeff * (totThrust / 1000) + ec.engPriceCoeff * ac.engCount) * buildMult;
 
   const turnsPerDay = Math.min(ec.maxTurnsPerDay, ec.activeDayHours / (blockHr + ec.turnPadHours));
   const annualBlockHrs = turnsPerDay * blockHr * ec.annualDays;
-  const ownerCost = ((estPriceM * 0.085 * 1e6) / annualBlockHrs) * blockHr;
+  const ownerCost = ((estPriceM * (ec.leaseRateAnnual ?? 0.085) * 1e6) / annualBlockHrs) * blockHr;
 
   const cashTrip = fuelCost + crewCost + maintCost + feesCost;
   const totTrip = cashTrip + ownerCost;
@@ -252,10 +255,10 @@ function getWheelRadiusFt(ac) {
 }
 
 // 3D wing-dihedral pylon & close-coupled nacelle height for low-wing underwing jets
-function getUnderwingNacGeom(ac) {
+function getUnderwingNacGeom(ac, spanFrac = 0.30) {
   const halfSpan = ac.span * 0.5;
   const halfW = ac.fusW * 0.5;
-  const d = halfSpan * 0.30;
+  const d = halfSpan * spanFrac;
   const dOut = Math.max(0, d - halfW * 0.72);
   const wingRiseFt = ac.fusH * 0.14 + Math.tan((5.5 * Math.PI) / 180) * dOut;
   // 737NG CFM56-7B has a flattened lower cowl (~90% vertical-to-horizontal ratio)
@@ -321,23 +324,20 @@ function fmtCabinModeTag() {
   return `F/Y ${state.cabinSplit}%`;
 }
 
-function calcCabinLayout(ac) {
-  if (ac.isVip) {
-    return { total: ac.maxPax, premPax: 0, yPax: ac.maxPax, premRows: 0, yRows: 0, premLayout: null, premPitchIn: 0, code: 'VIP', summary: `${ac.maxPax} VIP` };
-  }
-  const yAbreast = parseLayoutBlocks(ac.layout).reduce((s, n) => s + n, 0);
+function calcSingleDeckLayout(layoutStr, usableCab, maxPax) {
+  const yAbreast = parseLayoutBlocks(layoutStr).reduce((s, n) => s + n, 0);
   const yPitchFt = state.seatPitch / 12;
   if (state.cabinClass === 'Y') {
-    const rows = Math.min(Math.floor(ac.usableCab / yPitchFt), Math.ceil(ac.maxPax / yAbreast));
-    const total = Math.min(rows * yAbreast, ac.maxPax);
+    const rows = Math.min(Math.floor(usableCab / yPitchFt), Math.ceil(maxPax / yAbreast));
+    const total = Math.min(rows * yAbreast, maxPax);
     return { total, premPax: 0, yPax: total, premRows: 0, yRows: rows, premLayout: null, premPitchIn: 0, code: 'Y', summary: `${total}Y` };
   }
-  const ps = getPremSpec(ac.layout, state.cabinClass);
+  const ps = getPremSpec(layoutStr, state.cabinClass);
   const pAbreast = parseLayoutBlocks(ps.layout).reduce((s, n) => s + n, 0);
   const pPitchFt = ps.pitchIn / 12;
   if (state.cabinClass === 'C' || state.cabinClass === 'F') {
-    const premRows = Math.max(1, Math.min(Math.floor(ac.usableCab / pPitchFt), Math.ceil(ac.maxPax / pAbreast)));
-    const premPax = Math.min(premRows * pAbreast, ac.maxPax);
+    const premRows = Math.max(1, Math.min(Math.floor(usableCab / pPitchFt), Math.ceil(maxPax / pAbreast)));
+    const premPax = Math.min(premRows * pAbreast, maxPax);
     return {
       total: premPax, premPax, yPax: 0, premRows, yRows: 0,
       premLayout: ps.layout, premPitchIn: ps.pitchIn, code: ps.code,
@@ -345,11 +345,11 @@ function calcCabinLayout(ac) {
     };
   }
   const dividerFt = 1.5;
-  const premRows = Math.max(1, Math.floor((ac.usableCab * (state.cabinSplit / 100)) / pPitchFt));
-  const remFt = Math.max(0, ac.usableCab - (premRows * pPitchFt + dividerFt));
+  const premRows = Math.max(1, Math.floor((usableCab * (state.cabinSplit / 100)) / pPitchFt));
+  const remFt = Math.max(0, usableCab - (premRows * pPitchFt + dividerFt));
   const rawYRows = Math.floor(remFt / yPitchFt);
-  const premPax = Math.min(premRows * pAbreast, ac.maxPax);
-  const yPax = Math.min(rawYRows * yAbreast, Math.max(0, ac.maxPax - premPax));
+  const premPax = Math.min(premRows * pAbreast, maxPax);
+  const yPax = Math.min(rawYRows * yAbreast, Math.max(0, maxPax - premPax));
   const yRows = Math.ceil(yPax / yAbreast);
   const total = premPax + yPax;
   return {
@@ -357,6 +357,21 @@ function calcCabinLayout(ac) {
     premLayout: ps.layout, premPitchIn: ps.pitchIn, code: ps.code,
     summary: `${premPax}${ps.code}+${yPax}Y`
   };
+}
+
+function calcCabinLayout(ac) {
+  if (ac.isVip) {
+    return { total: ac.maxPax, premPax: 0, yPax: ac.maxPax, premRows: 0, yRows: 0, premLayout: null, premPitchIn: 0, code: 'VIP', summary: `${ac.maxPax} VIP` };
+  }
+  const main = calcSingleDeckLayout(ac.layout, ac.usableCab, ac.maxPax);
+  if (!ac.upperDeck || !ac.upperDeck.usableCab) return main;
+  const ud = ac.upperDeck;
+  const up = calcSingleDeckLayout(ud.layout || '2+2', ud.usableCab, ud.maxPax || 60);
+  const total = main.total + up.total;
+  const premPax = main.premPax + up.premPax;
+  const yPax = main.yPax + up.yPax;
+  const summary = premPax > 0 && yPax > 0 ? `${premPax}${main.code}+${yPax}Y` : (premPax > 0 ? `${premPax}${main.code}` : `${yPax}Y`);
+  return { ...main, total, premPax, yPax, upper: up, summary };
 }
 
 function calcPax(ac) { return calcCabinLayout(ac).total; }
@@ -370,9 +385,23 @@ function calcFAs(ac) {
 // 5. VERTICAL DATUM RATIOS, SINGLE-CHAIN BAY ENGINE & WINDOW RENDERER
 // =========================================================================
 function getVerticalRatios(ac) {
+  if (ac.upperDeck && !ac.hump) {
+    // Full double-deck (e.g. A380): main deck occupies lower half, upper deck sits above
+    return {
+      winCYRatio: ac.winCYRatio ?? 0.61,
+      floorRatio: 0.72,
+      doorTopRatio: 0.50,
+      doorBotRatio: 0.72,
+      exitTopRatio: 0.52,
+      exitBotRatio: 0.70,
+      wingRootTopRatio: 0.76,
+      cheatTopRatio: 0.68,
+      cheatBotRatio: 0.74
+    };
+  }
   if (ac.isUnderwing) {
     return {
-      winCYRatio: 0.39,
+      winCYRatio: ac.winCYRatio ?? 0.39,
       floorRatio: 0.62,
       doorTopRatio: 0.18,
       doorBotRatio: 0.62,
@@ -384,7 +413,7 @@ function getVerticalRatios(ac) {
     };
   }
   return {
-    winCYRatio: 0.43,
+    winCYRatio: ac.winCYRatio ?? 0.43,
     floorRatio: 0.78,
     doorTopRatio: 0.21,
     doorBotRatio: 0.80,
@@ -396,58 +425,84 @@ function getVerticalRatios(ac) {
   };
 }
 
-function buildCabinChain(ac) {
-  const ws = WIN_SPECS[ac.winStyle];
-  const tokens = ac.chain.split(',');
+function buildDeckChain(chainStr, startX, l1X, pitch, doorW, ws, isVip, deckTag) {
+  const tokens = chainStr.split(',');
   const items = [];
-  let cursor = ac.startX;
+  let cursor = startX;
   let winIdx = 0;
   let exitIdx = 0;
-
-  // Minimum skin pillar width around mid/aft doors so they stay symmetric and never collide with adjacent windows
-  const doorPillar = Math.max(1.10, ac.pitch - ws.w);
+  const doorPillar = Math.max(1.10, pitch - ws.w);
 
   for (let i = 0; i < tokens.length; i++) {
     const tok = tokens[i];
-    const isDoor = tok === 'L1' || tok === 'L2' || tok === 'L2C';
+    const isDoor = /^(L[1-5]C?|U[1-5])$/.test(tok);
     let cx = 0;
-    let halfW = isDoor ? ac.doorW / 2 : ws.w / 2;
+    let halfW = isDoor ? doorW / 2 : ws.w / 2;
     let label = '';
 
-    if (tok === 'L1') {
-      cx = ac.l1X;
-      label = ac.isVip ? 'L1 Forward Airstair Door' : 'L1 / R1 Forward Door';
-    } else if (tok === 'L2' || tok === 'L2C') {
+    if ((tok === 'L1' || tok === 'U1') && i === 0) {
+      cx = l1X;
+      label = tok === 'U1' ? 'U1 / UR1 Upper Deck Door' : (isVip ? 'L1 Forward Airstair Door' : 'L1 / R1 Forward Door');
+    } else if (isDoor) {
       const prev = items[items.length - 1];
-      cx = prev.cx + prev.halfW + doorPillar + halfW;
+      cx = prev ? (prev.cx + prev.halfW + doorPillar + halfW) : l1X;
       cursor = cx + halfW + doorPillar + ws.w / 2;
       const isAft = i === tokens.length - 1;
+      const prefix = deckTag ? `${deckTag} ` : '';
       label = tok === 'L2C'
         ? (isAft ? 'L2 / R2 Aft Type C Door' : 'L2 / R2 Mid-Forward Type C Door')
-        : (isAft ? 'L2 / R2 Aft Cabin Door' : 'L2 / R2 Mid-Forward Door');
+        : `${prefix}${tok} / ${tok.replace(/^L/, 'R').replace(/^U/, 'UR')} ${isAft ? 'Aft' : 'Cabin'} Door`;
     } else if (tok === 'E') {
       exitIdx++;
       cx = cursor;
-      cursor += ac.pitch;
-      label = `Type III Overwing Exit #${exitIdx}`;
+      cursor += pitch;
+      label = `${deckTag ? deckTag + ' ' : ''}Type III Overwing Exit #${exitIdx}`;
     } else {
       winIdx++;
       cx = cursor;
-      cursor += ac.pitch;
-      label = `Cabin Window #${winIdx}`;
+      cursor += pitch;
+      label = `${deckTag ? deckTag + ' ' : ''}Cabin Window #${winIdx}`;
     }
 
     items.push({ tok, cx, halfW, isDoor, label, leftPillar: null, rightPillar: null });
   }
 
-  // Compute exact skin-to-skin pillar clearances for hover HUD inspection
   for (let i = 0; i < items.length; i++) {
-    if (i > 0) {
-      items[i].leftPillar = (items[i].cx - items[i].halfW) - (items[i - 1].cx + items[i - 1].halfW);
+    if (i > 0) items[i].leftPillar = (items[i].cx - items[i].halfW) - (items[i - 1].cx + items[i - 1].halfW);
+    if (i < items.length - 1) items[i].rightPillar = (items[i + 1].cx - items[i + 1].halfW) - (items[i].cx + items[i].halfW);
+  }
+
+  const exitNodes = [];
+  for (let i = 0; i < items.length; i++) {
+    const it = items[i];
+    if (it.isDoor) {
+      exitNodes.push({ cx: it.cx, tag: it.tok });
+    } else if (it.tok === 'E') {
+      if (i === 0 || items[i - 1].tok !== 'E') exitNodes.push({ cx: it.cx, tag: 'E' });
+      else exitNodes[exitNodes.length - 1].endCx = it.cx;
     }
-    if (i < items.length - 1) {
-      items[i].rightPillar = (items[i + 1].cx - items[i + 1].halfW) - (items[i].cx + items[i].halfW);
-    }
+  }
+
+  const exitGaps = [];
+  for (let i = 0; i < exitNodes.length - 1; i++) {
+    const a = exitNodes[i], b = exitNodes[i + 1];
+    const x1 = a.endCx !== undefined ? a.endCx : a.cx;
+    const x2 = b.cx;
+    exitGaps.push({ x1, x2, dist: x2 - x1, lbl: `${a.tag}→${b.tag}: ${fmtLen(x2 - x1)}` });
+  }
+  return { items, exitGaps };
+}
+
+function buildCabinChain(ac) {
+  const ws = WIN_SPECS[ac.winStyle] || WIN_SPECS.airliner_sm;
+  const main = buildDeckChain(ac.chain, ac.startX, ac.l1X, ac.pitch, ac.doorW, ws, ac.isVip, '');
+  let upperItems = [], upperExitGaps = [];
+  if (ac.upperDeck && ac.upperDeck.chain) {
+    const ud = ac.upperDeck;
+    const uws = WIN_SPECS[ud.winStyle || ac.winStyle] || ws;
+    const up = buildDeckChain(ud.chain, ud.startX, ud.l1X ?? ud.startX, ud.pitch ?? ac.pitch, ud.doorW ?? ac.doorW, uws, false, 'Upper Deck');
+    upperItems = up.items;
+    upperExitGaps = up.exitGaps;
   }
 
   // Always honor explicit wingCenter so overwing exits never hijack wing/gear forward
@@ -455,36 +510,6 @@ function buildCabinChain(ac) {
   const wingLE = wingCenterFt - ac.wingRootChord * 0.44;
   const wingTE = wingLE + ac.wingRootChord;
 
-  // Compute Part 25 adjacent exit-to-exit spacing (<= 60 ft rule)
-  const exitNodes = [];
-  for (let i = 0; i < items.length; i++) {
-    const it = items[i];
-    if (it.isDoor) {
-      exitNodes.push({ cx: it.cx, tag: it.tok });
-    } else if (it.tok === 'E') {
-      // Group adjacent overwing exits as one exit zone edge-to-edge
-      if (i === 0 || items[i - 1].tok !== 'E') {
-        exitNodes.push({ cx: it.cx, tag: 'E' });
-      } else {
-        exitNodes[exitNodes.length - 1].endCx = it.cx;
-      }
-    }
-  }
-
-  const exitGaps = [];
-  for (let i = 0; i < exitNodes.length - 1; i++) {
-    const a = exitNodes[i];
-    const b = exitNodes[i + 1];
-    const x1 = a.endCx !== undefined ? a.endCx : a.cx;
-    const x2 = b.cx;
-    exitGaps.push({
-      x1,
-      x2,
-      dist: x2 - x1,
-      lbl: `${a.tag}→${b.tag}: ${fmtLen(x2 - x1)}`
-    });
-  }
-
-  return { items, wingCenterFt, wingLE, wingTE, exitGaps };
+  return { items: main.items, wingCenterFt, wingLE, wingTE, exitGaps: main.exitGaps, upperItems, upperExitGaps };
 }
 

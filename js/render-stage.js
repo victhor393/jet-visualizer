@@ -88,7 +88,7 @@ function renderStage() {
       stage.innerHTML = `<div style="padding:56px 24px;text-align:center;color:var(--text-muted);font-size:13px;">No aircraft selected. Click <strong>Show All</strong> or choose a preset in the sidebar.</div>`;
       return;
     }
-    const s = Math.max(3.4, state.zoom * 0.58);
+    const s = Math.max(1.8, state.zoom * 0.58);
     const maxLenPx = Math.max(...list.map(a => a.len), DATASET.controls.maxScaleLenFt) * s;
     const svgW = Math.max(1180, Math.round(320 + maxLenPx + 120));
     const datumX = state.align === 'nose' ? 305 : (state.align === 'wing' ? Math.round(305 + maxLenPx * 0.54) : Math.round(svgW - 90));
@@ -179,19 +179,35 @@ function renderStage() {
 
     const svgW = 1140;
     const maxLen = Math.max(acA.len, acB.len, DATASET.controls.ghostMinLenFt);
-    const svgH = state.ghostMode === 'side' ? 350 : (state.ghostMode === 'cabin' ? 450 : 520);
-    const s = state.ghostMode === 'side' ? Math.min(state.zoom, 6.4) : (state.ghostMode === 'cabin' ? Math.min(Math.max(state.zoom, 6.0), 960 / maxLen) : 4.2);
+    const maxSpan = Math.max(acA.span, acB.span, 100);
+    const maxTotH = Math.max(calcTotalH(acA), calcTotalH(acB), 30);
+    const maxFusH = Math.max(acA.fusH, acB.fusH, 10);
+    let svgH, s, sideGroundY, topCabY, botCabY;
+    if (state.ghostMode === 'side') {
+      s = Math.min(state.zoom, 6.4, 940 / maxLen, 250 / maxTotH);
+      svgH = Math.max(350, Math.round(maxTotH * s + 95));
+      sideGroundY = svgH - 50;
+    } else if (state.ghostMode === 'cabin') {
+      s = Math.min(Math.max(state.zoom, 3.2), 960 / maxLen);
+      const rowGap = Math.max(185, Math.round(maxFusH * s + 96));
+      svgH = Math.max(450, rowGap * 2 + 80);
+      topCabY = rowGap - 11;
+      botCabY = rowGap * 2 + 12;
+    } else {
+      s = Math.min(4.2, 930 / maxLen, 440 / maxSpan);
+      svgH = Math.max(520, Math.round(maxSpan * s + 90));
+    }
     const datumX = state.align === 'nose' ? 95 : (state.align === 'wing' ? 570 : 1045);
 
     let svg = `<svg id="activeSvg" width="${svgW}" height="${svgH}" viewBox="0 0 ${svgW} ${svgH}" xmlns="http://www.w3.org/2000/svg">`;
     svg += `<rect width="${svgW}" height="${svgH}" fill="${theme.bg}"/>`;
     svg += `<line x1="${datumX}" y1="20" x2="${datumX}" y2="${svgH - 14}" stroke="${theme.accent}" stroke-width="1" stroke-dasharray="4,4" opacity="0.55"/>`;
     if (state.ghostMode === 'side') {
-      svg += drawSideAircraft(acA, datumX, 300, s, theme, { isGhost: false }).svg;
-      svg += drawSideAircraft(acB, datumX, 300, s, theme, { isGhost: true, ghostColor: '#f59e0b' }).svg;
+      svg += drawSideAircraft(acA, datumX, sideGroundY, s, theme, { isGhost: false }).svg;
+      svg += drawSideAircraft(acB, datumX, sideGroundY, s, theme, { isGhost: true, ghostColor: '#f59e0b' }).svg;
     } else if (state.ghostMode === 'cabin') {
-      svg += drawSideCabin(acA, datumX, 174, s, theme, theme.accent, null);
-      svg += drawSideCabin(acB, datumX, 392, s, theme, '#f59e0b', null);
+      svg += drawSideCabin(acA, datumX, topCabY, s, theme, theme.accent, null);
+      svg += drawSideCabin(acB, datumX, botCabY, s, theme, '#f59e0b', null);
     } else {
       svg += drawTopAircraft(acA, datumX, svgH / 2, s, theme, { isGhost: false }).svg;
       svg += drawTopAircraft(acB, datumX, svgH / 2, s, theme, { isGhost: true, ghostColor: '#f59e0b' }).svg;
@@ -248,7 +264,8 @@ function renderStage() {
     if (isFront) {
       const svgW = 1220, svgH = 380, groundY = 326;
       const maxSpan = Math.max(acA.span, acB.span, 100);
-      const s = Math.min(5.4, 540 / maxSpan);
+      const maxTotH = Math.max(calcTotalH(acA), calcTotalH(acB), 36);
+      const s = Math.min(5.4, 540 / maxSpan, 245 / maxTotH);
 
       const drawFrontAircraft = (ac, cx) => {
         const famCol = FAMILY_COLORS[ac.family] || theme.accent;
@@ -285,12 +302,13 @@ function renderStage() {
         };
         g += hSide(-1) + hSide(1);
 
-        // 3. Trijet Dorsal #2 Center S-Duct Intake
-        if (ac.tailType === 'trijet-cruciform') {
-          const r2 = Math.max(3.5, 1.3 * s);
-          const cy2 = crownY - r2 * 0.92;
+        // 3. Trijet Dorsal #2 Center Engine Intake (rear-fuselage S-duct OR wing-trijet S-duct / straight-through banjo)
+        if (ac.tailType === 'trijet-cruciform' || ac.engLayout === 'wing-trijet') {
+          const isBanjo = ac.engLayout === 'wing-trijet' && ac.centerEngMount === 'straight-through';
+          const r2 = ac.engLayout === 'wing-trijet' ? (nacR * (isBanjo ? 1.0 : 0.88)) : Math.max(3.5, 1.3 * s);
+          const cy2 = crownY - r2 * (isBanjo ? 0.96 : 0.92);
           g += `<circle cx="${cx.toFixed(1)}" cy="${cy2.toFixed(1)}" r="${r2.toFixed(1)}" fill="${theme.surface2}" stroke="${theme.fuseStroke}" stroke-width="1.15"/>`;
-          g += `<circle cx="${cx.toFixed(1)}" cy="${cy2.toFixed(1)}" r="${(r2 * 0.72).toFixed(1)}" fill="${theme.winFill}"/>`;
+          g += `<circle cx="${cx.toFixed(1)}" cy="${cy2.toFixed(1)}" r="${(r2 * 0.74).toFixed(1)}" fill="${theme.winFill}"/>`;
           g += `<circle cx="${cx.toFixed(1)}" cy="${cy2.toFixed(1)}" r="${(r2 * 0.22).toFixed(1)}" fill="${theme.muted}"/>`;
         }
 
@@ -352,8 +370,20 @@ function renderStage() {
           g += drawNac(cx - nOff, ny) + drawNac(cx + nOff, ny);
         } else if (ac.engCount === 4) {
           const d1 = halfSpan * 0.34, d2 = halfSpan * 0.58;
-          const y1 = wingYAt(d1) + nacR * 1.08, y2 = wingYAt(d2) + nacR * 1.08;
-          g += drawNac(cx - d1, y1) + drawNac(cx + d1, y1) + drawNac(cx - d2, y2) + drawNac(cx + d2, y2);
+          if (ac.isHighWing) {
+            const y1 = wingYAt(d1) + nacR * 1.08, y2 = wingYAt(d2) + nacR * 1.08;
+            g += drawNac(cx - d1, y1) + drawNac(cx + d1, y1) + drawNac(cx - d2, y2) + drawNac(cx + d2, y2);
+          } else {
+            const g1 = getUnderwingNacGeom(ac, 0.34), g2 = getUnderwingNacGeom(ac, 0.58);
+            const y1 = bellyY - g1.nacTopAboveBellyFt * s + nacR;
+            const y2 = bellyY - g2.nacTopAboveBellyFt * s + nacR;
+            const pW = Math.max(2.2, 0.65 * s).toFixed(1);
+            g += `<line x1="${(cx - d1).toFixed(1)}" y1="${wingYAt(d1).toFixed(1)}" x2="${(cx - d1).toFixed(1)}" y2="${(y1 - nacR * 0.65).toFixed(1)}" stroke="${theme.fuseStroke}" stroke-width="${pW}"/>`;
+            g += `<line x1="${(cx + d1).toFixed(1)}" y1="${wingYAt(d1).toFixed(1)}" x2="${(cx + d1).toFixed(1)}" y2="${(y1 - nacR * 0.65).toFixed(1)}" stroke="${theme.fuseStroke}" stroke-width="${pW}"/>`;
+            g += `<line x1="${(cx - d2).toFixed(1)}" y1="${wingYAt(d2).toFixed(1)}" x2="${(cx - d2).toFixed(1)}" y2="${(y2 - nacR * 0.65).toFixed(1)}" stroke="${theme.fuseStroke}" stroke-width="${pW}"/>`;
+            g += `<line x1="${(cx + d2).toFixed(1)}" y1="${wingYAt(d2).toFixed(1)}" x2="${(cx + d2).toFixed(1)}" y2="${(y2 - nacR * 0.65).toFixed(1)}" stroke="${theme.fuseStroke}" stroke-width="${pW}"/>`;
+            g += drawNac(cx - d1, y1) + drawNac(cx + d1, y1) + drawNac(cx - d2, y2) + drawNac(cx + d2, y2);
+          }
         } else {
           const d = halfSpan * (ac.isHighWing ? 0.32 : 0.30);
           const uwG = !ac.isHighWing ? getUnderwingNacGeom(ac) : null;
@@ -364,12 +394,23 @@ function renderStage() {
           g += drawNac(cx - d, ny) + drawNac(cx + d, ny);
         }
 
-        // 7. Fuselage Cross-Section, Windshield Band & Radome Cap
+        // 7. Fuselage Cross-Section (with optional 747 upper hump lobe), Windshield Band & Radome Cap
         g += `<ellipse cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" rx="${halfW.toFixed(1)}" ry="${(fusH / 2).toFixed(1)}" fill="${theme.fuseFill}" stroke="${theme.fuseStroke}" stroke-width="1.8"/>`;
-        const wsY = crownY + fusH * 0.28;
-        g += `<path d="M ${(cx - halfW * 0.72).toFixed(1)} ${wsY.toFixed(1)} Q ${cx.toFixed(1)} ${(crownY + fusH * 0.14).toFixed(1)}, ${(cx + halfW * 0.72).toFixed(1)} ${wsY.toFixed(1)} Q ${cx.toFixed(1)} ${(crownY + fusH * 0.32).toFixed(1)}, ${(cx - halfW * 0.72).toFixed(1)} ${wsY.toFixed(1)} Z" fill="${theme.winFill}" stroke="${theme.fuseStroke}" stroke-width="0.7"/>`;
-        g += `<line x1="${cx.toFixed(1)}" y1="${(crownY + fusH * 0.18).toFixed(1)}" x2="${cx.toFixed(1)}" y2="${(crownY + fusH * 0.30).toFixed(1)}" stroke="${theme.fuseFill}" stroke-width="1.0" opacity="0.85"/>`;
-        g += `<circle cx="${cx.toFixed(1)}" cy="${(crownY + fusH * 0.57).toFixed(1)}" r="${(halfW * 0.34).toFixed(1)}" fill="none" stroke="${theme.fuseStroke}" stroke-width="0.7" opacity="0.4"/>`;
+        if (ac.hump) {
+          const humpH = (ac.hump.riseFt || 5.3) * s;
+          const humpRx = halfW * 0.62;
+          const humpCY = crownY - humpH * 0.12;
+          g += `<ellipse cx="${cx.toFixed(1)}" cy="${humpCY.toFixed(1)}" rx="${humpRx.toFixed(1)}" ry="${(humpH * 0.88).toFixed(1)}" fill="${theme.fuseFill}" stroke="${theme.fuseStroke}" stroke-width="1.6"/>`;
+          const wsY = humpCY - humpH * 0.16;
+          g += `<path d="M ${(cx - humpRx * 0.72).toFixed(1)} ${wsY.toFixed(1)} Q ${cx.toFixed(1)} ${(wsY - humpH * 0.28).toFixed(1)}, ${(cx + humpRx * 0.72).toFixed(1)} ${wsY.toFixed(1)} Q ${cx.toFixed(1)} ${(wsY + humpH * 0.14).toFixed(1)}, ${(cx - humpRx * 0.72).toFixed(1)} ${wsY.toFixed(1)} Z" fill="${theme.winFill}" stroke="${theme.fuseStroke}" stroke-width="0.7"/>`;
+          g += `<circle cx="${cx.toFixed(1)}" cy="${(crownY + fusH * 0.56).toFixed(1)}" r="${(halfW * 0.34).toFixed(1)}" fill="none" stroke="${theme.fuseStroke}" stroke-width="0.7" opacity="0.4"/>`;
+        } else {
+          const wsFrac = ac.noseProfile === 'airbus_a380' ? 0.44 : 0.28;
+          const wsY = crownY + fusH * wsFrac;
+          g += `<path d="M ${(cx - halfW * 0.72).toFixed(1)} ${wsY.toFixed(1)} Q ${cx.toFixed(1)} ${(wsY - fusH * 0.14).toFixed(1)}, ${(cx + halfW * 0.72).toFixed(1)} ${wsY.toFixed(1)} Q ${cx.toFixed(1)} ${(wsY + fusH * 0.04).toFixed(1)}, ${(cx - halfW * 0.72).toFixed(1)} ${wsY.toFixed(1)} Z" fill="${theme.winFill}" stroke="${theme.fuseStroke}" stroke-width="0.7"/>`;
+          g += `<line x1="${cx.toFixed(1)}" y1="${(wsY - fusH * 0.10).toFixed(1)}" x2="${cx.toFixed(1)}" y2="${(wsY + fusH * 0.02).toFixed(1)}" stroke="${theme.fuseFill}" stroke-width="1.0" opacity="0.85"/>`;
+          g += `<circle cx="${cx.toFixed(1)}" cy="${(crownY + fusH * 0.57).toFixed(1)}" r="${(halfW * 0.34).toFixed(1)}" fill="none" stroke="${theme.fuseStroke}" stroke-width="0.7" opacity="0.4"/>`;
+        }
 
         // Labels
         g += `<text x="${cx}" y="28" fill="${theme.text}" font-size="13.5" font-weight="700" text-anchor="middle">${ac.name}</text>`;
@@ -381,7 +422,7 @@ function renderStage() {
 
       let fSvg = `<svg id="activeSvg" width="${svgW}" height="${svgH}" viewBox="0 0 ${svgW} ${svgH}" xmlns="http://www.w3.org/2000/svg">`;
       fSvg += `<rect width="${svgW}" height="${svgH}" fill="${theme.bg}"/>`;
-      const maxH = DATASET.controls.frontMaxHeightFt || 42;
+      const maxH = Math.max(DATASET.controls.frontMaxHeightFt || 42, calcTotalH(acA), calcTotalH(acB));
       if (isMetric()) {
         const maxHm = Math.ceil((maxH * FT_TO_M) / 3) * 3;
         const stepM = maxHm > 18 ? 6 : 3;
@@ -409,9 +450,10 @@ function renderStage() {
     } else {
 
     const maxOutWIn = Math.max(acA.fusW, acB.fusW) * 12;
-    const maxOutHIn = Math.max(acA.fusH, acB.fusH) * 12;
+    const effHIn = (a) => (a.fusH + (a.hump ? (a.hump.riseFt || 5.3) : 0)) * 12;
+    const maxOutHIn = Math.max(effHIn(acA), effHIn(acB));
     const svgW = 900, svgH = 380;
-    const pxPerIn = Math.min(1.95, 340 / Math.max(170, maxOutWIn), 270 / Math.max(138, maxOutHIn));
+    const pxPerIn = Math.min(1.95, 340 / Math.max(170, maxOutWIn), 265 / Math.max(138, maxOutHIn));
     const drawBarrel = (ac, cx, cy) => {
       const clB = calcCabinLayout(ac);
       const hasPrem = !ac.isVip && clB.premRows > 0;
@@ -420,39 +462,51 @@ function renderStage() {
       const cabW = ac.cabW * pxPerIn;
       const outRx = (ac.fusW * 12 * pxPerIn) / 2;
       const outRy = (ac.fusH * 12 * pxPerIn) / 2;
+      const humpShiftY = ac.hump ? ((ac.hump.riseFt || 5.3) * 12 * pxPerIn) * 0.42 : 0;
+      const mainCy = cy + humpShiftY;
       const vr = getVerticalRatios(ac);
-      const floorY = (cy - outRy) + (outRy * 2 * vr.floorRatio);
+      const floorY = (mainCy - outRy) + (outRy * 2 * vr.floorRatio);
       const famCol = FAMILY_COLORS[ac.family];
       const innerStroke = hasPrem ? '#a855f7' : famCol;
 
       let b = `<g class="ac-clickable" data-id="${ac.id}">`;
-      b += `<ellipse cx="${cx}" cy="${cy}" rx="${outRx.toFixed(1)}" ry="${outRy.toFixed(1)}" fill="${theme.fuseFill}" stroke="${theme.fuseStroke}" stroke-width="2"/>`;
-      b += `<ellipse cx="${cx}" cy="${cy}" rx="${(cabW / 2).toFixed(1)}" ry="${(outRy - 10).toFixed(1)}" fill="${theme.bg}" stroke="${innerStroke}" stroke-width="1.2" stroke-dasharray="3,2"/>`;
+      if (ac.hump && ac.upperDeck) {
+        // 747 upper-deck hump lobe fused smoothly atop main-deck barrel
+        const uRisePx = (ac.hump.riseFt || 5.3) * 12 * pxPerIn;
+        const uCabW0 = ac.upperDeck.cabW || 136;
+        const uOutRx = Math.max(outRx * 0.62, (uCabW0 + 24) * pxPerIn * 0.5);
+        const uOutRy = uRisePx * 1.02;
+        const uCy = mainCy - outRy - uRisePx * 0.10;
+        b += `<ellipse cx="${cx}" cy="${uCy.toFixed(1)}" rx="${uOutRx.toFixed(1)}" ry="${uOutRy.toFixed(1)}" fill="${theme.fuseFill}" stroke="${theme.fuseStroke}" stroke-width="2"/>`;
+        b += `<ellipse cx="${cx}" cy="${uCy.toFixed(1)}" rx="${(uOutRx - 6).toFixed(1)}" ry="${(uOutRy - 6).toFixed(1)}" fill="${theme.bg}" stroke="${innerStroke}" stroke-width="1.1" stroke-dasharray="3,2"/>`;
+      }
+      b += `<ellipse cx="${cx}" cy="${mainCy.toFixed(1)}" rx="${outRx.toFixed(1)}" ry="${outRy.toFixed(1)}" fill="${theme.fuseFill}" stroke="${theme.fuseStroke}" stroke-width="2"/>`;
+      b += `<ellipse cx="${cx}" cy="${mainCy.toFixed(1)}" rx="${(cabW / 2).toFixed(1)}" ry="${(outRy - 10).toFixed(1)}" fill="${theme.bg}" stroke="${innerStroke}" stroke-width="1.2" stroke-dasharray="3,2"/>`;
       b += `<line x1="${(cx - outRx + 14).toFixed(1)}" y1="${floorY.toFixed(1)}" x2="${(cx + outRx - 14).toFixed(1)}" y2="${floorY.toFixed(1)}" stroke="${theme.fuseStroke}" stroke-width="2.5"/>`;
 
       // Compute true inner ellipse chord width near lower seat cushion height so window seats clear curved sidewalls
       const inRx = cabW / 2, inRy = outRy - 10;
-      const dyFloor = Math.min(inRy * 0.92, Math.abs((floorY - 6) - cy));
+      const dyFloor = Math.min(inRy * 0.92, Math.abs((floorY - 6) - mainCy));
       const floorChordIn = (2 * inRx * Math.sqrt(Math.max(0.15, 1 - (dyFloor * dyFloor) / (inRy * inRy)))) / pxPerIn;
       const usableIn = Math.min(ac.cabW - 6, floorChordIn + 3.5);
 
-      const calcRowGeom = (layoutStr, isPrem) => {
+      const calcRowGeom = (layoutStr, isPrem, deckUsableIn = usableIn, deckCabW = ac.cabW) => {
         const blocks = parseLayoutBlocks(layoutStr);
         const aisleCount = Math.max(1, blocks.length - 1);
         const totalSeats = blocks.reduce((s, n) => s + n, 0);
         let seatWIn;
         if (isPrem) {
-          if (aisleCount >= 2) seatWIn = Math.min(26.0, Math.max(20.0, (usableIn - aisleCount * 20) / totalSeats));
-          else if (totalSeats === 2) seatWIn = Math.min(26.5, Math.max(21.0, (usableIn - 22) / 2));
-          else if (totalSeats === 3) seatWIn = Math.min(22.5, Math.max(19.0, (usableIn - 19) / 3));
-          else seatWIn = Math.min(22.0, Math.max(19.0, (usableIn - 19) / 4));
+          if (aisleCount >= 2) seatWIn = Math.min(26.0, Math.max(20.0, (deckUsableIn - aisleCount * 20) / totalSeats));
+          else if (totalSeats === 2) seatWIn = Math.min(26.5, Math.max(21.0, (deckUsableIn - 22) / 2));
+          else if (totalSeats === 3) seatWIn = Math.min(22.5, Math.max(19.0, (deckUsableIn - 19) / 3));
+          else seatWIn = Math.min(22.0, Math.max(19.0, (deckUsableIn - 19) / 4));
         } else {
-          seatWIn = layoutStr === '1+1' ? 23 : (aisleCount >= 2 ? 17.8 : (ac.cabW >= 108 ? 18.5 : (ac.cabW >= 98 ? 17.8 : 17.2)));
+          seatWIn = layoutStr === '1+1' ? 23 : (aisleCount >= 2 ? 17.8 : (deckCabW >= 108 ? 18.5 : (deckCabW >= 98 ? 17.8 : 17.2)));
         }
-        let aisleIn = Math.max(15, (usableIn - totalSeats * seatWIn) / aisleCount);
-        if (totalSeats * seatWIn + aisleCount * aisleIn > usableIn) {
-          seatWIn = Math.max(16.0, (usableIn - aisleCount * 15) / totalSeats);
-          aisleIn = Math.max(15, (usableIn - totalSeats * seatWIn) / aisleCount);
+        let aisleIn = Math.max(15, (deckUsableIn - totalSeats * seatWIn) / aisleCount);
+        if (totalSeats * seatWIn + aisleCount * aisleIn > deckUsableIn) {
+          seatWIn = Math.max(16.0, (deckUsableIn - aisleCount * 15) / totalSeats);
+          aisleIn = Math.max(15, (deckUsableIn - totalSeats * seatWIn) / aisleCount);
         }
         const seatW = seatWIn * pxPerIn;
         const aisleW = aisleIn * pxPerIn;
@@ -473,20 +527,20 @@ function renderStage() {
         return { blocks, aisleCount, aisles, blockStarts, leftN: blocks[0], seatWIn, aisleIn, seatW, aisleW, leftStartX: startX, rightStartX: blockStarts[blocks.length - 1], seatH: seatHPx };
       };
 
-      const drawRow = (g, isPrem, isDashedBg) => {
+      const drawRow = (g, isPrem, isDashedBg, deckFloorY = floorY) => {
         const col = isPrem ? '#a855f7' : famCol;
         const dashAttr = isDashedBg ? ' stroke-dasharray="4,2.5"' : '';
         const fillOp = isDashedBg ? 0.11 : (isPrem ? 0.34 : 0.30);
         const strokeW = isDashedBg ? 1.35 : (isPrem ? 1.45 : 1.3);
         let sSvg = '';
-        const armH = Math.max(6, Math.round(g.seatH * 0.23));
-        const armY = floorY - Math.round(g.seatH * 0.39);
+        const armH = Math.max(5, Math.round(g.seatH * 0.23));
+        const armY = deckFloorY - Math.round(g.seatH * 0.39);
         const drawOne = (x) => {
-          let out = `<rect x="${(x + 1.2).toFixed(1)}" y="${(floorY - g.seatH).toFixed(1)}" width="${(g.seatW - 2.4).toFixed(1)}" height="${g.seatH}" rx="${isPrem ? 5 : 4}" fill="${col}" fill-opacity="${fillOp}" stroke="${col}" stroke-width="${strokeW}"${dashAttr}/>`;
+          let out = `<rect x="${(x + 1.2).toFixed(1)}" y="${(deckFloorY - g.seatH).toFixed(1)}" width="${(g.seatW - 2.4).toFixed(1)}" height="${g.seatH}" rx="${isPrem ? 5 : 4}" fill="${col}" fill-opacity="${fillOp}" stroke="${col}" stroke-width="${strokeW}"${dashAttr}/>`;
           if (isPrem && !isDashedBg) {
-            out += `<rect x="${(x + g.seatW * 0.18).toFixed(1)}" y="${(floorY - g.seatH - 4).toFixed(1)}" width="${(g.seatW * 0.64).toFixed(1)}" height="6" rx="2.5" fill="${col}" fill-opacity="0.55" stroke="${col}" stroke-width="1"/>`;
-            out += `<rect x="${(x + 1.2).toFixed(1)}" y="${armY.toFixed(1)}" width="3.5" height="${armH}" rx="1.5" fill="${col}" fill-opacity="0.7"/>`;
-            out += `<rect x="${(x + g.seatW - 4.7).toFixed(1)}" y="${armY.toFixed(1)}" width="3.5" height="${armH}" rx="1.5" fill="${col}" fill-opacity="0.7"/>`;
+            out += `<rect x="${(x + g.seatW * 0.18).toFixed(1)}" y="${(deckFloorY - g.seatH - 4).toFixed(1)}" width="${(g.seatW * 0.64).toFixed(1)}" height="5" rx="2.5" fill="${col}" fill-opacity="0.55" stroke="${col}" stroke-width="1"/>`;
+            out += `<rect x="${(x + 1.2).toFixed(1)}" y="${armY.toFixed(1)}" width="3" height="${armH}" rx="1.5" fill="${col}" fill-opacity="0.7"/>`;
+            out += `<rect x="${(x + g.seatW - 4.2).toFixed(1)}" y="${armY.toFixed(1)}" width="3" height="${armH}" rx="1.5" fill="${col}" fill-opacity="0.7"/>`;
           }
           return out;
         };
@@ -500,18 +554,18 @@ function renderStage() {
       const pGeom = hasPrem ? calcRowGeom(clB.premLayout, true) : null;
 
       // Overhead luggage bins hugging the upper curved cabin liner via exact elliptical arc (commercial airliners)
-      if (!ac.isVip) {
-        const refRow = yGeom || calcRowGeom(ac.layout, false);
-        const ceilY = Math.max(cy - inRy + 2, floorY - ac.cabH * pxPerIn);
-        const binDrop = (ac.cabH >= 80 ? 20.5 : (ac.cabH >= 75 ? 18.0 : 15.5)) * pxPerIn;
-        const binBotBase = Math.min(floorY - 34 * pxPerIn, ceilY + binDrop);
-        const arcRx = inRx - 2.2, arcRy = inRy - 2.2;
+      const drawArchBins = (refRow, deckCy, deckFloorY, deckInRx, deckInRy, deckCabW, deckCabH) => {
+        let bins = '';
+        const ceilY = Math.max(deckCy - deckInRy + 2, deckFloorY - deckCabH * pxPerIn);
+        const binDrop = (deckCabH >= 80 ? 20.5 : (deckCabH >= 75 ? 18.0 : 15.5)) * pxPerIn;
+        const binBotBase = Math.min(deckFloorY - 34 * pxPerIn, ceilY + binDrop);
+        const arcRx = deckInRx - 2.2, arcRy = deckInRy - 2.2;
         const yArchAt = (x) => {
           const nx = Math.max(-0.92, Math.min(0.92, (x - cx) / arcRx));
-          return cy - arcRy * Math.sqrt(Math.max(0.02, 1 - nx * nx));
+          return deckCy - arcRy * Math.sqrt(Math.max(0.02, 1 - nx * nx));
         };
         const xArchAt = (y, dir) => {
-          const ny = Math.max(-0.96, Math.min(0.96, (y - cy) / arcRy));
+          const ny = Math.max(-0.96, Math.min(0.96, (y - deckCy) / arcRy));
           return cx + dir * arcRx * Math.sqrt(Math.max(0.02, 1 - ny * ny));
         };
         const drawBinAt = (dir, aisleObj, dropScale = 1.0) => {
@@ -534,11 +588,10 @@ function renderStage() {
         };
 
         if (refRow.aisleCount >= 2) {
-          // Twin-aisle widebody: outer left/right bins + sculpted center overhead bin
           const leftAisle = refRow.aisles[0];
           const rightAisle = refRow.aisles[refRow.aisles.length - 1];
-          b += drawBinAt(-1, leftAisle, 1.0);
-          b += drawBinAt(1, rightAisle, 1.0);
+          bins += drawBinAt(-1, leftAisle, 1.0);
+          bins += drawBinAt(1, rightAisle, 1.0);
           const cHalfClearL = Math.max(10 * pxPerIn, Math.min(13 * pxPerIn, (leftAisle.right - leftAisle.left) * 0.44));
           const cHalfClearR = Math.max(10 * pxPerIn, Math.min(13 * pxPerIn, (rightAisle.right - rightAisle.left) * 0.44));
           const cx1 = leftAisle.center + cHalfClearL;
@@ -546,23 +599,87 @@ function renderStage() {
           if (cx2 - cx1 > 18) {
             const cTop = Math.max(yArchAt(cx) + 4, (yArchAt(cx1) + ceilY) * 0.5);
             const cBot = Math.max(cTop + 14, binBotBase);
-            b += `<rect x="${cx1.toFixed(1)}" y="${cTop.toFixed(1)}" width="${(cx2 - cx1).toFixed(1)}" height="${(cBot - cTop).toFixed(1)}" rx="5" fill="${theme.surface2}" fill-opacity="0.65" stroke="${theme.muted}" stroke-width="1.15" opacity="0.9"/>`;
-            b += `<line x1="${((cx1 + cx2) / 2).toFixed(1)}" y1="${(cTop + 2).toFixed(1)}" x2="${((cx1 + cx2) / 2).toFixed(1)}" y2="${(cBot - 2).toFixed(1)}" stroke="${theme.muted}" stroke-width="0.7" opacity="0.55"/>`;
+            bins += `<rect x="${cx1.toFixed(1)}" y="${cTop.toFixed(1)}" width="${(cx2 - cx1).toFixed(1)}" height="${(cBot - cTop).toFixed(1)}" rx="5" fill="${theme.surface2}" fill-opacity="0.65" stroke="${theme.muted}" stroke-width="1.15" opacity="0.9"/>`;
+            bins += `<line x1="${((cx1 + cx2) / 2).toFixed(1)}" y1="${(cTop + 2).toFixed(1)}" x2="${((cx1 + cx2) / 2).toFixed(1)}" y2="${(cBot - 2).toFixed(1)}" stroke="${theme.muted}" stroke-width="0.7" opacity="0.55"/>`;
           }
         } else {
-          // Single-aisle: narrow <90" 1+2 tubes only fit a full bin over the 2-seat right side
           const onlyAisle = refRow.aisles[0];
-          const isNarrowSingleSide = refRow.leftN === 1 && ac.cabW < 90;
+          const isNarrowSingleSide = refRow.leftN === 1 && deckCabW < 90;
           if (!isNarrowSingleSide) {
-            b += drawBinAt(-1, onlyAisle, refRow.leftN === 1 ? 0.80 : 1.0);
+            bins += drawBinAt(-1, onlyAisle, refRow.leftN === 1 ? 0.80 : 1.0);
           }
-          b += drawBinAt(1, onlyAisle, 1.0);
+          bins += drawBinAt(1, onlyAisle, 1.0);
         }
+        return bins;
+      };
+
+      const isFullDoubleDeck = !ac.hump && !!ac.upperDeck;
+      if (!ac.isVip && !isFullDoubleDeck) {
+        const refRow = yGeom || calcRowGeom(ac.layout, false);
+        b += drawArchBins(refRow, mainCy, floorY, inRx, inRy, ac.cabW, ac.cabH);
       }
 
       // Looking aft from the nose: Y seats sit behind in dashed outline, C/F seats sit in front in solid fill
-      if (yGeom) b += drawRow(yGeom, false, isSplit);
-      if (pGeom) b += drawRow(pGeom, true, false);
+      if (yGeom) b += drawRow(yGeom, false, isSplit, floorY);
+      if (pGeom) b += drawRow(pGeom, true, false, floorY);
+
+      // Optional Upper-Deck interior (747 hump or A380 full double-deck)
+      if (ac.upperDeck) {
+        const ud = ac.upperDeck;
+        const uCabW = ud.cabW || (ac.hump ? 136 : ac.cabW * 0.84);
+        const uCabH = ud.cabH || 82;
+        const uLayout = ud.layout || (ac.hump ? '2+2' : '2+4+2');
+        const uCl = clB.upper;
+        const uHasPrem = !ac.isVip && uCl && uCl.premRows > 0;
+        const uHasY = !uCl || uCl.yRows > 0;
+        const uSplit = uHasPrem && uHasY;
+
+        let uFloorY, uDeckCy, uInRx, uInRy, uUsableIn;
+        if (ac.hump) {
+          const uRisePx = (ac.hump.riseFt || 5.3) * 12 * pxPerIn;
+          const uOutRx = Math.max(outRx * 0.62, (uCabW + 24) * pxPerIn * 0.5);
+          uInRx = uOutRx - 6;
+          uInRy = uRisePx * 1.02 - 6;
+          uDeckCy = mainCy - outRy - uRisePx * 0.10;
+          uFloorY = mainCy - outRy - 2;
+          // Cleanly join hump floor across main-deck crown arc
+          b += `<rect x="${(cx - uInRx + 4).toFixed(1)}" y="${(uFloorY - 4).toFixed(1)}" width="${(uInRx * 2 - 8).toFixed(1)}" height="5" fill="${theme.bg}"/>`;
+          b += `<line x1="${(cx - uInRx + 3).toFixed(1)}" y1="${uFloorY.toFixed(1)}" x2="${(cx + uInRx - 3).toFixed(1)}" y2="${uFloorY.toFixed(1)}" stroke="${theme.fuseStroke}" stroke-width="2.2"/>`;
+          const dyU = Math.min(uInRy * 0.88, Math.abs((uFloorY - 4) - uDeckCy));
+          const uChordIn = (2 * uInRx * Math.sqrt(Math.max(0.18, 1 - (dyU * dyU) / (uInRy * uInRy)))) / pxPerIn;
+          uUsableIn = Math.min(uCabW - 6, uChordIn - 4);
+        } else {
+          uFloorY = (mainCy - outRy) + (outRy * 2 * 0.42);
+          uDeckCy = mainCy;
+          uInRx = inRx;
+          uInRy = inRy;
+          const dyU = Math.min(outRy * 0.92, Math.abs(uFloorY - mainCy));
+          const uOuterHalf = outRx * Math.sqrt(Math.max(0.15, 1 - (dyU * dyU) / (outRy * outRy)));
+          b += `<line x1="${(cx - uOuterHalf + 8).toFixed(1)}" y1="${uFloorY.toFixed(1)}" x2="${(cx + uOuterHalf - 8).toFixed(1)}" y2="${uFloorY.toFixed(1)}" stroke="${theme.fuseStroke}" stroke-width="2.2"/>`;
+          // Main-deck under-ceiling bins neatly tucked below the upper-deck floor on full double-deckers
+          if (!ac.isVip && yGeom) {
+            const mBinH = Math.max(10, Math.round(14 * pxPerIn));
+            const mBinY = uFloorY + 3;
+            yGeom.blocks.forEach((cnt, bi) => {
+              const bx = yGeom.blockStarts[bi] + 2;
+              const bw = cnt * yGeom.seatW - 4;
+              if (bw > 14) {
+                b += `<rect x="${bx.toFixed(1)}" y="${mBinY.toFixed(1)}" width="${bw.toFixed(1)}" height="${mBinH}" rx="4" fill="${theme.surface2}" fill-opacity="0.6" stroke="${theme.muted}" stroke-width="1" opacity="0.85"/>`;
+              }
+            });
+          }
+          const dyUIn = Math.min(inRy * 0.90, Math.abs((uFloorY - 4) - mainCy));
+          const uChordIn = (2 * inRx * Math.sqrt(Math.max(0.18, 1 - (dyUIn * dyUIn) / (inRy * inRy)))) / pxPerIn;
+          uUsableIn = Math.min(uCabW - 6, uChordIn - 4);
+        }
+        const uYGeom = uHasY ? calcRowGeom(uLayout, false, uUsableIn, uCabW) : null;
+        const uPGeom = uHasPrem ? calcRowGeom(uCl.premLayout, true, uUsableIn, uCabW) : null;
+        if (!ac.isVip) {
+          b += drawArchBins(uYGeom || uPGeom, uDeckCy, uFloorY, uInRx, uInRy, uCabW, uCabH);
+        }
+        if (uYGeom) b += drawRow(uYGeom, false, uSplit, uFloorY);
+        if (uPGeom) b += drawRow(uPGeom, true, false, uFloorY);
+      }
 
       const barrelCapStr = isSplit
         ? `${clB.premLayout} ${clB.code} / ${ac.layout} Y (dashed) • ${clB.total} pax (${clB.summary})`
