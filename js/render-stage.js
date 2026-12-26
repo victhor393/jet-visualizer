@@ -322,8 +322,12 @@ function renderStage() {
           const xR = cx + dir * (halfW * 0.72);
           const xT = cx + dir * halfSpan;
           let sPath = `<path d="M ${xR.toFixed(1)} ${(wRootY - wRootT * 0.55).toFixed(1)} L ${xT.toFixed(1)} ${(wTipY - wTipT * 0.5).toFixed(1)} L ${xT.toFixed(1)} ${(wTipY + wTipT * 0.5).toFixed(1)} L ${xR.toFixed(1)} ${(wRootY + wRootT * 0.5).toFixed(1)} Z" fill="${theme.wingFill}" stroke="${theme.fuseStroke}" stroke-width="1.15"/>`;
-          if (ac.wingtips && ac.wingtips !== 'none' && ac.wingtips !== 'raked') {
-            const wlH = (ac.wingtips === 'sharklet' ? 4.4 : 3.6) * s;
+          if (ac.wingtips === 'fence') {
+            // Iconic Airbus A318/A320 double-sided wingtip fence (above & below wingtip)
+            const fUp = 2.6 * s, fDn = 1.6 * s;
+            sPath += `<path d="M ${xT.toFixed(1)} ${(wTipY - fUp).toFixed(1)} L ${(xT + dir * 0.9 * s).toFixed(1)} ${(wTipY - wTipT * 0.2).toFixed(1)} L ${xT.toFixed(1)} ${(wTipY + fDn).toFixed(1)} L ${(xT - dir * 0.4 * s).toFixed(1)} ${(wTipY + wTipT * 0.3).toFixed(1)} Z" fill="${finFill}" fill-opacity="0.88" stroke="${theme.fuseStroke}" stroke-width="0.85"/>`;
+          } else if (ac.wingtips && ac.wingtips !== 'none' && ac.wingtips !== 'raked') {
+            const wlH = (ac.wingtips === 'sharklet' || ac.wingtips === 'blended' ? 4.4 : 3.6) * s;
             const xWL = xT + dir * (1.2 * s);
             sPath += `<path d="M ${xT.toFixed(1)} ${(wTipY - wTipT * 0.4).toFixed(1)} L ${xWL.toFixed(1)} ${(wTipY - wlH).toFixed(1)} L ${(xWL + dir * 0.8).toFixed(1)} ${(wTipY - wlH).toFixed(1)} L ${(xT + dir * 0.4).toFixed(1)} ${(wTipY + wTipT * 0.4).toFixed(1)} Z" fill="${finFill}" fill-opacity="0.82" stroke="${theme.fuseStroke}" stroke-width="0.9"/>`;
           }

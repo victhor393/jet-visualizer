@@ -27,16 +27,25 @@ const WIN_SPECS = {
 };
 
 const NOSE_META = {
-  gulf_g7:    { tag: 'Gulfstream G-IV/V/VII Ogive' },
-  gulf_g8:    { tag: 'Gulfstream G-VIII Ogive' },
-  falcon_6x:  { tag: 'Falcon 6X' },
-  falcon_8x:  { tag: 'Falcon 900/7X/8X' },
-  falcon_10x: { tag: 'Falcon 10X' },
-  praetor:    { tag: 'Praetor / ERJ-550' },
-  erj145:     { tag: 'ERJ-145 Family' },
-  crj:        { tag: 'Challenger / CRJ' },
-  e195_e2:    { tag: 'Airliner Nose Profile' },
-  a220:       { tag: 'A220' }
+  gulf_classic:    { tag: 'Gulfstream G-IV / G550 Classic' },
+  gulf_g280:       { tag: 'Gulfstream G280 / G2800' },
+  gulf_g7:         { tag: 'Gulfstream G-VII Symmetry Ogive' },
+  gulf_g8:         { tag: 'Gulfstream G-VIII Symmetry Ogive' },
+  falcon_6x:       { tag: 'Falcon 6X' },
+  falcon_8x:       { tag: 'Falcon 900/2000/7X/8X' },
+  falcon_10x:      { tag: 'Falcon 10X' },
+  praetor:         { tag: 'Praetor / ERJ-550' },
+  erj145:          { tag: 'ERJ-135/140/145' },
+  crj:             { tag: 'Challenger / CRJ' },
+  ejet:            { tag: 'Embraer E-Jet' },
+  e195_e2:         { tag: 'Embraer E-Jet' },
+  a220:            { tag: 'Airbus A220' },
+  boeing_737:      { tag: 'Boeing 737NG' },
+  airbus_a320:     { tag: 'Airbus A320 Family' },
+  douglas_dc9_717: { tag: 'DC-9 / 717 / C909' },
+  fokker_70_100:   { tag: 'Fokker 70 / 100' },
+  bae_146:         { tag: 'BAe 146 / Avro RJ' },
+  dornier_328:     { tag: 'Dornier 328JET' }
 };
 
 function repW(n) { return Array(n).fill('W').join(','); }
@@ -50,7 +59,7 @@ const FLEET = [
   {
     id: 'GIVC', name: 'Gulfstream IV-C / SP-C', family: 'gulfstream', eis: 1991, isVip: false, isUnderwing: false, raisedFloor: false,
     len: 88.3, tailOverhang: 7.5, span: 77.8, fusH: 7.90, fusW: 7.90, gearH: 3.3, finAboveCrown: 13.2,
-    noseProfile: 'gulf_g7', noseLen: 13.8, tailLen: 19.0, tailType: 't-tail', finRoot: 13.0, finTip: 6.4, finSweep: 39, hStabSpan: 28.0,
+    noseProfile: 'gulf_classic', noseLen: 13.8, tailLen: 19.0, tailType: 't-tail', finRoot: 13.0, finTip: 6.4, finSweep: 39, hStabSpan: 28.0,
     winStyle: 'gulf_oval', l1X: 16.8, startX: 24.4, pitch: 6.10, doorW: 2.40, chain: 'L1,W,W,W,E,W,W',
     wingCenter: 44.5, wingRootChord: 17.2, wingTipChord: 4.6, wingSweep: 27.7, wingtips: 'winglet', wArea: 950,
     nacX: 62.2, nacOD: 4.5, ventralCanoe: false, tailSkid: false, stretchPlugs: null,
@@ -61,7 +70,7 @@ const FLEET = [
   {
     id: 'GIVLC', name: 'Gulfstream IV-LC (G4500)', family: 'gulfstream', eis: 1995, isVip: false, isUnderwing: false, raisedFloor: false,
     len: 98.3, tailOverhang: 7.5, span: 77.8, fusH: 7.90, fusW: 7.90, gearH: 3.4, finAboveCrown: 13.2,
-    noseProfile: 'gulf_g7', noseLen: 13.8, tailLen: 19.5, tailType: 't-tail', finRoot: 13.0, finTip: 6.4, finSweep: 39, hStabSpan: 28.0,
+    noseProfile: 'gulf_classic', noseLen: 13.8, tailLen: 19.5, tailType: 't-tail', finRoot: 13.0, finTip: 6.4, finSweep: 39, hStabSpan: 28.0,
     winStyle: 'gulf_oval', l1X: 16.8, startX: 22.8, pitch: 4.85, doorW: 2.45, chain: 'L1,W,W,W,W,W,W,E,W,W,W',
     wingCenter: 50.5, wingRootChord: 17.2, wingTipChord: 4.6, wingSweep: 27.7, wingtips: 'winglet', wArea: 950,
     nacX: 71.2, nacOD: 4.5, ventralCanoe: false, tailSkid: false, stretchPlugs: [{ x: 32, w: 10.0, lbl: '+10\' FWD' }],
@@ -72,7 +81,7 @@ const FLEET = [
   {
     id: 'G5500', name: 'Gulfstream G5500', family: 'gulfstream', eis: 2004, isVip: false, isUnderwing: false, raisedFloor: false,
     len: 106.4, tailOverhang: 8.2, span: 93.5, fusH: 7.90, fusW: 7.90, gearH: 3.4, finAboveCrown: 14.3,
-    noseProfile: 'gulf_g7', noseLen: 14.6, tailLen: 20.5, tailType: 't-tail', finRoot: 13.8, finTip: 6.7, finSweep: 39, hStabSpan: 30.0,
+    noseProfile: 'gulf_classic', noseLen: 14.6, tailLen: 20.5, tailType: 't-tail', finRoot: 13.8, finTip: 6.7, finSweep: 39, hStabSpan: 30.0,
     winStyle: 'gulf_oval', l1X: 17.6, startX: 23.4, pitch: 4.90, doorW: 2.45, chain: 'L1,' + repW(6) + ',E,' + repW(4),
     wingCenter: 53.5, wingRootChord: 18.6, wingTipChord: 4.7, wingSweep: 30, wingtips: 'winglet', wArea: 1137,
     nacX: 77.2, nacOD: 4.9, ventralCanoe: false, tailSkid: false, stretchPlugs: [{ x: 33, w: 10.0, lbl: '+10\' FWD' }],
@@ -83,7 +92,7 @@ const FLEET = [
   {
     id: 'G5700', name: 'Gulfstream G5700', family: 'gulfstream', eis: 2005, isVip: false, isUnderwing: false, raisedFloor: false,
     len: 116.4, tailOverhang: 8.2, span: 93.5, fusH: 7.90, fusW: 7.90, gearH: 3.6, finAboveCrown: 14.2,
-    noseProfile: 'gulf_g7', noseLen: 14.6, tailLen: 21.0, tailType: 't-tail', finRoot: 13.8, finTip: 6.7, finSweep: 39, hStabSpan: 30.0,
+    noseProfile: 'gulf_classic', noseLen: 14.6, tailLen: 21.0, tailType: 't-tail', finRoot: 13.8, finTip: 6.7, finSweep: 39, hStabSpan: 30.0,
     winStyle: 'gulf_oval', l1X: 17.6, startX: 23.2, pitch: 4.80, doorW: 2.45, chain: 'L1,' + repW(7) + ',E,E,' + repW(4),
     wingCenter: 59.5, wingRootChord: 18.6, wingTipChord: 4.7, wingSweep: 30, wingtips: 'winglet', wArea: 1137,
     nacX: 86.2, nacOD: 4.9, ventralCanoe: false, tailSkid: false, stretchPlugs: [{ x: 33, w: 16.0, lbl: '+16\' FWD' }, { x: 64, w: 4.0, lbl: '+4\' AFT' }],
@@ -96,7 +105,7 @@ const FLEET = [
   {
     id: 'G2800', name: 'Gulfstream G2800', family: 'gulfstream', eis: 2026, isVip: false, isUnderwing: false, raisedFloor: false,
     len: 96.5, tailOverhang: 5.5, span: 63.0, fusH: 7.60, fusW: 7.60, gearH: 3.5, finAboveCrown: 10.6,
-    noseProfile: 'gulf_g7', noseLen: 12.6, tailLen: 18.5, tailType: 't-tail', finRoot: 11.0, finTip: 5.5, finSweep: 38, hStabSpan: 23.5,
+    noseProfile: 'gulf_g280', noseLen: 12.6, tailLen: 18.5, tailType: 't-tail', finRoot: 11.0, finTip: 5.5, finSweep: 38, hStabSpan: 23.5,
     winStyle: 'gulf_oval', l1X: 15.2, startX: 20.4, pitch: 4.45, doorW: 2.40, chain: 'L1,' + repW(7) + ',E,' + repW(4),
     wingCenter: 50.5, wingRootChord: 13.4, wingTipChord: 3.5, wingSweep: 27, wingtips: 'winglet', wArea: 495,
     nacX: 72.2, nacOD: 4.2, ventralCanoe: false, tailSkid: false, stretchPlugs: [{ x: 24, w: 18.0, lbl: '+18\' FWD' }, { x: 54, w: 11.7, lbl: '+11.7\' AFT' }],
@@ -401,7 +410,7 @@ const FLEET = [
   {
     id: 'GIVSP', name: 'Gulfstream IV-SP (VIP)', family: 'vip', eis: 1992, isVip: true, isUnderwing: false, raisedFloor: false,
     len: 88.3, tailOverhang: 7.5, span: 77.8, fusH: 7.90, fusW: 7.90, gearH: 3.3, finAboveCrown: 13.2,
-    noseProfile: 'gulf_g7', noseLen: 13.8, tailLen: 19.0, tailType: 't-tail', finRoot: 13.0, finTip: 6.4, finSweep: 39, hStabSpan: 28.0,
+    noseProfile: 'gulf_classic', noseLen: 13.8, tailLen: 19.0, tailType: 't-tail', finRoot: 13.0, finTip: 6.4, finSweep: 39, hStabSpan: 28.0,
     winStyle: 'gulf_oval', l1X: 16.8, startX: 24.4, pitch: 5.80, doorW: 2.40, chain: 'L1,' + repW(6),
     wingCenter: 44.5, wingRootChord: 17.2, wingTipChord: 4.6, wingSweep: 27.7, wingtips: 'winglet', wArea: 950,
     nacX: 62.2, nacOD: 4.5, ventralCanoe: false, tailSkid: false, stretchPlugs: null,
@@ -412,7 +421,7 @@ const FLEET = [
   {
     id: 'G550', name: 'Gulfstream G550 (VIP)', family: 'vip', eis: 2003, isVip: true, isUnderwing: false, raisedFloor: false,
     len: 96.4, tailOverhang: 8.2, span: 93.5, fusH: 7.90, fusW: 7.90, gearH: 3.4, finAboveCrown: 14.3,
-    noseProfile: 'gulf_g7', noseLen: 14.6, tailLen: 20.5, tailType: 't-tail', finRoot: 13.8, finTip: 6.7, finSweep: 39, hStabSpan: 30.0,
+    noseProfile: 'gulf_classic', noseLen: 14.6, tailLen: 20.5, tailType: 't-tail', finRoot: 13.8, finTip: 6.7, finSweep: 39, hStabSpan: 30.0,
     winStyle: 'gulf_oval', l1X: 17.6, startX: 23.8, pitch: 5.60, doorW: 2.45, chain: 'L1,' + repW(7),
     wingCenter: 48.2, wingRootChord: 18.6, wingTipChord: 4.7, wingSweep: 30, wingtips: 'winglet', wArea: 1137,
     nacX: 67.2, nacOD: 4.9, ventralCanoe: false, tailSkid: false, stretchPlugs: null,
@@ -423,7 +432,7 @@ const FLEET = [
   {
     id: 'G280', name: 'Gulfstream G280 (VIP)', family: 'vip', eis: 2012, isVip: true, isUnderwing: false, raisedFloor: false,
     len: 66.8, tailOverhang: 5.5, span: 63.0, fusH: 7.60, fusW: 7.60, gearH: 3.4, finAboveCrown: 10.6,
-    noseProfile: 'gulf_g7', noseLen: 12.6, tailLen: 16.0, tailType: 't-tail', finRoot: 11.0, finTip: 5.5, finSweep: 38, hStabSpan: 23.5,
+    noseProfile: 'gulf_g280', noseLen: 12.6, tailLen: 16.0, tailType: 't-tail', finRoot: 11.0, finTip: 5.5, finSweep: 38, hStabSpan: 23.5,
     winStyle: 'gulf_oval', l1X: 15.2, startX: 20.4, pitch: 3.60, doorW: 2.40, chain: 'L1,' + repW(7),
     wingCenter: 34.2, wingRootChord: 13.4, wingTipChord: 3.5, wingSweep: 27, wingtips: 'winglet', wArea: 495,
     nacX: 46.2, nacOD: 4.2, ventralCanoe: false, tailSkid: false, stretchPlugs: null,
@@ -458,7 +467,7 @@ const FLEET = [
   {
     id: 'D328J', name: 'Dornier 328JET', family: 'benchmark', eis: 1999, isVip: false, isUnderwing: true, isHighWing: true, raisedFloor: false,
     len: 69.8, tailOverhang: 5.5, span: 68.8, fusH: 7.90, fusW: 7.90, gearH: 2.9, finAboveCrown: 13.0,
-    noseProfile: 'erj145', noseLen: 11.2, tailLen: 16.5, tailType: 't-tail', finRoot: 11.5, finTip: 5.4, finSweep: 32, hStabSpan: 22.0,
+    noseProfile: 'dornier_328', noseLen: 11.2, tailLen: 16.5, tailType: 't-tail', finRoot: 11.5, finTip: 5.4, finSweep: 32, hStabSpan: 22.0,
     winStyle: 'airliner_sm', l1X: 13.5, startX: 17.5, pitch: 2.50, doorW: 2.30, chain: 'L1,' + repW(6) + ',E,' + repW(5),
     wingCenter: 34.0, wingRootChord: 9.8, wingTipChord: 4.2, wingSweep: 4.0, wingtips: 'none', wArea: 430,
     nacX: 29.0, nacOD: 3.4, ventralCanoe: false, tailSkid: false, stretchPlugs: null,
@@ -469,7 +478,7 @@ const FLEET = [
   {
     id: 'BAE146', name: 'BAe 146-100 / Avro RJ70', family: 'benchmark', eis: 1983, isVip: false, isUnderwing: true, isHighWing: true, raisedFloor: false,
     len: 85.9, tailOverhang: 6.4, span: 86.4, fusH: 11.68, fusW: 11.68, gearH: 2.8, finAboveCrown: 13.8,
-    noseProfile: 'e195_e2', noseLen: 14.0, tailLen: 19.5, tailType: 't-tail', finRoot: 14.2, finTip: 6.8, finSweep: 38, hStabSpan: 36.4,
+    noseProfile: 'bae_146', noseLen: 14.0, tailLen: 19.5, tailType: 't-tail', finRoot: 14.2, finTip: 6.8, finSweep: 38, hStabSpan: 36.4,
     winStyle: 'airliner_sm', l1X: 16.5, startX: 20.4, pitch: 2.15, doorW: 2.60, chain: 'L1,' + repW(18) + ',L2',
     wingCenter: 40.5, wingRootChord: 15.0, wingTipChord: 4.5, wingSweep: 15.0, wingtips: 'none', wArea: 832,
     nacX: 34.8, nacOD: 3.9, ventralCanoe: false, tailSkid: false, stretchPlugs: null,
@@ -480,7 +489,7 @@ const FLEET = [
   {
     id: 'BAE146_2', name: 'BAe 146-200 / Avro RJ85', family: 'benchmark', eis: 1987, isVip: false, isUnderwing: true, isHighWing: true, raisedFloor: false,
     len: 93.7, tailOverhang: 6.4, span: 86.4, fusH: 11.68, fusW: 11.68, gearH: 2.8, finAboveCrown: 13.8,
-    noseProfile: 'e195_e2', noseLen: 14.0, tailLen: 19.5, tailType: 't-tail', finRoot: 14.2, finTip: 6.8, finSweep: 38, hStabSpan: 36.4,
+    noseProfile: 'bae_146', noseLen: 14.0, tailLen: 19.5, tailType: 't-tail', finRoot: 14.2, finTip: 6.8, finSweep: 38, hStabSpan: 36.4,
     winStyle: 'airliner_sm', l1X: 16.5, startX: 20.4, pitch: 2.15, doorW: 2.60, chain: 'L1,' + repW(21) + ',L2',
     wingCenter: 44.5, wingRootChord: 15.0, wingTipChord: 4.5, wingSweep: 15.0, wingtips: 'none', wArea: 832,
     nacX: 38.8, nacOD: 3.9, ventralCanoe: false, tailSkid: false, stretchPlugs: [{ x: 28.0, w: 4.6, lbl: '+4.6\' FWD' }, { x: 56.0, w: 3.2, lbl: '+3.2\' AFT' }],
@@ -491,7 +500,7 @@ const FLEET = [
   {
     id: 'BAE146_3', name: 'BAe 146-300 / Avro RJ100', family: 'benchmark', eis: 1988, isVip: false, isUnderwing: true, isHighWing: true, raisedFloor: false,
     len: 101.7, tailOverhang: 6.4, span: 86.4, fusH: 11.68, fusW: 11.68, gearH: 2.8, finAboveCrown: 13.8,
-    noseProfile: 'e195_e2', noseLen: 14.0, tailLen: 19.5, tailType: 't-tail', finRoot: 14.2, finTip: 6.8, finSweep: 38, hStabSpan: 36.4,
+    noseProfile: 'bae_146', noseLen: 14.0, tailLen: 19.5, tailType: 't-tail', finRoot: 14.2, finTip: 6.8, finSweep: 38, hStabSpan: 36.4,
     winStyle: 'airliner_sm', l1X: 16.5, startX: 20.4, pitch: 2.15, doorW: 2.60, chain: 'L1,' + repW(25) + ',L2',
     wingCenter: 48.5, wingRootChord: 15.0, wingTipChord: 4.5, wingSweep: 15.0, wingtips: 'none', wArea: 832,
     nacX: 42.8, nacOD: 3.9, ventralCanoe: false, tailSkid: false, stretchPlugs: [{ x: 27.5, w: 8.6, lbl: '+8.6\' FWD' }, { x: 60.0, w: 7.2, lbl: '+7.2\' AFT' }],
@@ -502,7 +511,7 @@ const FLEET = [
   {
     id: 'F70', name: 'Fokker 70', family: 'benchmark', eis: 1994, isVip: false, isUnderwing: false, raisedFloor: false,
     len: 101.4, tailOverhang: 7.4, span: 92.1, fusH: 10.83, fusW: 10.83, gearH: 3.9, finAboveCrown: 13.2,
-    noseProfile: 'e195_e2', noseLen: 14.5, tailLen: 20.0, tailType: 't-tail', finRoot: 13.8, finTip: 6.6, finSweep: 39, hStabSpan: 32.9,
+    noseProfile: 'fokker_70_100', noseLen: 14.5, tailLen: 20.0, tailType: 't-tail', finRoot: 13.8, finTip: 6.6, finSweep: 39, hStabSpan: 32.9,
     winStyle: 'airliner_sm', l1X: 17.2, startX: 21.6, pitch: 2.30, doorW: 2.55, chain: 'L1,' + repW(12) + ',E,' + repW(9),
     wingCenter: 51.0, wingRootChord: 16.5, wingTipChord: 4.4, wingSweep: 17.4, wingtips: 'none', wArea: 1006,
     nacX: 74.2, nacOD: 4.5, ventralCanoe: false, tailSkid: false, stretchPlugs: null,
@@ -513,7 +522,7 @@ const FLEET = [
   {
     id: 'F100', name: 'Fokker 100', family: 'benchmark', eis: 1988, isVip: false, isUnderwing: false, raisedFloor: false,
     len: 116.6, tailOverhang: 7.4, span: 92.1, fusH: 10.83, fusW: 10.83, gearH: 4.0, finAboveCrown: 13.2,
-    noseProfile: 'e195_e2', noseLen: 14.5, tailLen: 20.0, tailType: 't-tail', finRoot: 13.8, finTip: 6.6, finSweep: 39, hStabSpan: 32.9,
+    noseProfile: 'fokker_70_100', noseLen: 14.5, tailLen: 20.0, tailType: 't-tail', finRoot: 13.8, finTip: 6.6, finSweep: 39, hStabSpan: 32.9,
     winStyle: 'airliner_sm', l1X: 17.2, startX: 21.6, pitch: 2.30, doorW: 2.55, chain: 'L1,' + repW(14) + ',E,E,' + repW(12),
     wingCenter: 58.6, wingRootChord: 16.5, wingTipChord: 4.4, wingSweep: 17.4, wingtips: 'none', wArea: 1006,
     nacX: 89.2, nacOD: 4.6, ventralCanoe: false, tailSkid: false, stretchPlugs: [{ x: 32.0, w: 10.3, lbl: '+10.3\' FWD' }, { x: 72.0, w: 4.9, lbl: '+4.9\' AFT' }],
@@ -612,7 +621,7 @@ const FLEET = [
   {
     id: 'C909', name: 'Comac C909 (ARJ21)', family: 'benchmark', eis: 2016, isVip: false, isUnderwing: false, raisedFloor: false,
     len: 109.8, tailOverhang: 8.4, span: 89.5, fusH: 11.00, fusW: 10.97, gearH: 4.2, finAboveCrown: 12.5,
-    noseProfile: 'e195_e2', noseLen: 15.0, tailLen: 21.0, tailType: 't-tail', finRoot: 15.5, finTip: 6.8, finSweep: 38, hStabSpan: 34.0,
+    noseProfile: 'douglas_dc9_717', noseLen: 15.0, tailLen: 21.0, tailType: 't-tail', finRoot: 15.5, finTip: 6.8, finSweep: 38, hStabSpan: 34.0,
     winStyle: 'airliner_sm', l1X: 17.5, startX: 21.6, pitch: 2.38, doorW: 2.65, chain: 'L1,' + repW(14) + ',E,E,' + repW(8),
     wingCenter: 55.2, wingRootChord: 17.8, wingTipChord: 4.2, wingSweep: 25, wingtips: 'winglet', wArea: 860,
     nacX: 79.8, nacOD: 5.1, ventralCanoe: false, tailSkid: false, stretchPlugs: null,
@@ -623,7 +632,7 @@ const FLEET = [
   {
     id: 'E170', name: 'Embraer E170', family: 'benchmark', eis: 2004, isVip: false, isUnderwing: true, raisedFloor: false,
     len: 98.1, tailOverhang: 1.2, span: 85.3, fusH: 11.00, fusW: 9.90, gearH: 4.5, finAboveCrown: 16.7,
-    noseProfile: 'e195_e2', noseLen: 15.6, tailLen: 22.0, tailType: 'conventional', finRoot: 16.0, finTip: 6.2, finSweep: 36, hStabSpan: 32.8,
+    noseProfile: 'ejet', noseLen: 15.6, tailLen: 22.0, tailType: 'conventional', finRoot: 16.0, finTip: 6.2, finSweep: 36, hStabSpan: 32.8,
     winStyle: 'airliner_lg', l1X: 17.8, startX: 22.0, pitch: 2.48, doorW: 2.60, chain: 'L1,' + repW(8) + ',E,' + repW(12) + ',L2',
     wingCenter: 42.5, wingRootChord: 17.2, wingTipChord: 4.0, wingSweep: 23.5, wingtips: 'winglet', wArea: 783,
     nacX: 35.8, nacOD: 5.5, ventralCanoe: false, tailSkid: false, stretchPlugs: null,
@@ -634,7 +643,7 @@ const FLEET = [
   {
     id: 'E175', name: 'Embraer E175-E1', family: 'benchmark', eis: 2005, isVip: false, isUnderwing: true, raisedFloor: false,
     len: 103.9, tailOverhang: 1.2, span: 94.0, fusH: 11.00, fusW: 9.90, gearH: 4.5, finAboveCrown: 17.2,
-    noseProfile: 'e195_e2', noseLen: 15.6, tailLen: 22.0, tailType: 'conventional', finRoot: 16.0, finTip: 6.2, finSweep: 36, hStabSpan: 32.8,
+    noseProfile: 'ejet', noseLen: 15.6, tailLen: 22.0, tailType: 'conventional', finRoot: 16.0, finTip: 6.2, finSweep: 36, hStabSpan: 32.8,
     winStyle: 'airliner_lg', l1X: 17.8, startX: 22.0, pitch: 2.48, doorW: 2.60, chain: 'L1,' + repW(9) + ',E,' + repW(13) + ',L2',
     wingCenter: 45.0, wingRootChord: 17.2, wingTipChord: 4.0, wingSweep: 23.5, wingtips: 'angled', wArea: 783,
     nacX: 38.2, nacOD: 5.5, ventralCanoe: false, tailSkid: false, stretchPlugs: [{ x: 27.5, w: 2.9, lbl: '+2.9\' FWD' }, { x: 62.0, w: 2.9, lbl: '+2.9\' AFT' }],
@@ -645,7 +654,7 @@ const FLEET = [
   {
     id: 'E175E2', name: 'Embraer E175-E2 (Paused)', family: 'benchmark', eis: 2028, isVip: false, isUnderwing: true, raisedFloor: false,
     len: 106.5, tailOverhang: 1.2, span: 101.7, fusH: 11.00, fusW: 9.90, gearH: 5.1, finAboveCrown: 17.7,
-    noseProfile: 'e195_e2', noseLen: 15.8, tailLen: 22.5, tailType: 'conventional', finRoot: 16.2, finTip: 6.3, finSweep: 36, hStabSpan: 33.5,
+    noseProfile: 'ejet', noseLen: 15.8, tailLen: 22.5, tailType: 'conventional', finRoot: 16.2, finTip: 6.3, finSweep: 36, hStabSpan: 33.5,
     winStyle: 'airliner_lg', l1X: 18.0, startX: 22.2, pitch: 2.48, doorW: 2.60, chain: 'L1,' + repW(10) + ',E,' + repW(13) + ',L2',
     wingCenter: 46.2, wingRootChord: 17.5, wingTipChord: 3.8, wingSweep: 24.5, wingtips: 'raked', wArea: 860,
     nacX: 39.2, nacOD: 6.3, ventralCanoe: false, tailSkid: false, stretchPlugs: [{ x: 26.5, w: 5.5, lbl: '+5.5\' FWD' }, { x: 63.0, w: 2.9, lbl: '+2.9\' AFT' }],
@@ -656,7 +665,7 @@ const FLEET = [
   {
     id: 'E190E1', name: 'Embraer E190-E1', family: 'benchmark', eis: 2005, isVip: false, isUnderwing: true, raisedFloor: false,
     len: 118.9, tailOverhang: 1.2, span: 94.2, fusH: 11.00, fusW: 9.90, gearH: 4.9, finAboveCrown: 18.9,
-    noseProfile: 'e195_e2', noseLen: 16.0, tailLen: 24.0, tailType: 'conventional', finRoot: 17.2, finTip: 6.6, finSweep: 36, hStabSpan: 34.5,
+    noseProfile: 'ejet', noseLen: 16.0, tailLen: 24.0, tailType: 'conventional', finRoot: 17.2, finTip: 6.6, finSweep: 36, hStabSpan: 34.5,
     winStyle: 'airliner_lg', l1X: 18.4, startX: 23.0, pitch: 2.38, doorW: 2.65, chain: 'L1,' + repW(12) + ',E,E,' + repW(15) + ',L2',
     wingCenter: 52.5, wingRootChord: 18.8, wingTipChord: 4.0, wingSweep: 24, wingtips: 'winglet', wArea: 996,
     nacX: 45.2, nacOD: 5.9, ventralCanoe: false, tailSkid: false, stretchPlugs: [{ x: 27.0, w: 10.4, lbl: '+10.4\' FWD' }, { x: 70.0, w: 10.4, lbl: '+10.4\' AFT' }],
@@ -667,7 +676,7 @@ const FLEET = [
   {
     id: 'E190E2', name: 'Embraer E190-E2', family: 'benchmark', eis: 2018, isVip: false, isUnderwing: true, raisedFloor: false,
     len: 118.9, tailOverhang: 1.2, span: 110.6, fusH: 11.00, fusW: 9.90, gearH: 5.5, finAboveCrown: 19.2,
-    noseProfile: 'e195_e2', noseLen: 16.4, tailLen: 24.5, tailType: 'conventional', finRoot: 17.6, finTip: 6.8, finSweep: 36, hStabSpan: 35.0,
+    noseProfile: 'ejet', noseLen: 16.4, tailLen: 24.5, tailType: 'conventional', finRoot: 17.6, finTip: 6.8, finSweep: 36, hStabSpan: 35.0,
     winStyle: 'airliner_lg', l1X: 18.8, startX: 23.4, pitch: 2.38, doorW: 2.65, chain: 'L1,' + repW(12) + ',E,E,' + repW(15) + ',L2',
     wingCenter: 52.5, wingRootChord: 19.5, wingTipChord: 3.6, wingSweep: 26, wingtips: 'raked', wArea: 1109,
     nacX: 45.0, nacOD: 7.25, ventralCanoe: false, tailSkid: false, stretchPlugs: [{ x: 27.0, w: 10.4, lbl: '+10.4\' FWD' }, { x: 70.0, w: 10.4, lbl: '+10.4\' AFT' }],
@@ -678,7 +687,7 @@ const FLEET = [
   {
     id: 'E195E1', name: 'Embraer E195-E1', family: 'benchmark', eis: 2006, isVip: false, isUnderwing: true, raisedFloor: false,
     len: 126.8, tailOverhang: 1.2, span: 94.2, fusH: 11.00, fusW: 9.90, gearH: 4.9, finAboveCrown: 18.9,
-    noseProfile: 'e195_e2', noseLen: 16.0, tailLen: 24.5, tailType: 'conventional', finRoot: 17.2, finTip: 6.6, finSweep: 36, hStabSpan: 34.5,
+    noseProfile: 'ejet', noseLen: 16.0, tailLen: 24.5, tailType: 'conventional', finRoot: 17.2, finTip: 6.6, finSweep: 36, hStabSpan: 34.5,
     winStyle: 'airliner_lg', l1X: 18.4, startX: 23.0, pitch: 2.38, doorW: 2.65, chain: 'L1,' + repW(14) + ',E,E,' + repW(16) + ',L2',
     wingCenter: 56.5, wingRootChord: 18.8, wingTipChord: 4.0, wingSweep: 24, wingtips: 'winglet', wArea: 996,
     nacX: 49.0, nacOD: 5.9, ventralCanoe: false, tailSkid: false, stretchPlugs: [{ x: 27.0, w: 14.4, lbl: '+14.4\' FWD' }, { x: 74.0, w: 14.3, lbl: '+14.3\' AFT' }],
@@ -689,7 +698,7 @@ const FLEET = [
   {
     id: 'B736', name: 'Boeing 737-600', family: 'benchmark', eis: 1998, isVip: false, isUnderwing: true, raisedFloor: false,
     len: 102.5, tailOverhang: 1.5, span: 112.6, fusH: 13.16, fusW: 12.33, gearH: 3.9, finAboveCrown: 24.1,
-    noseProfile: 'e195_e2', noseLen: 16.5, tailLen: 23.5, tailType: 'conventional', finRoot: 18.5, finTip: 6.8, finSweep: 35, hStabSpan: 47.1,
+    noseProfile: 'boeing_737', noseLen: 16.5, tailLen: 23.5, tailType: 'conventional', finRoot: 18.5, finTip: 6.8, finSweep: 35, hStabSpan: 47.1,
     winStyle: 'airliner_lg', l1X: 19.2, startX: 23.8, pitch: 2.35, doorW: 2.80, chain: 'L1,' + repW(10) + ',E,' + repW(11) + ',L2',
     wingCenter: 45.5, wingRootChord: 20.8, wingTipChord: 4.5, wingSweep: 25, wingtips: 'none', wArea: 1346,
     nacX: 37.8, nacOD: 6.5, ventralCanoe: false, tailSkid: false, stretchPlugs: null,
@@ -700,9 +709,9 @@ const FLEET = [
   {
     id: 'A318', name: 'Airbus A318', family: 'benchmark', eis: 2003, isVip: false, isUnderwing: true, raisedFloor: false,
     len: 103.2, tailOverhang: 1.5, span: 111.9, fusH: 13.58, fusW: 12.96, gearH: 5.7, finAboveCrown: 21.9,
-    noseProfile: 'a220', noseLen: 16.5, tailLen: 23.5, tailType: 'conventional', finRoot: 19.2, finTip: 6.9, finSweep: 35, hStabSpan: 40.8,
+    noseProfile: 'airbus_a320', noseLen: 16.5, tailLen: 23.5, tailType: 'conventional', finRoot: 19.2, finTip: 6.9, finSweep: 35, hStabSpan: 40.8,
     winStyle: 'airliner_lg', l1X: 19.2, startX: 23.8, pitch: 2.35, doorW: 2.80, chain: 'L1,' + repW(10) + ',E,' + repW(11) + ',L2',
-    wingCenter: 45.8, wingRootChord: 20.8, wingTipChord: 4.5, wingSweep: 25, wingtips: 'none', wArea: 1320,
+    wingCenter: 45.8, wingRootChord: 20.8, wingTipChord: 4.5, wingSweep: 25, wingtips: 'fence', wArea: 1320,
     nacX: 38.0, nacOD: 6.6, ventralCanoe: false, tailSkid: false, stretchPlugs: null,
     cabW: 146, cabH: 87, usableCab: 57.5, layout: '3+3', maxPax: 132, exitsDesc: 'L1/R1 + 1×III + L2/R2',
     mtow: 150000, oew: 87080, range: 3100, mach: 0.78, engines: '2× CFM56-5B (23.8k)', engCount: 2, thrustEa: 23800,
@@ -711,7 +720,7 @@ const FLEET = [
   {
     id: 'B717_BGW', name: 'Boeing 717-200 (BGW)', family: 'benchmark', eis: 1999, isVip: false, isUnderwing: false, raisedFloor: false,
     len: 124.0, tailOverhang: 10.2, span: 93.3, fusH: 11.50, fusW: 10.97, gearH: 4.2, finAboveCrown: 13.6,
-    noseProfile: 'e195_e2', noseLen: 15.8, tailLen: 22.0, tailType: 't-tail', finRoot: 16.5, finTip: 7.4, finSweep: 38, hStabSpan: 36.8,
+    noseProfile: 'douglas_dc9_717', noseLen: 15.8, tailLen: 22.0, tailType: 't-tail', finRoot: 16.5, finTip: 7.4, finSweep: 38, hStabSpan: 36.8,
     winStyle: 'airliner_sm', l1X: 18.0, startX: 22.2, pitch: 2.38, doorW: 2.75, chain: 'L1,' + repW(16) + ',E,E,' + repW(10),
     wingCenter: 62.5, wingRootChord: 19.8, wingTipChord: 4.5, wingSweep: 24.5, wingtips: 'none', wArea: 1001,
     nacX: 90.0, nacOD: 5.9, ventralCanoe: false, tailSkid: false, stretchPlugs: null,
@@ -722,7 +731,7 @@ const FLEET = [
   {
     id: 'B717_HGW', name: 'Boeing 717-200 (HGW)', family: 'benchmark', eis: 2000, isVip: false, isUnderwing: false, raisedFloor: false,
     len: 124.0, tailOverhang: 10.2, span: 93.3, fusH: 11.50, fusW: 10.97, gearH: 4.2, finAboveCrown: 13.6,
-    noseProfile: 'e195_e2', noseLen: 15.8, tailLen: 22.0, tailType: 't-tail', finRoot: 16.5, finTip: 7.4, finSweep: 38, hStabSpan: 36.8,
+    noseProfile: 'douglas_dc9_717', noseLen: 15.8, tailLen: 22.0, tailType: 't-tail', finRoot: 16.5, finTip: 7.4, finSweep: 38, hStabSpan: 36.8,
     winStyle: 'airliner_sm', l1X: 18.0, startX: 22.2, pitch: 2.38, doorW: 2.75, chain: 'L1,' + repW(16) + ',E,E,' + repW(10),
     wingCenter: 62.5, wingRootChord: 19.8, wingTipChord: 4.5, wingSweep: 24.5, wingtips: 'none', wArea: 1001,
     nacX: 90.0, nacOD: 5.9, ventralCanoe: false, tailSkid: false, stretchPlugs: null,
@@ -733,7 +742,7 @@ const FLEET = [
   {
     id: 'B717_300X', name: 'Boeing 717-300X (Proposed)', family: 'benchmark', eis: 2006, isVip: false, isUnderwing: false, raisedFloor: false,
     len: 138.3, tailOverhang: 10.2, span: 93.3, fusH: 11.50, fusW: 10.97, gearH: 4.4, finAboveCrown: 13.6,
-    noseProfile: 'e195_e2', noseLen: 15.8, tailLen: 22.0, tailType: 't-tail', finRoot: 16.5, finTip: 7.4, finSweep: 38, hStabSpan: 36.8,
+    noseProfile: 'douglas_dc9_717', noseLen: 15.8, tailLen: 22.0, tailType: 't-tail', finRoot: 16.5, finTip: 7.4, finSweep: 38, hStabSpan: 36.8,
     winStyle: 'airliner_sm', l1X: 18.0, startX: 22.2, pitch: 2.38, doorW: 2.75, chain: 'L1,' + repW(19) + ',E,E,' + repW(12) + ',L2',
     wingCenter: 70.4, wingRootChord: 19.8, wingTipChord: 4.5, wingSweep: 24.5, wingtips: 'none', wArea: 1001,
     nacX: 104.2, nacOD: 5.9, ventralCanoe: false, tailSkid: false, stretchPlugs: [{ x: 30, w: 7.9, lbl: '+7.9\' FWD' }, { x: 82, w: 6.3, lbl: '+6.3\' AFT' }],
@@ -744,7 +753,7 @@ const FLEET = [
   {
     id: 'E195E2', name: 'Embraer E195-E2', family: 'benchmark', eis: 2019, isVip: false, isUnderwing: true, raisedFloor: false,
     len: 136.2, tailOverhang: 1.2, span: 115.2, fusH: 11.00, fusW: 9.90, gearH: 5.5, finAboveCrown: 19.3,
-    noseProfile: 'e195_e2', noseLen: 16.4, tailLen: 25.5, tailType: 'conventional', finRoot: 17.6, finTip: 6.8, finSweep: 36, hStabSpan: 35.0,
+    noseProfile: 'ejet', noseLen: 16.4, tailLen: 25.5, tailType: 'conventional', finRoot: 17.6, finTip: 6.8, finSweep: 36, hStabSpan: 35.0,
     winStyle: 'airliner_lg', l1X: 18.8, startX: 23.4, pitch: 2.38, doorW: 2.65, chain: 'L1,' + repW(15) + ',E,E,' + repW(18) + ',L2',
     wingCenter: 61.0, wingRootChord: 19.5, wingTipChord: 3.6, wingSweep: 26, wingtips: 'raked', wArea: 1109,
     nacX: 53.5, nacOD: 7.25, ventralCanoe: false, tailSkid: false, stretchPlugs: [{ x: 27.0, w: 19.1, lbl: '+19.1\' FWD' }, { x: 79.0, w: 19.0, lbl: '+19.0\' AFT' }],
