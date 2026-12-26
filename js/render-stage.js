@@ -289,16 +289,16 @@ function renderStage() {
         const finTipW = finBaseW * 0.45;
         g += `<path d="M ${(cx - finBaseW / 2).toFixed(1)} ${(crownY + 2).toFixed(1)} L ${(cx - finTipW / 2).toFixed(1)} ${finTopY.toFixed(1)} L ${(cx + finTipW / 2).toFixed(1)} ${finTopY.toFixed(1)} L ${(cx + finBaseW / 2).toFixed(1)} ${(crownY + 2).toFixed(1)} Z" fill="${finFill}" fill-opacity="0.88" stroke="${theme.fuseStroke}" stroke-width="1.15"/>`;
 
-        // 2. Horizontal Stabilizer (T-tail, cruciform, or conventional)
+        // 2. Horizontal Stabilizer (T-tail, Falcon anhedral cruciform, or positive-dihedral conventional)
         let hY = bellyY - fusH * 0.30;
         if (ac.tailType === 't-tail') hY = finTopY + 1.0;
-        else if (ac.tailType === 'cruciform' || ac.tailType === 'trijet-cruciform') hY = crownY - finH * (ac.tailType === 'trijet-cruciform' ? 0.32 : 0.38);
-        const hDihed = ac.tailType === 't-tail' ? -2.2 : 4.0;
+        else if (ac.tailType === 'cruciform' || ac.tailType === 'trijet-cruciform') hY = crownY - finH * (ac.tailType === 'trijet-cruciform' ? 0.30 : 0.35);
+        const hDihed = ac.tailType === 't-tail' ? -2.0 : ((ac.tailType === 'cruciform' || ac.tailType === 'trijet-cruciform') ? -6.5 : 5.5);
         const hTipY = hY - Math.tan((hDihed * Math.PI) / 180) * halfHSpan;
-        const hThick = Math.max(2.6, 0.85 * s);
+        const hThick = Math.max(2.4, 0.78 * s);
         const hSide = (dir) => {
           const xTip = cx + dir * halfHSpan;
-          return `<path d="M ${cx.toFixed(1)} ${(hY - hThick * 0.6).toFixed(1)} L ${xTip.toFixed(1)} ${(hTipY - hThick * 0.18).toFixed(1)} L ${xTip.toFixed(1)} ${(hTipY + hThick * 0.25).toFixed(1)} L ${cx.toFixed(1)} ${(hY + hThick * 0.55).toFixed(1)} Z" fill="${theme.wingFill}" stroke="${theme.fuseStroke}" stroke-width="1.0"/>`;
+          return `<path d="M ${cx.toFixed(1)} ${(hY - hThick * 0.58).toFixed(1)} L ${xTip.toFixed(1)} ${(hTipY - hThick * 0.16).toFixed(1)} L ${xTip.toFixed(1)} ${(hTipY + hThick * 0.24).toFixed(1)} L ${cx.toFixed(1)} ${(hY + hThick * 0.52).toFixed(1)} Z" fill="${theme.fuseFill}" stroke="${theme.fuseStroke}" stroke-width="0.95"/>`;
         };
         g += hSide(-1) + hSide(1);
 
@@ -324,12 +324,12 @@ function renderStage() {
           let sPath = `<path d="M ${xR.toFixed(1)} ${(wRootY - wRootT * 0.55).toFixed(1)} L ${xT.toFixed(1)} ${(wTipY - wTipT * 0.5).toFixed(1)} L ${xT.toFixed(1)} ${(wTipY + wTipT * 0.5).toFixed(1)} L ${xR.toFixed(1)} ${(wRootY + wRootT * 0.5).toFixed(1)} Z" fill="${theme.wingFill}" stroke="${theme.fuseStroke}" stroke-width="1.15"/>`;
           if (ac.wingtips === 'fence') {
             // Iconic Airbus A318/A320 double-sided wingtip fence (above & below wingtip)
-            const fUp = 2.6 * s, fDn = 1.6 * s;
-            sPath += `<path d="M ${xT.toFixed(1)} ${(wTipY - fUp).toFixed(1)} L ${(xT + dir * 0.9 * s).toFixed(1)} ${(wTipY - wTipT * 0.2).toFixed(1)} L ${xT.toFixed(1)} ${(wTipY + fDn).toFixed(1)} L ${(xT - dir * 0.4 * s).toFixed(1)} ${(wTipY + wTipT * 0.3).toFixed(1)} Z" fill="${finFill}" fill-opacity="0.88" stroke="${theme.fuseStroke}" stroke-width="0.85"/>`;
+            const fUp = 2.4 * s, fDn = 1.4 * s;
+            sPath += `<path d="M ${xT.toFixed(1)} ${(wTipY - fUp).toFixed(1)} L ${(xT + dir * 0.8 * s).toFixed(1)} ${(wTipY - wTipT * 0.2).toFixed(1)} L ${xT.toFixed(1)} ${(wTipY + fDn).toFixed(1)} L ${(xT - dir * 0.4 * s).toFixed(1)} ${(wTipY + wTipT * 0.3).toFixed(1)} Z" fill="${theme.fuseFill}" stroke="${theme.fuseStroke}" stroke-width="0.85"/>`;
           } else if (ac.wingtips && ac.wingtips !== 'none' && ac.wingtips !== 'raked') {
             const wlH = (ac.wingtips === 'sharklet' || ac.wingtips === 'blended' ? 4.4 : 3.6) * s;
-            const xWL = xT + dir * (1.2 * s);
-            sPath += `<path d="M ${xT.toFixed(1)} ${(wTipY - wTipT * 0.4).toFixed(1)} L ${xWL.toFixed(1)} ${(wTipY - wlH).toFixed(1)} L ${(xWL + dir * 0.8).toFixed(1)} ${(wTipY - wlH).toFixed(1)} L ${(xT + dir * 0.4).toFixed(1)} ${(wTipY + wTipT * 0.4).toFixed(1)} Z" fill="${finFill}" fill-opacity="0.82" stroke="${theme.fuseStroke}" stroke-width="0.9"/>`;
+            const xWL = xT + dir * (1.4 * s);
+            sPath += `<path d="M ${xT.toFixed(1)} ${(wTipY - wTipT * 0.4).toFixed(1)} Q ${(xT + dir * 0.5 * s).toFixed(1)} ${(wTipY - wlH * 0.25).toFixed(1)}, ${xWL.toFixed(1)} ${(wTipY - wlH).toFixed(1)} L ${(xWL + dir * 0.6).toFixed(1)} ${(wTipY - wlH).toFixed(1)} Q ${(xT + dir * 0.8 * s).toFixed(1)} ${(wTipY - wlH * 0.22).toFixed(1)}, ${(xT + dir * 0.3).toFixed(1)} ${(wTipY + wTipT * 0.4).toFixed(1)} Z" fill="${theme.fuseFill}" stroke="${theme.fuseStroke}" stroke-width="0.88"/>`;
           }
           return sPath;
         };
@@ -367,10 +367,13 @@ function renderStage() {
 
         const wingYAt = (dist) => wRootY - Math.tan((dihedDeg * Math.PI) / 180) * Math.max(0, dist - halfW * 0.72);
         if (!ac.isUnderwing) {
-          const nOff = halfW + 1.15 * s + nacR;
-          const ny = crownY + fusH * 0.16 - (isRearGTF ? nacR * 0.25 : 0) + nacR;
-          g += `<line x1="${(cx - halfW * 0.85).toFixed(1)}" y1="${ny.toFixed(1)}" x2="${(cx - nOff + nacR * 0.85).toFixed(1)}" y2="${ny.toFixed(1)}" stroke="${theme.fuseStroke}" stroke-width="${Math.max(2.5, 0.7 * s).toFixed(1)}"/>`;
-          g += `<line x1="${(cx + halfW * 0.85).toFixed(1)}" y1="${ny.toFixed(1)}" x2="${(cx + nOff - nacR * 0.85).toFixed(1)}" y2="${ny.toFixed(1)}" stroke="${theme.fuseStroke}" stroke-width="${Math.max(2.5, 0.7 * s).toFixed(1)}"/>`;
+          const nOff = halfW + 0.95 * s + nacR;
+          const isFalconFr = ac.noseProfile === 'falcon_6x' || ac.noseProfile === 'falcon_8x' || ac.noseProfile === 'falcon_10x';
+          const ny = ac.fusH <= 9.2
+            ? (crownY + (isRearGTF ? -nacR * 0.24 : (isFalconFr ? fusH * 0.01 : -fusH * 0.03)) + nacR)
+            : (crownY + fusH * 0.14 - (isRearGTF ? nacR * 0.28 : 0) + nacR);
+          g += `<line x1="${(cx - halfW * 0.85).toFixed(1)}" y1="${ny.toFixed(1)}" x2="${(cx - nOff + nacR * 0.85).toFixed(1)}" y2="${ny.toFixed(1)}" stroke="${theme.fuseStroke}" stroke-width="${Math.max(2.2, 0.62 * s).toFixed(1)}"/>`;
+          g += `<line x1="${(cx + halfW * 0.85).toFixed(1)}" y1="${ny.toFixed(1)}" x2="${(cx + nOff - nacR * 0.85).toFixed(1)}" y2="${ny.toFixed(1)}" stroke="${theme.fuseStroke}" stroke-width="${Math.max(2.2, 0.62 * s).toFixed(1)}"/>`;
           g += drawNac(cx - nOff, ny) + drawNac(cx + nOff, ny);
         } else if (ac.engCount === 4) {
           const d1 = halfSpan * 0.34, d2 = halfSpan * 0.58;

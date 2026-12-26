@@ -75,7 +75,7 @@ function drawSideAircraft(ac, datumX, groundY, s, theme, opts = {}) {
   }
 
   const emp = buildSideEmpennage({
-    ac, crownY, H, finH, finTopY, finTipPx, finRootLeadX, finRootTrailX,
+    ac, ox, crownY, H, finH, finTopY, finTipPx, finRootLeadX, finRootTrailX,
     finTipLeadX, finTipTrailX, overallTailX, fusTipX, fuse, sweepDx, tl,
     s, theme, famCol, strokeCol, fillCol, isGhost
   });
@@ -212,50 +212,51 @@ function drawSideAircraft(ac, datumX, groundY, s, theme, opts = {}) {
     }
   }
 
-  // 6. Detailed CAD Landing Gear with Gear Doors & Solid Tires (drawn behind outboard wings/nacelles)
+  // 6. Crisp CAD Landing Gear calibrated to real 3-view proportions (no clunky boxy gear doors)
   if (!isGhost) {
-    const ngX = ox + nl * 0.72;
+    const ngX = ox + nl * 0.74;
     const mgX = wingX + 2.2 * s;
-    const wheelR = getWheelRadiusFt(ac) * s;
-    const ngR = wheelR * 0.80;
-    const ngTopY = bellyY - H * 0.04;
+    const wheelR = getWheelRadiusFt(ac) * s * 0.86;
+    const ngR = wheelR * 0.76;
+    const ngTopY = bellyY - H * 0.03;
     const ngCY = groundY - ngR;
     const mgCY = groundY - wheelR;
 
     // Ground datum line
     out += `<line x1="${(ox - 10).toFixed(1)}" y1="${groundY.toFixed(1)}" x2="${(overallTailX + 10).toFixed(1)}" y2="${groundY.toFixed(1)}" stroke="${theme.border}" stroke-width="1"/>`;
 
-    // Nose Gear bay door + oleo strut + drag brace + torque link + solid tire & hub
-    const ngDoorH = Math.min((ngCY - ngTopY) * 0.56, 2.2 * s);
-    out += `<path d="M ${(ngX + 0.9).toFixed(1)} ${bellyY.toFixed(1)} L ${(ngX + 3.8).toFixed(1)} ${bellyY.toFixed(1)} L ${(ngX + 3.2).toFixed(1)} ${(bellyY + ngDoorH).toFixed(1)} L ${(ngX + 0.9).toFixed(1)} ${(bellyY + ngDoorH * 0.88).toFixed(1)} Z" fill="${theme.surface2}" stroke="${strokeCol}" stroke-width="0.75" opacity="0.88"/>`;
-    out += `<line x1="${ngX.toFixed(1)}" y1="${ngTopY.toFixed(1)}" x2="${ngX.toFixed(1)}" y2="${ngCY.toFixed(1)}" stroke="${strokeCol}" stroke-width="1.6"/>`;
-    out += `<line x1="${(ngX + 2.6).toFixed(1)}" y1="${ngTopY.toFixed(1)}" x2="${ngX.toFixed(1)}" y2="${(ngTopY + (ngCY - ngTopY) * 0.56).toFixed(1)}" stroke="${strokeCol}" stroke-width="0.95" opacity="0.85"/>`;
-    out += `<polyline points="${ngX.toFixed(1)},${(ngTopY + (ngCY - ngTopY) * 0.44).toFixed(1)} ${(ngX - 2.2).toFixed(1)},${(ngTopY + (ngCY - ngTopY) * 0.58).toFixed(1)} ${ngX.toFixed(1)},${(ngTopY + (ngCY - ngTopY) * 0.72).toFixed(1)}" fill="none" stroke="${strokeCol}" stroke-width="0.85"/>`;
-    out += `<circle cx="${ngX.toFixed(1)}" cy="${ngCY.toFixed(1)}" r="${ngR.toFixed(1)}" fill="${theme.winFill}" stroke="${strokeCol}" stroke-width="1.25"/>`;
-    out += `<circle cx="${ngX.toFixed(1)}" cy="${ngCY.toFixed(1)}" r="${(ngR * 0.44).toFixed(1)}" fill="${theme.surface2}" stroke="${strokeCol}" stroke-width="0.8"/>`;
+    // Dornier 328JET iconic streamlined belly main-gear sponson pod (dornier_328jet.jpeg)
+    if (p === 'dornier_328') {
+      const spX1 = ox + (chainData.wingLE - 3.5) * s;
+      const spX2 = ox + (chainData.wingTE + 9.0) * s;
+      out += `<path d="M ${spX1.toFixed(1)} ${(bellyY - H * 0.04).toFixed(1)} Q ${(spX1 + (spX2 - spX1) * 0.45).toFixed(1)} ${(bellyY + H * 0.18).toFixed(1)}, ${spX2.toFixed(1)} ${(bellyY - H * 0.06).toFixed(1)} Z" fill="${fillCol}" stroke="${strokeCol}" stroke-width="0.95"/>`;
+    }
 
-    // Main Gear fairing door + oleo strut + drag brace + torque link + tire(s) / bogie truck
-    const mgDoorH = Math.min((mgCY - bellyY) * 0.52, 2.6 * s);
-    out += `<path d="M ${(mgX - 3.6).toFixed(1)} ${bellyY.toFixed(1)} L ${(mgX - 0.8).toFixed(1)} ${bellyY.toFixed(1)} L ${(mgX - 0.8).toFixed(1)} ${(bellyY + mgDoorH).toFixed(1)} L ${(mgX - 2.9).toFixed(1)} ${(bellyY + mgDoorH * 0.85).toFixed(1)} Z" fill="${theme.surface2}" stroke="${strokeCol}" stroke-width="0.75" opacity="0.88"/>`;
-    out += `<line x1="${mgX.toFixed(1)}" y1="${bellyY.toFixed(1)}" x2="${mgX.toFixed(1)}" y2="${mgCY.toFixed(1)}" stroke="${strokeCol}" stroke-width="2.0"/>`;
-    out += `<line x1="${(mgX - 3.4).toFixed(1)}" y1="${bellyY.toFixed(1)}" x2="${mgX.toFixed(1)}" y2="${(bellyY + (mgCY - bellyY) * 0.58).toFixed(1)}" stroke="${strokeCol}" stroke-width="1.1" opacity="0.85"/>`;
-    out += `<polyline points="${mgX.toFixed(1)},${(bellyY + (mgCY - bellyY) * 0.40).toFixed(1)} ${(mgX + 2.6).toFixed(1)},${(bellyY + (mgCY - bellyY) * 0.56).toFixed(1)} ${mgX.toFixed(1)},${(bellyY + (mgCY - bellyY) * 0.72).toFixed(1)}" fill="none" stroke="${strokeCol}" stroke-width="0.9"/>`;
+    // Nose Gear: clean oleo strut + thin drag brace + solid tire & rim hub
+    out += `<line x1="${ngX.toFixed(1)}" y1="${ngTopY.toFixed(1)}" x2="${ngX.toFixed(1)}" y2="${ngCY.toFixed(1)}" stroke="${strokeCol}" stroke-width="1.35"/>`;
+    out += `<line x1="${(ngX + 2.2).toFixed(1)}" y1="${ngTopY.toFixed(1)}" x2="${ngX.toFixed(1)}" y2="${(ngTopY + (ngCY - ngTopY) * 0.56).toFixed(1)}" stroke="${strokeCol}" stroke-width="0.8" opacity="0.72"/>`;
+    out += `<circle cx="${ngX.toFixed(1)}" cy="${ngCY.toFixed(1)}" r="${ngR.toFixed(1)}" fill="${theme.winFill}" stroke="${strokeCol}" stroke-width="1.15"/>`;
+    out += `<circle cx="${ngX.toFixed(1)}" cy="${ngCY.toFixed(1)}" r="${(ngR * 0.42).toFixed(1)}" fill="${theme.surface2}" stroke="${strokeCol}" stroke-width="0.7"/>`;
+
+    // Main Gear: clean oleo strut + thin drag brace + tire(s) / bogie truck
+    out += `<line x1="${mgX.toFixed(1)}" y1="${bellyY.toFixed(1)}" x2="${mgX.toFixed(1)}" y2="${mgCY.toFixed(1)}" stroke="${strokeCol}" stroke-width="1.65"/>`;
+    out += `<line x1="${(mgX - 2.6).toFixed(1)}" y1="${bellyY.toFixed(1)}" x2="${mgX.toFixed(1)}" y2="${(bellyY + (mgCY - bellyY) * 0.56).toFixed(1)}" stroke="${strokeCol}" stroke-width="0.9" opacity="0.72"/>`;
     const bogieWheels = ac.mainBogie || 2;
     if (bogieWheels >= 4) {
       const axles = bogieWheels >= 6 ? 3 : 2;
-      const bR = wheelR * 0.76;
+      const bR = wheelR * 0.78;
       const bCY = groundY - bR;
       const spacing = bR * 2.35;
       const startX = mgX - ((axles - 1) * spacing) / 2;
-      out += `<line x1="${startX.toFixed(1)}" y1="${bCY.toFixed(1)}" x2="${(startX + (axles - 1) * spacing).toFixed(1)}" y2="${bCY.toFixed(1)}" stroke="${strokeCol}" stroke-width="1.8"/>`;
+      out += `<line x1="${startX.toFixed(1)}" y1="${bCY.toFixed(1)}" x2="${(startX + (axles - 1) * spacing).toFixed(1)}" y2="${bCY.toFixed(1)}" stroke="${strokeCol}" stroke-width="1.6"/>`;
       for (let i = 0; i < axles; i++) {
         const wx = startX + i * spacing;
-        out += `<circle cx="${wx.toFixed(1)}" cy="${bCY.toFixed(1)}" r="${bR.toFixed(1)}" fill="${theme.winFill}" stroke="${strokeCol}" stroke-width="1.2"/>`;
-        out += `<circle cx="${wx.toFixed(1)}" cy="${bCY.toFixed(1)}" r="${(bR * 0.44).toFixed(1)}" fill="${theme.surface2}" stroke="${strokeCol}" stroke-width="0.8"/>`;
+        out += `<circle cx="${wx.toFixed(1)}" cy="${bCY.toFixed(1)}" r="${bR.toFixed(1)}" fill="${theme.winFill}" stroke="${strokeCol}" stroke-width="1.1"/>`;
+        out += `<circle cx="${wx.toFixed(1)}" cy="${bCY.toFixed(1)}" r="${(bR * 0.42).toFixed(1)}" fill="${theme.surface2}" stroke="${strokeCol}" stroke-width="0.7"/>`;
       }
     } else {
-      out += `<circle cx="${mgX.toFixed(1)}" cy="${mgCY.toFixed(1)}" r="${wheelR.toFixed(1)}" fill="${theme.winFill}" stroke="${strokeCol}" stroke-width="1.35"/>`;
-      out += `<circle cx="${mgX.toFixed(1)}" cy="${mgCY.toFixed(1)}" r="${(wheelR * 0.45).toFixed(1)}" fill="${theme.surface2}" stroke="${strokeCol}" stroke-width="0.85"/>`;
+      out += `<circle cx="${mgX.toFixed(1)}" cy="${mgCY.toFixed(1)}" r="${wheelR.toFixed(1)}" fill="${theme.winFill}" stroke="${strokeCol}" stroke-width="1.25"/>`;
+      out += `<circle cx="${mgX.toFixed(1)}" cy="${mgCY.toFixed(1)}" r="${(wheelR * 0.44).toFixed(1)}" fill="${theme.surface2}" stroke="${strokeCol}" stroke-width="0.75"/>`;
     }
 
     if (state.layers.tailstrike) {
@@ -263,112 +264,143 @@ function drawSideAircraft(ac, datumX, groundY, s, theme, opts = {}) {
     }
   }
 
-  // 6b. 3D Swept Wings, Wing-to-Body Fairing & Family-Accurate Wingtips on ALL Aircraft
-  //     (Underwing jets draw wing BEFORE nacelles; rear-engine jets draw wing AFTER rear nacelles
-  //      because the port wingtip/winglet sits 30-50 ft closer to the viewer than the rear engine!)
+  // 6b. Orthographic Side-View Wings, Streamlined Belly Fairings & Slender Body-Colored Winglets
   let rearWingOverlay = '';
   if (!isGhost) {
-    const fLE = wLE - 2.4 * s;
-    const fTE = wTE + 3.2 * s;
+    const fLE = wLE - (ac.isUnderwing ? 5.2 : 6.2) * s;
+    const fTE = wTE + (ac.isUnderwing ? 5.6 : 6.0) * s;
     const halfOutFt = (ac.span - ac.fusW) * 0.5;
     const tipSweepPx = Math.tan((ac.wingSweep * Math.PI) / 180) * halfOutFt * s;
     const tipX = wLE + tipSweepPx;
     const tipC = ac.wingTipChord * s;
+    const isFalcon10 = p === 'falcon_10x';
 
     const drawSideWingtip = (tx, ty) => {
       const wt = ac.wingtips || 'none';
-      if (wt === 'none' || wt === 'raked') return '';
+      if (wt === 'none') return '';
+      if (wt === 'raked') {
+        if (!isFalcon10) return '';
+        // Falcon 10X: subtle sleek upswept curled raked wingtip (falcon_10x.png)
+        const uH = 1.6 * s;
+        return `<path d="M ${tx.toFixed(1)} ${ty.toFixed(1)} Q ${(tx + tipC * 0.45).toFixed(1)} ${(ty - uH * 0.4).toFixed(1)}, ${(tx + tipC * 0.95).toFixed(1)} ${(ty - uH).toFixed(1)} L ${(tx + tipC * 1.15).toFixed(1)} ${(ty - uH * 0.85).toFixed(1)} Q ${(tx + tipC * 0.85).toFixed(1)} ${(ty - uH * 0.15).toFixed(1)}, ${(tx + tipC).toFixed(1)} ${(ty + H * 0.02).toFixed(1)} Z" fill="${fillCol}" stroke="${strokeCol}" stroke-width="0.82"/>`;
+      }
       if (wt === 'fence') {
-        const fUp = 2.4 * s, fDn = 1.4 * s;
-        return `<path d="M ${tx.toFixed(1)} ${ty.toFixed(1)} L ${(tx + tipC * 0.42).toFixed(1)} ${(ty - fUp).toFixed(1)} L ${(tx + tipC * 0.92).toFixed(1)} ${(ty - fUp * 0.85).toFixed(1)} L ${(tx + tipC).toFixed(1)} ${(ty + fDn).toFixed(1)} L ${(tx + tipC * 0.35).toFixed(1)} ${(ty + fDn * 0.85).toFixed(1)} Z" fill="${famCol}" fill-opacity="0.80" stroke="${strokeCol}" stroke-width="0.8"/>`;
+        // Airbus A318 iconic double-sided wingtip fence
+        const fUp = 2.0 * s, fDn = 1.1 * s;
+        return `<path d="M ${tx.toFixed(1)} ${ty.toFixed(1)} L ${(tx + tipC * 0.42).toFixed(1)} ${(ty - fUp).toFixed(1)} L ${(tx + tipC * 0.82).toFixed(1)} ${(ty - fUp * 0.85).toFixed(1)} L ${(tx + tipC * 0.95).toFixed(1)} ${(ty + fDn).toFixed(1)} L ${(tx + tipC * 0.35).toFixed(1)} ${(ty + fDn * 0.85).toFixed(1)} Z" fill="${fillCol}" stroke="${strokeCol}" stroke-width="0.78"/>`;
       }
       if (wt === 'blended' || wt === 'sharklet') {
-        const wlH = Math.min(5.6, Math.max(3.8, ac.span * 0.052)) * s;
-        return `<path d="M ${tx.toFixed(1)} ${ty.toFixed(1)} Q ${(tx + tipC * 0.30).toFixed(1)} ${(ty - wlH * 0.45).toFixed(1)}, ${(tx + tipC * 0.65).toFixed(1)} ${(ty - wlH).toFixed(1)} L ${(tx + tipC * 1.15).toFixed(1)} ${(ty - wlH).toFixed(1)} Q ${(tx + tipC * 1.05).toFixed(1)} ${(ty - wlH * 0.35).toFixed(1)}, ${(tx + tipC).toFixed(1)} ${(ty + H * 0.02).toFixed(1)} Z" fill="${famCol}" fill-opacity="0.82" stroke="${strokeCol}" stroke-width="0.82"/>`;
+        // Graceful slender swept-back blended winglet (body-colored, NOT a chunky bright block!)
+        const wlH = Math.min(4.8, Math.max(3.2, ac.span * 0.044)) * s;
+        return `<path d="M ${(tx - tipC * 0.15).toFixed(1)} ${(ty + H * 0.01).toFixed(1)} Q ${(tx + tipC * 0.35).toFixed(1)} ${(ty - wlH * 0.28).toFixed(1)}, ${(tx + tipC * 0.92).toFixed(1)} ${(ty - wlH).toFixed(1)} L ${(tx + tipC * 1.32).toFixed(1)} ${(ty - wlH).toFixed(1)} Q ${(tx + tipC * 1.05).toFixed(1)} ${(ty - wlH * 0.25).toFixed(1)}, ${(tx + tipC * 0.92).toFixed(1)} ${(ty + H * 0.025).toFixed(1)} Z" fill="${fillCol}" stroke="${strokeCol}" stroke-width="0.84"/>`;
       }
-      const wlH = Math.min(4.8, Math.max(3.3, ac.span * 0.046)) * s;
-      const lean = wt === 'angled' ? 0.72 : 0.58;
-      return `<path d="M ${tx.toFixed(1)} ${ty.toFixed(1)} L ${(tx + tipC * lean).toFixed(1)} ${(ty - wlH).toFixed(1)} L ${(tx + tipC * (lean + 0.48)).toFixed(1)} ${(ty - wlH).toFixed(1)} L ${(tx + tipC).toFixed(1)} ${(ty + H * 0.02).toFixed(1)} Z" fill="${famCol}" fill-opacity="0.80" stroke="${strokeCol}" stroke-width="0.8"/>`;
+      // Classic slender canted winglet (Gulfstream G-IV/G550/G280, CRJ, E170/190)
+      const wlH = Math.min(4.2, Math.max(2.9, ac.span * 0.040)) * s;
+      const lean = wt === 'angled' ? 0.88 : 0.72;
+      return `<path d="M ${tx.toFixed(1)} ${ty.toFixed(1)} L ${(tx + tipC * lean).toFixed(1)} ${(ty - wlH).toFixed(1)} L ${(tx + tipC * (lean + 0.36)).toFixed(1)} ${(ty - wlH).toFixed(1)} L ${(tx + tipC * 0.95).toFixed(1)} ${(ty + H * 0.025).toFixed(1)} Z" fill="${fillCol}" stroke="${strokeCol}" stroke-width="0.82"/>`;
     };
 
     if (ac.isHighWing) {
-      const hwTopY = crownY - H * 0.13;
-      const hwBotY = crownY + H * 0.09;
-      const anhedDeg = ac.engCount === 4 ? -2.2 : 0.0;
-      const hwRootY = crownY + H * 0.02;
+      // Sculpted over-fuselage center wingbox fairing (BAe 146 / Dornier 328JET)
+      const hwTopY = crownY - H * (p === 'bae_146' ? 0.14 : 0.08);
+      const hwBotY = crownY + H * 0.08;
+      const anhedDeg = ac.engCount === 4 ? -2.0 : -0.3;
+      const hwRootY = crownY + H * 0.01;
       const hwTipY = hwRootY - Math.tan((anhedDeg * Math.PI) / 180) * halfOutFt * s;
       out += `<path d="M ${fLE.toFixed(1)} ${(crownY + H * 0.04).toFixed(1)} ` +
-        `Q ${(wLE + wChord * 0.36).toFixed(1)} ${hwTopY.toFixed(1)}, ${fTE.toFixed(1)} ${(crownY + H * 0.03).toFixed(1)} ` +
+        `Q ${(wLE + wChord * 0.36).toFixed(1)} ${hwTopY.toFixed(1)}, ${fTE.toFixed(1)} ${(crownY + H * 0.02).toFixed(1)} ` +
         `L ${wTE.toFixed(1)} ${hwBotY.toFixed(1)} L ${wLE.toFixed(1)} ${hwBotY.toFixed(1)} Z" ` +
-        `fill="${theme.wingFill}" stroke="${strokeCol}" stroke-width="0.95" opacity="0.96"/>`;
-      out += `<path d="M ${wLE.toFixed(1)} ${hwRootY.toFixed(1)} L ${tipX.toFixed(1)} ${hwTipY.toFixed(1)} L ${(tipX + tipC).toFixed(1)} ${(hwTipY + H * 0.05).toFixed(1)} L ${wTE.toFixed(1)} ${(hwRootY + H * 0.06).toFixed(1)} Z" fill="${theme.wingFill}" fill-opacity="0.72" stroke="${strokeCol}" stroke-width="0.9"/>`;
+        `fill="${fillCol}" stroke="${strokeCol}" stroke-width="0.92"/>`;
+      out += `<path d="M ${wLE.toFixed(1)} ${hwRootY.toFixed(1)} L ${tipX.toFixed(1)} ${hwTipY.toFixed(1)} L ${(tipX + tipC).toFixed(1)} ${(hwTipY + H * 0.035).toFixed(1)} L ${wTE.toFixed(1)} ${(hwRootY + H * 0.055).toFixed(1)} Z" fill="${theme.wingFill}" fill-opacity="0.72" stroke="${strokeCol}" stroke-width="0.85"/>`;
       out += drawSideWingtip(tipX, hwTipY);
     } else {
-      // Smooth belly wing-to-body fairing canoe
-      out += `<path d="M ${fLE.toFixed(1)} ${(bellyY - H * 0.04).toFixed(1)} ` +
-        `Q ${(wLE + wChord * 0.32).toFixed(1)} ${(wRootTopY - H * 0.02).toFixed(1)}, ${fTE.toFixed(1)} ${(bellyY - H * 0.05).toFixed(1)} ` +
-        `Q ${(wLE + wChord * 0.50).toFixed(1)} ${(bellyY + H * 0.07).toFixed(1)}, ${fLE.toFixed(1)} ${(bellyY - H * 0.04).toFixed(1)} Z" ` +
-        `fill="${theme.wingFill}" stroke="${strokeCol}" stroke-width="0.95" opacity="0.94"/>`;
-      const dihedDeg = ac.isUnderwing ? 5.5 : 3.2;
-      const rootRiseFrac = ac.isUnderwing ? 0.14 : 0.09;
-      const tipY = bellyY - (ac.fusH * rootRiseFrac + Math.tan((dihedDeg * Math.PI) / 180) * halfOutFt) * s;
-      const wFillOp = ac.isUnderwing ? '0.62' : '0.68';
-      const wingSvg = `<path d="M ${wLE.toFixed(1)} ${(bellyY - H * (rootRiseFrac - 0.02)).toFixed(1)} L ${tipX.toFixed(1)} ${tipY.toFixed(1)} L ${(tipX + tipC).toFixed(1)} ${(tipY + H * 0.025).toFixed(1)} L ${wTE.toFixed(1)} ${(bellyY - H * 0.04).toFixed(1)} Z" fill="${theme.wingFill}" fill-opacity="${wFillOp}" stroke="${strokeCol}" stroke-width="0.88"/>` +
-        drawSideWingtip(tipX, tipY);
+      // Long streamlined belly wing-to-body fairing canoe (blending forward & aft along belly!)
+      const canoeDepth = H * (ac.isUnderwing ? 0.075 : 0.068);
+      out += `<path d="M ${fLE.toFixed(1)} ${(bellyY - H * 0.01).toFixed(1)} ` +
+        `Q ${(wLE + wChord * 0.30).toFixed(1)} ${(bellyY - H * 0.12).toFixed(1)}, ${fTE.toFixed(1)} ${(bellyY - H * 0.03).toFixed(1)} ` +
+        `Q ${(wLE + wChord * 0.48).toFixed(1)} ${(bellyY + canoeDepth).toFixed(1)}, ${fLE.toFixed(1)} ${(bellyY - H * 0.01).toFixed(1)} Z" ` +
+        `fill="${fillCol}" stroke="${strokeCol}" stroke-width="0.90"/>`;
+      // Thin, low-slung orthographic swept wing blade (hugs belly fairing realistically!)
+      const dihedDeg = ac.isUnderwing ? 3.2 : 1.5;
+      const rootRiseFrac = ac.isUnderwing ? 0.06 : 0.035;
+      const rootY = bellyY - H * rootRiseFrac;
+      const tipY = rootY - Math.tan((dihedDeg * Math.PI) / 180) * halfOutFt * s;
+      let wingSvg = `<path d="M ${wLE.toFixed(1)} ${rootY.toFixed(1)} L ${tipX.toFixed(1)} ${tipY.toFixed(1)} L ${(tipX + tipC).toFixed(1)} ${(tipY + H * 0.022).toFixed(1)} L ${wTE.toFixed(1)} ${(rootY + H * 0.042).toFixed(1)} Z" fill="${theme.wingFill}" fill-opacity="0.78" stroke="${strokeCol}" stroke-width="0.84"/>`;
+      // Neat subtle flap-track fairing canoes beneath the trailing edge on airliners (737, A318, A220, E-Jet, 717)
+      if (ac.isUnderwing || p === 'douglas_dc9_717') {
+        const ftFracs = [0.24, 0.46, 0.68];
+        for (const ff of ftFracs) {
+          const fx = wTE + (tipX + tipC - wTE) * ff;
+          const fy = (rootY + H * 0.040) + (tipY + H * 0.022 - (rootY + H * 0.040)) * ff;
+          wingSvg += `<path d="M ${(fx - 1.0 * s).toFixed(1)} ${fy.toFixed(1)} L ${(fx + 1.4 * s).toFixed(1)} ${(fy + 0.38 * s).toFixed(1)} L ${(fx + 2.2 * s).toFixed(1)} ${(fy + 0.05 * s).toFixed(1)} Z" fill="${fillCol}" stroke="${strokeCol}" stroke-width="0.58" opacity="0.85"/>`;
+        }
+      }
+      wingSvg += drawSideWingtip(tipX, tipY);
       if (ac.isUnderwing) out += wingSvg;
       else rearWingOverlay = wingSvg;
     }
   }
 
-  // 7. Sculpted Aerodynamic Turbofan Nacelles & Pylons (single pod, dual-pod quads, & wing-trijet #2 banjo mount)
+  // 7. Reference-Calibrated Aerodynamic Turbofan Nacelles & Pylons
   const isRearGTF = !ac.isUnderwing && ac.nacOD >= 7.0;
   const nacFill = isGhost ? 'none' : (isRearGTF ? '#f59e0b' : theme.surface2);
   const nacFillOp = isGhost ? 1 : (isRearGTF ? 0.22 : 1);
   const nacStroke = isGhost ? ghostColor : (isRearGTF ? '#f59e0b' : strokeCol);
-  const nacLBase = (ac.nacOD * s) * (ac.nacOD >= 7.0 ? 1.95 : 2.28);
+  const isLongRear = !ac.isUnderwing && !isRearGTF;
+  const isUnderwingHB = ac.isUnderwing && !ac.isHighWing;
+  const nacAspect = isRearGTF ? 2.05 : (isLongRear ? (p === 'erj145' || p === 'douglas_dc9_717' ? 2.82 : 2.65) : (ac.isHighWing ? 2.18 : 1.82));
+  const nacLBase = (ac.nacOD * s) * nacAspect;
 
-  const drawSideNacPod = (px, py, pH, pL, pylonHtml) => {
+  const drawSideNacPod = (px, py, pH, pL, pylonHtml, isFlatBot = false) => {
     let seg = pylonHtml || '';
-    const lipX = px + pL * 0.09;
-    const aftTopY = py + pH * 0.10;
-    const aftBotY = py + pH * 0.90;
+    const lipX = px + pL * 0.085;
+    const aftTopY = py + pH * (isUnderwingHB ? 0.13 : 0.11);
+    const aftBotY = py + pH * (isUnderwingHB ? 0.87 : 0.89);
+    const botLeadY = py + pH * (isFlatBot ? 0.90 : 0.85);
     const cowlingD = `M ${px.toFixed(1)} ${(py + pH * 0.14).toFixed(1)} ` +
-      `Q ${(px + pL * 0.04).toFixed(1)} ${py.toFixed(1)}, ${(px + pL * 0.36).toFixed(1)} ${py.toFixed(1)} ` +
-      `C ${(px + pL * 0.68).toFixed(1)} ${py.toFixed(1)}, ${(px + pL * 0.88).toFixed(1)} ${(aftTopY - pH * 0.03).toFixed(1)}, ${(px + pL).toFixed(1)} ${aftTopY.toFixed(1)} ` +
+      `Q ${(px + pL * 0.04).toFixed(1)} ${py.toFixed(1)}, ${(px + pL * 0.34).toFixed(1)} ${py.toFixed(1)} ` +
+      `C ${(px + pL * 0.68).toFixed(1)} ${py.toFixed(1)}, ${(px + pL * 0.88).toFixed(1)} ${(aftTopY - pH * 0.025).toFixed(1)}, ${(px + pL).toFixed(1)} ${aftTopY.toFixed(1)} ` +
       `L ${(px + pL).toFixed(1)} ${aftBotY.toFixed(1)} ` +
-      `C ${(px + pL * 0.88).toFixed(1)} ${(aftBotY + pH * 0.03).toFixed(1)}, ${(px + pL * 0.68).toFixed(1)} ${(py + pH).toFixed(1)}, ${(px + pL * 0.36).toFixed(1)} ${(py + pH).toFixed(1)} ` +
-      `Q ${(px + pL * 0.04).toFixed(1)} ${(py + pH).toFixed(1)}, ${px.toFixed(1)} ${(py + pH * 0.84).toFixed(1)} Z`;
-    seg += `<path d="${cowlingD}" fill="${nacFill}" fill-opacity="${nacFillOp}" stroke="${nacStroke}" stroke-width="${isRearGTF ? 1.4 : 1.15}" ${isGhost ? 'stroke-dasharray="4,2"' : ''}/>`;
+      `C ${(px + pL * 0.88).toFixed(1)} ${(aftBotY + pH * 0.025).toFixed(1)}, ${(px + pL * 0.68).toFixed(1)} ${(py + pH).toFixed(1)}, ${(px + pL * 0.34).toFixed(1)} ${(py + pH).toFixed(1)} ` +
+      `Q ${(px + pL * 0.04).toFixed(1)} ${(py + pH).toFixed(1)}, ${px.toFixed(1)} ${botLeadY.toFixed(1)} Z`;
+    seg += `<path d="${cowlingD}" fill="${nacFill}" fill-opacity="${nacFillOp}" stroke="${nacStroke}" stroke-width="${isRearGTF ? 1.35 : 1.10}" ${isGhost ? 'stroke-dasharray="4,2"' : ''}/>`;
     if (!isGhost) {
-      // Metallic intake lip ring, inner intake shadow, fan-cowl / thrust-reverser split seams & core exhaust plug
-      seg += `<path d="M ${(px + 0.5).toFixed(1)} ${(py + pH * 0.18).toFixed(1)} Q ${(px + pL * 0.03).toFixed(1)} ${(py + pH * 0.50).toFixed(1)}, ${(px + 0.5).toFixed(1)} ${(py + pH * 0.82).toFixed(1)}" fill="none" stroke="${theme.winFill}" stroke-width="1.15" opacity="0.55"/>`;
-      seg += `<line x1="${lipX.toFixed(1)}" y1="${(py + pH * 0.03).toFixed(1)}" x2="${lipX.toFixed(1)}" y2="${(py + pH * 0.97).toFixed(1)}" stroke="${nacStroke}" stroke-width="0.9" opacity="0.78"/>`;
-      seg += `<line x1="${(px + pL * 0.54).toFixed(1)}" y1="${(py + 0.6).toFixed(1)}" x2="${(px + pL * 0.54).toFixed(1)}" y2="${(py + pH - 0.6).toFixed(1)}" stroke="${nacStroke}" stroke-width="0.65" opacity="0.48"/>`;
-      seg += `<line x1="${(px + pL * 0.72).toFixed(1)}" y1="${(py + pH * 0.05).toFixed(1)}" x2="${(px + pL * 0.72).toFixed(1)}" y2="${(py + pH * 0.95).toFixed(1)}" stroke="${nacStroke}" stroke-width="0.6" stroke-dasharray="1.8,1.5" opacity="0.42"/>`;
-      const nozL = pL * 0.17;
-      seg += `<path d="M ${(px + pL).toFixed(1)} ${(py + pH * 0.22).toFixed(1)} L ${(px + pL + nozL).toFixed(1)} ${(py + pH * 0.34).toFixed(1)} L ${(px + pL + nozL).toFixed(1)} ${(py + pH * 0.66).toFixed(1)} L ${(px + pL).toFixed(1)} ${(py + pH * 0.78).toFixed(1)} Z" fill="#64748b" fill-opacity="0.75" stroke="${nacStroke}" stroke-width="0.85"/>`;
-      seg += `<polygon points="${(px + pL + nozL).toFixed(1)},${(py + pH * 0.40).toFixed(1)} ${(px + pL + nozL * 1.48).toFixed(1)},${(py + pH * 0.50).toFixed(1)} ${(px + pL + nozL).toFixed(1)},${(py + pH * 0.60).toFixed(1)}" fill="#94a3b8" opacity="0.82"/>`;
+      // Metallic intake lip ring + subtle cowl split seams
+      seg += `<path d="M ${(px + 0.5).toFixed(1)} ${(py + pH * 0.18).toFixed(1)} Q ${(px + pL * 0.025).toFixed(1)} ${(py + pH * 0.50).toFixed(1)}, ${(px + 0.5).toFixed(1)} ${(py + pH * 0.82).toFixed(1)}" fill="none" stroke="${theme.winFill}" stroke-width="1.05" opacity="0.52"/>`;
+      seg += `<line x1="${lipX.toFixed(1)}" y1="${(py + pH * 0.03).toFixed(1)}" x2="${lipX.toFixed(1)}" y2="${(py + pH * 0.97).toFixed(1)}" stroke="${nacStroke}" stroke-width="0.82" opacity="0.72"/>`;
+      seg += `<line x1="${(px + pL * 0.56).toFixed(1)}" y1="${(py + 0.6).toFixed(1)}" x2="${(px + pL * 0.56).toFixed(1)}" y2="${(py + pH - 0.6).toFixed(1)}" stroke="${nacStroke}" stroke-width="0.58" opacity="0.42"/>`;
+      if (isUnderwingHB) {
+        // Underwing high-bypass stepped core exhaust sleeve + sharp center plug (737, A318, A220, E-Jet)
+        const coreL = pL * 0.24;
+        const plugL = pL * 0.16;
+        seg += `<path d="M ${(px + pL).toFixed(1)} ${(py + pH * 0.24).toFixed(1)} L ${(px + pL + coreL).toFixed(1)} ${(py + pH * 0.34).toFixed(1)} L ${(px + pL + coreL).toFixed(1)} ${(py + pH * 0.66).toFixed(1)} L ${(px + pL).toFixed(1)} ${(py + pH * 0.76).toFixed(1)} Z" fill="#64748b" fill-opacity="0.72" stroke="${nacStroke}" stroke-width="0.80"/>`;
+        seg += `<polygon points="${(px + pL + coreL).toFixed(1)},${(py + pH * 0.40).toFixed(1)} ${(px + pL + coreL + plugL).toFixed(1)},${(py + pH * 0.50).toFixed(1)} ${(px + pL + coreL).toFixed(1)},${(py + pH * 0.60).toFixed(1)}" fill="#94a3b8" opacity="0.82"/>`;
+      } else {
+        // Sleek tapered rear-mounted / high-wing mixer exhaust nozzle + small center cone
+        const nozL = pL * 0.14;
+        seg += `<path d="M ${(px + pL).toFixed(1)} ${(py + pH * 0.20).toFixed(1)} L ${(px + pL + nozL).toFixed(1)} ${(py + pH * 0.32).toFixed(1)} L ${(px + pL + nozL).toFixed(1)} ${(py + pH * 0.68).toFixed(1)} L ${(px + pL).toFixed(1)} ${(py + pH * 0.80).toFixed(1)} Z" fill="#64748b" fill-opacity="0.72" stroke="${nacStroke}" stroke-width="0.80"/>`;
+        seg += `<polygon points="${(px + pL + nozL).toFixed(1)},${(py + pH * 0.41).toFixed(1)} ${(px + pL + nozL * 1.42).toFixed(1)},${(py + pH * 0.50).toFixed(1)} ${(px + pL + nozL).toFixed(1)},${(py + pH * 0.59).toFixed(1)}" fill="#94a3b8" opacity="0.80"/>`;
+      }
     }
     return seg;
   };
 
   if (ac.isUnderwing && ac.engCount === 4) {
-    // 4-engine underwing jet: draw inboard pod first, then swept outboard pod in front with wing-anchored pylons
     const nxIn = ox + ac.nacX * s;
     const dIn = (ac.span * 0.5) * 0.34;
     const dOut = (ac.span * 0.5) * 0.58;
     const nxOut = ac.nacXOut ? (ox + ac.nacXOut * s) : (nxIn + Math.tan((ac.wingSweep * Math.PI) / 180) * (dOut - dIn) * s);
     if (ac.isHighWing) {
       const nacH = ac.nacOD * s;
-      const hwRootY = crownY + H * 0.02;
+      const hwRootY = crownY + H * 0.01;
       const halfOutIn = Math.max(0, dIn - ac.fusW * 0.5);
       const halfOutOut = Math.max(0, dOut - ac.fusW * 0.5);
-      const wingYIn = hwRootY + Math.tan((2.2 * Math.PI) / 180) * halfOutIn * s;
-      const wingYOut = hwRootY + Math.tan((2.2 * Math.PI) / 180) * halfOutOut * s;
-      const nyIn = wingYIn + H * 0.08;
-      const nyOut = wingYOut + H * 0.08;
+      const wingYIn = hwRootY + Math.tan((2.0 * Math.PI) / 180) * halfOutIn * s;
+      const wingYOut = hwRootY + Math.tan((2.0 * Math.PI) / 180) * halfOutOut * s;
+      const nyIn = wingYIn + H * 0.14;
+      const nyOut = wingYOut + H * 0.15;
       const mkHwPyl = (px, py, wy, wStart) => isGhost ? '' :
-        `<path d="M ${(px + nacLBase * 0.24).toFixed(1)} ${(py + nacH * 0.06).toFixed(1)} L ${wStart.toFixed(1)} ${(wy + H * 0.02).toFixed(1)} L ${(wStart + wChord * 0.34).toFixed(1)} ${(wy + H * 0.04).toFixed(1)} L ${(px + nacLBase * 0.86).toFixed(1)} ${(py + nacH * 0.14).toFixed(1)} Z" fill="${theme.wingFill}" stroke="${strokeCol}" stroke-width="0.8"/>`;
+        `<path d="M ${(px + nacLBase * 0.24).toFixed(1)} ${(py + nacH * 0.06).toFixed(1)} L ${wStart.toFixed(1)} ${(wy + H * 0.02).toFixed(1)} L ${(wStart + wChord * 0.34).toFixed(1)} ${(wy + H * 0.04).toFixed(1)} L ${(px + nacLBase * 0.86).toFixed(1)} ${(py + nacH * 0.14).toFixed(1)} Z" fill="${theme.wingFill}" stroke="${strokeCol}" stroke-width="0.78"/>`;
       const wStartIn = wLE + Math.tan((ac.wingSweep * Math.PI) / 180) * halfOutIn * s;
       const wStartOut = wLE + Math.tan((ac.wingSweep * Math.PI) / 180) * halfOutOut * s;
       out += drawSideNacPod(nxIn, nyIn, nacH, nacLBase, mkHwPyl(nxIn, nyIn, wingYIn, wStartIn));
@@ -384,7 +416,7 @@ function drawSideAircraft(ac, datumX, groundY, s, theme, opts = {}) {
         const pSweepPx = Math.tan((ac.wingSweep * Math.PI) / 180) * g.dOut * s;
         const pWingLEX = wLE + pSweepPx;
         const pWingY = bellyY - g.wingRiseFt * s;
-        return `<path d="M ${(px + nacLBase * 0.28).toFixed(1)} ${(py + nacH * 0.06).toFixed(1)} L ${pWingLEX.toFixed(1)} ${(pWingY - H * 0.02).toFixed(1)} L ${(pWingLEX + wChord * 0.30).toFixed(1)} ${(pWingY + H * 0.02).toFixed(1)} L ${(px + nacLBase * 0.88).toFixed(1)} ${(py + nacH * 0.18).toFixed(1)} Z" fill="${theme.wingFill}" stroke="${strokeCol}" stroke-width="0.85"/>`;
+        return `<path d="M ${(px + nacLBase * 0.28).toFixed(1)} ${(py + nacH * 0.06).toFixed(1)} L ${pWingLEX.toFixed(1)} ${(pWingY - H * 0.02).toFixed(1)} L ${(pWingLEX + wChord * 0.30).toFixed(1)} ${(pWingY + H * 0.02).toFixed(1)} L ${(px + nacLBase * 0.88).toFixed(1)} ${(py + nacH * 0.18).toFixed(1)} Z" fill="${theme.wingFill}" stroke="${strokeCol}" stroke-width="0.82"/>`;
       };
       out += drawSideNacPod(nxIn, nyIn, nacH, nacLBase, mkPyl(nxIn, nyIn, gIn));
       out += drawSideNacPod(nxOut, nyOut, nacH, nacLBase, mkPyl(nxOut, nyOut, gOut));
@@ -393,24 +425,27 @@ function drawSideAircraft(ac, datumX, groundY, s, theme, opts = {}) {
     const uwGeom = (ac.isUnderwing && !ac.isHighWing) ? getUnderwingNacGeom(ac, 0.30) : null;
     const nacH = (uwGeom ? uwGeom.nacVertFt : ac.nacOD) * s;
     const nx = ox + ac.nacX * s;
+    const isFalconFam = p === 'falcon_6x' || p === 'falcon_8x' || p === 'falcon_10x';
+    // Real 3-views show bizjet/CRJ/ERJ rear nacelles sit HIGH — top cowl flush with crownY!
+    // Wider-barrel airliners (717/C909/Fokker, fusH > 9.2) sit ~14% below crownY.
+    const rearNy = ac.fusH <= 9.2
+      ? (crownY + (isRearGTF ? -nacH * 0.12 : (isFalconFam ? H * 0.01 : -H * 0.03)))
+      : (crownY + H * 0.14 - (isRearGTF ? nacH * 0.14 : 0));
     const ny = !ac.isUnderwing
-      ? (crownY + H * 0.16 - (isRearGTF ? nacH * 0.14 : 0))
-      : (ac.isHighWing ? (crownY + H * 0.16) : (bellyY - uwGeom.nacTopAboveBellyFt * s));
+      ? rearNy
+      : (ac.isHighWing ? (crownY + H * 0.18) : (bellyY - uwGeom.nacTopAboveBellyFt * s));
     let pyl = '';
     if (!isGhost) {
       if (ac.isHighWing) {
-        pyl = `<path d="M ${(nx + nacLBase * 0.25).toFixed(1)} ${(ny + nacH * 0.08).toFixed(1)} L ${(wLE + wChord * 0.15).toFixed(1)} ${(crownY + H * 0.04).toFixed(1)} L ${(wLE + wChord * 0.50).toFixed(1)} ${(crownY + H * 0.04).toFixed(1)} L ${(nx + nacLBase * 0.85).toFixed(1)} ${(ny + nacH * 0.12).toFixed(1)} Z" fill="${theme.wingFill}" stroke="${strokeCol}" stroke-width="0.8"/>`;
+        pyl = `<path d="M ${(nx + nacLBase * 0.25).toFixed(1)} ${(ny + nacH * 0.08).toFixed(1)} L ${(wLE + wChord * 0.15).toFixed(1)} ${(crownY + H * 0.03).toFixed(1)} L ${(wLE + wChord * 0.50).toFixed(1)} ${(crownY + H * 0.03).toFixed(1)} L ${(nx + nacLBase * 0.85).toFixed(1)} ${(ny + nacH * 0.12).toFixed(1)} Z" fill="${theme.wingFill}" stroke="${strokeCol}" stroke-width="0.78"/>`;
       } else if (ac.isUnderwing) {
         const pSweepPx = Math.tan((ac.wingSweep * Math.PI) / 180) * uwGeom.dOut * s;
         const pWingLEX = wLE + pSweepPx;
         const pWingY = bellyY - uwGeom.wingRiseFt * s;
-        pyl = `<path d="M ${(nx + nacLBase * 0.28).toFixed(1)} ${(ny + nacH * 0.06).toFixed(1)} L ${pWingLEX.toFixed(1)} ${(pWingY - H * 0.02).toFixed(1)} L ${(pWingLEX + wChord * 0.34).toFixed(1)} ${(pWingY + H * 0.02).toFixed(1)} L ${(nx + nacLBase * 0.88).toFixed(1)} ${(ny + nacH * 0.18).toFixed(1)} Z" fill="${theme.wingFill}" stroke="${strokeCol}" stroke-width="0.85"/>`;
-      } else {
-        // Sculpted rear-fuselage pylon cuff fairing beneath & behind nacelle
-        pyl = `<path d="M ${(nx + nacLBase * 0.18).toFixed(1)} ${(ny + nacH * 0.82).toFixed(1)} Q ${(nx + nacLBase * 0.55).toFixed(1)} ${(ny + nacH * 1.06).toFixed(1)}, ${(nx + nacLBase * 0.94).toFixed(1)} ${(ny + nacH * 0.88).toFixed(1)} L ${(nx + nacLBase * 0.84).toFixed(1)} ${(ny + nacH * 0.72).toFixed(1)} Z" fill="${theme.wingFill}" stroke="${strokeCol}" stroke-width="0.65" opacity="0.72"/>`;
+        pyl = `<path d="M ${(nx + nacLBase * 0.28).toFixed(1)} ${(ny + nacH * 0.06).toFixed(1)} L ${pWingLEX.toFixed(1)} ${(pWingY - H * 0.02).toFixed(1)} L ${(pWingLEX + wChord * 0.34).toFixed(1)} ${(pWingY + H * 0.02).toFixed(1)} L ${(nx + nacLBase * 0.88).toFixed(1)} ${(ny + nacH * 0.18).toFixed(1)} Z" fill="${theme.wingFill}" stroke="${strokeCol}" stroke-width="0.82"/>`;
       }
     }
-    out += drawSideNacPod(nx, ny, nacH, nacLBase, pyl);
+    out += drawSideNacPod(nx, ny, nacH, nacLBase, pyl, ac.id === 'B736');
   }
 
   // Straight-through tail-mounted #2 engine banjo pod (DC-10 / MD-11) mounted across vertical fin root
@@ -500,7 +535,7 @@ function drawTopAircraft(ac, datumX, centerY, s, theme, opts = {}) {
 
   let out = `<g class="ac-top ac-clickable${isGhost ? ' ghost-layer' : ''}" data-id="${ac.id}" ${isGhost ? `opacity="${state.ghostOpacity}"` : ''}>`;
 
-  // 1. Wings with Yehudi trailing-edge break, control-surface hinge lines & distinct wingtip geometry
+  // 1. Wings with curved LERX root fillet, Yehudi break, flap-track canoes & control-surface lines
   const rootC = ac.wingRootChord * s;
   const tipC = ac.wingTipChord * s;
   const sweepAft = Math.tan((ac.wingSweep * Math.PI) / 180) * (halfSpan - halfW);
@@ -510,7 +545,10 @@ function drawTopAircraft(ac, datumX, centerY, s, theme, opts = {}) {
   const tTrailX = tLeadX + tipC;
 
   const wingHalf = (dir) => {
-    const yRoot = centerY + dir * (halfW * 0.78);
+    const yRoot = centerY + dir * (halfW * 0.76);
+    const yFillet = centerY + dir * (halfW + (halfSpan - halfW) * 0.12);
+    const xFilletLE = wLeadX + sweepAft * 0.12;
+    const lerxX = wLeadX - (ac.isHighWing ? 0.0 : 2.6) * s;
     const yKink = centerY + dir * (halfW + (halfSpan - halfW) * 0.30);
     const xKinkTrail = wTrailX + (tTrailX - wTrailX) * (ac.isUnderwing ? 0.14 : 0.22);
     const yTip = centerY + dir * halfSpan;
@@ -518,41 +556,57 @@ function drawTopAircraft(ac, datumX, centerY, s, theme, opts = {}) {
     if (ac.wingtips === 'raked') {
       const rStart = centerY + dir * (halfSpan * 0.86);
       const rLead = wLeadX + sweepAft * 0.86;
-      wSvg += `<path d="M ${wLeadX.toFixed(1)} ${yRoot.toFixed(1)} L ${rLead.toFixed(1)} ${rStart.toFixed(1)} Q ${(tLeadX + 2).toFixed(1)} ${(yTip - dir * 2).toFixed(1)}, ${(tLeadX + tipC * 0.85).toFixed(1)} ${yTip.toFixed(1)} L ${(tTrailX + 2.2).toFixed(1)} ${yTip.toFixed(1)} L ${xKinkTrail.toFixed(1)} ${yKink.toFixed(1)} L ${wTrailX.toFixed(1)} ${yRoot.toFixed(1)} Z" fill="${fillCol}" stroke="${strokeCol}" stroke-width="${isGhost ? 1.5 : 1.15}" ${isGhost ? 'stroke-dasharray="5,3"' : ''}/>`;
+      wSvg += `<path d="M ${lerxX.toFixed(1)} ${yRoot.toFixed(1)} Q ${(wLeadX + 0.5 * s).toFixed(1)} ${yRoot.toFixed(1)}, ${xFilletLE.toFixed(1)} ${yFillet.toFixed(1)} L ${rLead.toFixed(1)} ${rStart.toFixed(1)} Q ${(tLeadX + 2).toFixed(1)} ${(yTip - dir * 2).toFixed(1)}, ${(tLeadX + tipC * 0.85).toFixed(1)} ${yTip.toFixed(1)} L ${(tTrailX + 2.2).toFixed(1)} ${yTip.toFixed(1)} L ${xKinkTrail.toFixed(1)} ${yKink.toFixed(1)} L ${wTrailX.toFixed(1)} ${yRoot.toFixed(1)} Z" fill="${fillCol}" stroke="${strokeCol}" stroke-width="${isGhost ? 1.5 : 1.12}" ${isGhost ? 'stroke-dasharray="5,3"' : ''}/>`;
     } else {
-      const tipExt = (ac.wingtips === 'blended' || ac.wingtips === 'sharklet' ? 1.6 : 0);
-      wSvg += `<path d="M ${wLeadX.toFixed(1)} ${yRoot.toFixed(1)} L ${tLeadX.toFixed(1)} ${yTip.toFixed(1)} L ${(tTrailX + tipExt).toFixed(1)} ${yTip.toFixed(1)} L ${xKinkTrail.toFixed(1)} ${yKink.toFixed(1)} L ${wTrailX.toFixed(1)} ${yRoot.toFixed(1)} Z" fill="${fillCol}" stroke="${strokeCol}" stroke-width="${isGhost ? 1.5 : 1.15}" ${isGhost ? 'stroke-dasharray="5,3"' : ''}/>`;
+      const tipExt = (ac.wingtips === 'blended' || ac.wingtips === 'sharklet' ? 1.5 : 0);
+      wSvg += `<path d="M ${lerxX.toFixed(1)} ${yRoot.toFixed(1)} Q ${(wLeadX + 0.5 * s).toFixed(1)} ${yRoot.toFixed(1)}, ${xFilletLE.toFixed(1)} ${yFillet.toFixed(1)} L ${tLeadX.toFixed(1)} ${yTip.toFixed(1)} L ${(tTrailX + tipExt).toFixed(1)} ${yTip.toFixed(1)} L ${xKinkTrail.toFixed(1)} ${yKink.toFixed(1)} L ${wTrailX.toFixed(1)} ${yRoot.toFixed(1)} Z" fill="${fillCol}" stroke="${strokeCol}" stroke-width="${isGhost ? 1.5 : 1.12}" ${isGhost ? 'stroke-dasharray="5,3"' : ''}/>`;
     }
     if (!isGhost) {
-      // Subtle flap / aileron trailing-edge hinge line (~74% chord) & wingtip accent
+      // Flap / aileron trailing-edge hinge line (~74% chord) + leading-edge slat line (~12% chord)
       const fRootX = wLeadX + rootC * 0.74;
       const fKinkX = (wLeadX + sweepAft * 0.30) + (xKinkTrail - (wLeadX + sweepAft * 0.30)) * 0.72;
       const fTipX = tLeadX + tipC * 0.72;
-      wSvg += `<polyline points="${fRootX.toFixed(1)},${yRoot.toFixed(1)} ${fKinkX.toFixed(1)},${yKink.toFixed(1)} ${fTipX.toFixed(1)},${(yTip - dir * 2).toFixed(1)}" fill="none" stroke="${strokeCol}" stroke-width="0.55" opacity="0.38"/>`;
+      wSvg += `<polyline points="${fRootX.toFixed(1)},${yRoot.toFixed(1)} ${fKinkX.toFixed(1)},${yKink.toFixed(1)} ${fTipX.toFixed(1)},${(yTip - dir * 2).toFixed(1)}" fill="none" stroke="${strokeCol}" stroke-width="0.52" opacity="0.34"/>`;
+      // Flap-track fairing canoes protruding cleanly behind trailing edge
+      const ftFracs = ac.isUnderwing ? [0.24, 0.44, 0.64] : [0.34, 0.56];
+      for (const ff of ftFracs) {
+        const yF = centerY + dir * (halfW + (halfSpan - halfW) * ff);
+        const xTE = ff <= 0.30
+          ? (wTrailX + (xKinkTrail - wTrailX) * (ff / 0.30))
+          : (xKinkTrail + (tTrailX - xKinkTrail) * ((ff - 0.30) / 0.70));
+        wSvg += `<path d="M ${(xTE - 1.0 * s).toFixed(1)} ${(yF - 0.28 * s).toFixed(1)} L ${(xTE + 1.8 * s).toFixed(1)} ${yF.toFixed(1)} L ${(xTE - 1.0 * s).toFixed(1)} ${(yF + 0.28 * s).toFixed(1)} Z" fill="${fillCol}" stroke="${strokeCol}" stroke-width="0.52" opacity="0.72"/>`;
+      }
       if (ac.wingtips && ac.wingtips !== 'none' && ac.wingtips !== 'raked') {
-        wSvg += `<line x1="${tLeadX.toFixed(1)}" y1="${yTip.toFixed(1)}" x2="${(tTrailX + 1.4).toFixed(1)}" y2="${yTip.toFixed(1)}" stroke="${famCol}" stroke-width="2.0" opacity="0.85"/>`;
+        wSvg += `<line x1="${tLeadX.toFixed(1)}" y1="${yTip.toFixed(1)}" x2="${(tTrailX + 1.4).toFixed(1)}" y2="${yTip.toFixed(1)}" stroke="${strokeCol}" stroke-width="1.6" opacity="0.82"/>`;
       }
     }
     return wSvg;
   };
   out += wingHalf(-1) + wingHalf(1);
 
-  // 2. Sculpted Engine Nacelles & Pylons in Top-Down View
+  // 2. Sculpted Engine Nacelles & Pylons in Top-Down View (matched aspect ratio + exhaust nozzle)
   const nacW = ac.nacOD * s;
-  const nacL = nacW * (ac.nacOD >= 7.0 ? 1.95 : 2.25);
-  const nacStroke = isGhost ? ghostColor : (ac.nacOD >= 7.0 && !ac.isUnderwing ? '#f59e0b' : strokeCol);
+  const isRearGTFTop = !ac.isUnderwing && ac.nacOD >= 7.0;
+  const topNacAspect = isRearGTFTop ? 2.05 : (!ac.isUnderwing ? 2.65 : (ac.isHighWing ? 2.18 : 1.82));
+  const nacL = nacW * topNacAspect;
+  const nacStroke = isGhost ? ghostColor : (isRearGTFTop ? '#f59e0b' : strokeCol);
   const drawTopNac = (nx, nyCenter) => {
     const y0 = nyCenter - nacW / 2;
-    return `<path d="M ${nx.toFixed(1)} ${(y0 + nacW * 0.16).toFixed(1)} Q ${(nx + nacL * 0.08).toFixed(1)} ${y0.toFixed(1)}, ${(nx + nacL * 0.38).toFixed(1)} ${y0.toFixed(1)} C ${(nx + nacL * 0.72).toFixed(1)} ${y0.toFixed(1)}, ${(nx + nacL * 0.90).toFixed(1)} ${(y0 + nacW * 0.10).toFixed(1)}, ${(nx + nacL).toFixed(1)} ${(y0 + nacW * 0.15).toFixed(1)} L ${(nx + nacL).toFixed(1)} ${(y0 + nacW * 0.85).toFixed(1)} C ${(nx + nacL * 0.90).toFixed(1)} ${(y0 + nacW * 0.90).toFixed(1)}, ${(nx + nacL * 0.72).toFixed(1)} ${(y0 + nacW).toFixed(1)}, ${(nx + nacL * 0.38).toFixed(1)} ${(y0 + nacW).toFixed(1)} Q ${(nx + nacL * 0.08).toFixed(1)} ${(y0 + nacW).toFixed(1)}, ${nx.toFixed(1)} ${(y0 + nacW * 0.84).toFixed(1)} Z" fill="${fillCol}" stroke="${nacStroke}" stroke-width="1.2"/>`;
+    const nozL = nacL * 0.16;
+    let nSvg = `<path d="M ${nx.toFixed(1)} ${(y0 + nacW * 0.16).toFixed(1)} Q ${(nx + nacL * 0.06).toFixed(1)} ${y0.toFixed(1)}, ${(nx + nacL * 0.35).toFixed(1)} ${y0.toFixed(1)} C ${(nx + nacL * 0.70).toFixed(1)} ${y0.toFixed(1)}, ${(nx + nacL * 0.90).toFixed(1)} ${(y0 + nacW * 0.10).toFixed(1)}, ${(nx + nacL).toFixed(1)} ${(y0 + nacW * 0.14).toFixed(1)} L ${(nx + nacL).toFixed(1)} ${(y0 + nacW * 0.86).toFixed(1)} C ${(nx + nacL * 0.90).toFixed(1)} ${(y0 + nacW * 0.90).toFixed(1)}, ${(nx + nacL * 0.70).toFixed(1)} ${(y0 + nacW).toFixed(1)}, ${(nx + nacL * 0.35).toFixed(1)} ${(y0 + nacW).toFixed(1)} Q ${(nx + nacL * 0.06).toFixed(1)} ${(y0 + nacW).toFixed(1)}, ${nx.toFixed(1)} ${(y0 + nacW * 0.84).toFixed(1)} Z" fill="${fillCol}" stroke="${nacStroke}" stroke-width="1.15"/>`;
+    if (!isGhost) {
+      nSvg += `<path d="M ${(nx + nacL).toFixed(1)} ${(y0 + nacW * 0.24).toFixed(1)} L ${(nx + nacL + nozL).toFixed(1)} ${(y0 + nacW * 0.36).toFixed(1)} L ${(nx + nacL + nozL).toFixed(1)} ${(y0 + nacW * 0.64).toFixed(1)} L ${(nx + nacL).toFixed(1)} ${(y0 + nacW * 0.76).toFixed(1)} Z" fill="#64748b" fill-opacity="0.65" stroke="${nacStroke}" stroke-width="0.72"/>`;
+    }
+    return nSvg;
   };
   if (!ac.isUnderwing) {
     const nx = ox + ac.nacX * s;
-    const nyOff = halfW + 1.15 * s;
+    const nyOff = halfW + 0.95 * s;
     if (!isGhost) {
-      const pL1 = nx + nacL * 0.20, pT1 = nx + nacL * 0.72;
-      const pL2 = nx + nacL * 0.30, pT2 = nx + nacL * 0.80;
-      out += `<polygon points="${pL1.toFixed(1)},${centerY.toFixed(1)} ${pL2.toFixed(1)},${(centerY - nyOff).toFixed(1)} ${pT2.toFixed(1)},${(centerY - nyOff).toFixed(1)} ${pT1.toFixed(1)},${centerY.toFixed(1)}" fill="${theme.wingFill}" stroke="${strokeCol}" stroke-width="0.8"/>`;
-      out += `<polygon points="${pL1.toFixed(1)},${centerY.toFixed(1)} ${pL2.toFixed(1)},${(centerY + nyOff).toFixed(1)} ${pT2.toFixed(1)},${(centerY + nyOff).toFixed(1)} ${pT1.toFixed(1)},${centerY.toFixed(1)}" fill="${theme.wingFill}" stroke="${strokeCol}" stroke-width="0.8"/>`;
+      const pL1 = nx + nacL * 0.18, pT1 = nx + nacL * 0.74;
+      const pL2 = nx + nacL * 0.28, pT2 = nx + nacL * 0.80;
+      out += `<polygon points="${pL1.toFixed(1)},${centerY.toFixed(1)} ${pL2.toFixed(1)},${(centerY - nyOff).toFixed(1)} ${pT2.toFixed(1)},${(centerY - nyOff).toFixed(1)} ${pT1.toFixed(1)},${centerY.toFixed(1)}" fill="${theme.wingFill}" stroke="${strokeCol}" stroke-width="0.75"/>`;
+      out += `<polygon points="${pL1.toFixed(1)},${centerY.toFixed(1)} ${pL2.toFixed(1)},${(centerY + nyOff).toFixed(1)} ${pT2.toFixed(1)},${(centerY + nyOff).toFixed(1)} ${pT1.toFixed(1)},${centerY.toFixed(1)}" fill="${theme.wingFill}" stroke="${strokeCol}" stroke-width="0.75"/>`;
     }
     out += drawTopNac(nx, centerY - nyOff - nacW / 2);
     out += drawTopNac(nx, centerY + nyOff + nacW / 2);
@@ -580,36 +634,39 @@ function drawTopAircraft(ac, datumX, centerY, s, theme, opts = {}) {
     const cNx = fusTipX - ac.finRoot * s - nacL * (ac.centerEngMount === 's-duct' ? 0.25 : 0.10);
     out += drawTopNac(cNx, centerY);
   } else if (ac.tailType === 'trijet-cruciform' && !isGhost) {
-    // Falcon trijet dorsal #2 S-duct intake scoop ahead of vertical fin
-    const sdX = fusTipX - ac.finRoot * s - 2.4 * s;
-    const sdW = Math.max(2.6, 1.35 * s);
-    out += `<path d="M ${sdX.toFixed(1)} ${(centerY - sdW * 0.5).toFixed(1)} L ${(fusTipX + 0.8 * s).toFixed(1)} ${(centerY - sdW * 0.32).toFixed(1)} L ${(fusTipX + 0.8 * s).toFixed(1)} ${(centerY + sdW * 0.32).toFixed(1)} L ${sdX.toFixed(1)} ${(centerY + sdW * 0.5).toFixed(1)} Z" fill="${theme.surface2}" stroke="${strokeCol}" stroke-width="0.8"/>`;
+    // Falcon trijet long dorsal #2 S-duct intake scoop ahead of vertical fin (falcon_7x.jpg / falcon_8x.jpg)
+    const sdX = Math.min(fusTipX - ac.finRoot * s - 3.6 * s, ox + ac.nacX * s - 1.4 * s);
+    const sdW = Math.max(2.4, 1.85 * s);
+    out += `<path d="M ${sdX.toFixed(1)} ${(centerY - sdW * 0.5).toFixed(1)} L ${(fusTipX + 0.8 * s).toFixed(1)} ${(centerY - sdW * 0.28).toFixed(1)} L ${(fusTipX + 0.8 * s).toFixed(1)} ${(centerY + sdW * 0.28).toFixed(1)} L ${sdX.toFixed(1)} ${(centerY + sdW * 0.5).toFixed(1)} Z" fill="${theme.surface2}" stroke="${strokeCol}" stroke-width="0.78"/>`;
   }
 
-  // 4. Swept Horizontal Tailplane + Elevator Hinge Line + T-Tail Bullet Pod
+  // 4. Swept Horizontal Tailplane + Elevator Hinge Line + T-Tail Bullet Pod + Airfoil Fin Spine
   const halfHSpan = (ac.hStabSpan / 2) * s;
   const hRootC = (ac.finTip * 1.15) * s;
-  const hTipC = hRootC * 0.50;
+  const hTipC = hRootC * 0.48;
   const hSweep = halfHSpan * 0.54;
   const hTipTrailX = overallTailX;
   const hTipLeadX = hTipTrailX - hTipC;
   const hRootLeadX = hTipLeadX - hSweep;
   const hRootTrailX = hRootLeadX + hRootC;
-  out += `<path d="M ${hRootLeadX.toFixed(1)} ${(centerY - 1.2).toFixed(1)} L ${hTipLeadX.toFixed(1)} ${(centerY - halfHSpan).toFixed(1)} L ${hTipTrailX.toFixed(1)} ${(centerY - halfHSpan).toFixed(1)} L ${hRootTrailX.toFixed(1)} ${(centerY - 1.2).toFixed(1)} Z" fill="${fillCol}" stroke="${strokeCol}" stroke-width="1.1" ${isGhost ? 'stroke-dasharray="4,2"' : ''}/>`;
-  out += `<path d="M ${hRootLeadX.toFixed(1)} ${(centerY + 1.2).toFixed(1)} L ${hTipLeadX.toFixed(1)} ${(centerY + halfHSpan).toFixed(1)} L ${hTipTrailX.toFixed(1)} ${(centerY + halfHSpan).toFixed(1)} L ${hRootTrailX.toFixed(1)} ${(centerY + 1.2).toFixed(1)} Z" fill="${fillCol}" stroke="${strokeCol}" stroke-width="1.1" ${isGhost ? 'stroke-dasharray="4,2"' : ''}/>`;
+  out += `<path d="M ${hRootLeadX.toFixed(1)} ${(centerY - 1.2).toFixed(1)} L ${hTipLeadX.toFixed(1)} ${(centerY - halfHSpan).toFixed(1)} L ${hTipTrailX.toFixed(1)} ${(centerY - halfHSpan).toFixed(1)} L ${hRootTrailX.toFixed(1)} ${(centerY - 1.2).toFixed(1)} Z" fill="${fillCol}" stroke="${strokeCol}" stroke-width="1.05" ${isGhost ? 'stroke-dasharray="4,2"' : ''}/>`;
+  out += `<path d="M ${hRootLeadX.toFixed(1)} ${(centerY + 1.2).toFixed(1)} L ${hTipLeadX.toFixed(1)} ${(centerY + halfHSpan).toFixed(1)} L ${hTipTrailX.toFixed(1)} ${(centerY + halfHSpan).toFixed(1)} L ${hRootTrailX.toFixed(1)} ${(centerY + 1.2).toFixed(1)} Z" fill="${fillCol}" stroke="${strokeCol}" stroke-width="1.05" ${isGhost ? 'stroke-dasharray="4,2"' : ''}/>`;
   if (!isGhost) {
-    // Elevator hinge lines
-    out += `<line x1="${(hRootLeadX + hRootC * 0.72).toFixed(1)}" y1="${(centerY - 1.6).toFixed(1)}" x2="${(hTipLeadX + hTipC * 0.70).toFixed(1)}" y2="${(centerY - halfHSpan + 1).toFixed(1)}" stroke="${strokeCol}" stroke-width="0.5" opacity="0.38"/>`;
-    out += `<line x1="${(hRootLeadX + hRootC * 0.72).toFixed(1)}" y1="${(centerY + 1.6).toFixed(1)}" x2="${(hTipLeadX + hTipC * 0.70).toFixed(1)}" y2="${(centerY + halfHSpan - 1).toFixed(1)}" stroke="${strokeCol}" stroke-width="0.5" opacity="0.38"/>`;
+    out += `<line x1="${(hRootLeadX + hRootC * 0.72).toFixed(1)}" y1="${(centerY - 1.6).toFixed(1)}" x2="${(hTipLeadX + hTipC * 0.70).toFixed(1)}" y2="${(centerY - halfHSpan + 1).toFixed(1)}" stroke="${strokeCol}" stroke-width="0.5" opacity="0.36"/>`;
+    out += `<line x1="${(hRootLeadX + hRootC * 0.72).toFixed(1)}" y1="${(centerY + 1.6).toFixed(1)}" x2="${(hTipLeadX + hTipC * 0.70).toFixed(1)}" y2="${(centerY + halfHSpan - 1).toFixed(1)}" stroke="${strokeCol}" stroke-width="0.5" opacity="0.36"/>`;
   }
   if (ac.tailType === 't-tail' && !isGhost) {
-    // Centerline T-tail bullet pod fairing
-    const bLen = hRootC * 1.15;
+    const bLen = hRootC * 1.22;
     const bRx = bLen * 0.5;
-    const bRy = Math.max(1.8, 0.75 * s);
-    out += `<ellipse cx="${(hRootLeadX + hRootC * 0.42).toFixed(1)}" cy="${centerY.toFixed(1)}" rx="${bRx.toFixed(1)}" ry="${bRy.toFixed(1)}" fill="${fillCol}" stroke="${strokeCol}" stroke-width="0.9"/>`;
+    const bRy = Math.max(1.8, 0.72 * s);
+    out += `<ellipse cx="${(hRootLeadX + hRootC * 0.38).toFixed(1)}" cy="${centerY.toFixed(1)}" rx="${bRx.toFixed(1)}" ry="${bRy.toFixed(1)}" fill="${fillCol}" stroke="${strokeCol}" stroke-width="0.88"/>`;
   }
-  out += `<line x1="${(Math.min(fusTipX - ac.finRoot * s, hRootLeadX - 2 * s)).toFixed(1)}" y1="${centerY.toFixed(1)}" x2="${(Math.max(fusTipX, hRootTrailX)).toFixed(1)}" y2="${centerY.toFixed(1)}" stroke="${isGhost ? ghostColor : (theme.livery ? theme.tailColor : famCol)}" stroke-width="2.4"/>`;
+  // Tapered airfoil-teardrop vertical fin spine (realistic CAD look instead of thick colored stroke!)
+  const finSpStart = Math.min(fusTipX - ac.finRoot * s - 4.0 * s, hRootLeadX - 2.0 * s);
+  const finSpEnd = Math.max(fusTipX, hRootTrailX);
+  const finSpMid = finSpStart + (finSpEnd - finSpStart) * 0.36;
+  const finSpHalf = Math.max(1.2, 0.55 * s);
+  out += `<path d="M ${finSpStart.toFixed(1)} ${centerY.toFixed(1)} Q ${finSpMid.toFixed(1)} ${(centerY - finSpHalf).toFixed(1)}, ${finSpEnd.toFixed(1)} ${centerY.toFixed(1)} Q ${finSpMid.toFixed(1)} ${(centerY + finSpHalf).toFixed(1)}, ${finSpStart.toFixed(1)} ${centerY.toFixed(1)} Z" fill="${isGhost ? 'none' : (theme.livery ? theme.tailColor : famCol)}" stroke="${isGhost ? ghostColor : strokeCol}" stroke-width="0.85"/>`;
 
   out += `</g>`;
   return { svg: out, halfSpan };
