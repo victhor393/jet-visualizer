@@ -19,13 +19,8 @@ function renderSidebar() {
     };
   });
 
-  const groups = [
-    { k: 'gulfstream', l: 'Gulfstream RJs' },
-    { k: 'falcon', l: 'Dassault Falcon RJs' },
-    { k: 'embraer', l: 'Embraer RJ' },
-    { k: 'vip', l: 'VIP Donor Baselines' },
-    { k: 'benchmark', l: 'Real-World Benchmarks' }
-  ];
+  const groups = DATASET.groups;
+  const fmtName = DATASET.formatSidebarName || (n => n);
 
   const fList = document.getElementById('fleetList');
   fList.innerHTML = groups.map(g => {
@@ -34,7 +29,7 @@ function renderSidebar() {
       <label class="fleet-item">
         <input type="checkbox" data-acid="${ac.id}" ${state.activeIds.has(ac.id) ? 'checked' : ''} />
         <span class="fleet-dot" style="background:${FAMILY_COLORS[ac.family]};"></span>
-        <span>${ac.name.replace(/^Gulfstream (?=G)/, '').replace(/^Gulfstream /, 'G-').replace('Dassault ', '').replace('Bombardier ', '').replace('Embraer ', '').replace('Airbus ', '')}</span>
+        <span>${fmtName(ac.name)}</span>
         <span class="fleet-len">${fmtLen(ac.len)}</span>
       </label>
     `).join('');
@@ -256,39 +251,7 @@ function renderAnalytics() {
   }
 
   else if (state.analyticsTab === 'lore') {
-    body.innerHTML = `<div class="dossier-grid" style="grid-template-columns:repeat(auto-fit,minmax(320px,1fr));">
-      <div class="dossier-box">
-        <h3>About This Comparator</h3>
-        <p style="font-size:12px;line-height:1.6;">This page compares real-world regional airliners alongside <strong>fictional alternate-history concepts</strong> from Gulfstream, Dassault, and Embraer. Real-world benchmarks and VIP donor airframes are included for scale and reference.</p>
-      </div>
-      <div class="dossier-box">
-        <h3>Two Competing Ideas</h3>
-        <p style="font-size:12px;line-height:1.6;margin-bottom:8px;"><strong>Gulfstream (General Dynamics)</strong> takes an Airbus style approach: advanced flight decks, shared pilot training across aircraft sizes, heads up displays, and infrared vision systems to help airlines land in bad weather and cut operating costs.</p>
-        <p style="font-size:12px;line-height:1.6;"><strong>Dassault</strong> takes an approach closer to Boeing with the 787 or Airbus with the A350: betting on aerodynamics and airframe design, from low speed wing performance in the early years to carbon fiber wings and new cockpit controls in its latest designs.</p>
-      </div>
-      <div class="dossier-box">
-        <h3>The 1990s: Entering the Market</h3>
-        <p style="font-size:12px;line-height:1.6;margin-bottom:8px;">Uncertain how big the regional jet market will get, Gulfstream starts cautiously with the unstretched <strong>IV-C</strong> and <strong>IV-SP-C</strong> (33 to 36 seats). Once 50 seat demand takes off against the CRJ100 and ERJ-145, it stretches the fuselage into the <strong>IV-LC</strong> (later renamed <strong>G4500</strong>), winning orders while fuel stays cheap.</p>
-        <p style="font-size:12px;line-height:1.6;">Dassault launches the three engine <strong>Falcon 9000</strong>. Major US and European airlines avoid its maintenance costs, but exemption from twin engine overwater rules and strong hot, high altitude climb win steady orders across Africa, Asia, and the Pacific.</p>
-      </div>
-      <div class="dossier-box">
-        <h3>The 2000s: Too Expensive at the Wrong Time</h3>
-        <p style="font-size:12px;line-height:1.6;margin-bottom:8px;">When airlines ask for a twin engine Falcon 9000, Dassault builds the <strong>Falcon 4000</strong> from the Falcon 2000EX. Dropping the center engine cuts range and weight capacity, capping it at 40 to 44 seats while giving away the overwater and high altitude edge that kept the 9000 alive. To protect its existing niche operators, Dassault refreshes the 50 seat trijet as the <strong>Falcon 9000EX EASy</strong> with newer TFE731-60 engines and the EASy flight deck.</p>
-        <p style="font-size:12px;line-height:1.6;margin-bottom:8px;">General Dynamics stretches the G550 into the 60 and 70 seat <strong>G5500</strong> and <strong>G5700</strong>, but their large engines and high price lose out once Embraer launches the wider four abreast E170 and E175.</p>
-        <p style="font-size:12px;line-height:1.6;">Dassault pairs fly by wire controls with the larger Falcon 7X and 8X wing for the <strong>Falcon 70X</strong> and <strong>80X</strong>, which fill a small Arctic, mining, and mountain niche during years of expensive fuel.</p>
-      </div>
-      <div class="dossier-box">
-        <h3>The 2020s: The Scope Clause Opening</h3>
-        <p style="font-size:12px;line-height:1.6;margin-bottom:8px;">US pilot union contracts cap regional jets at 50 or 76 seats and 86,000 lb. Gulfstream and Dassault return with wider business jets that fit four abreast seating, launching the only new aircraft legal under those rules against the aging E175.</p>
-        <p style="font-size:12px;line-height:1.6;margin-bottom:8px;">Gulfstream fits smaller wings from lighter models onto the standard <strong>G6000</strong> and <strong>G7000</strong> to meet US weight limits, keeping the full wings on extended range <strong>ER</strong> versions. Dassault answers on a single wing with the <strong>Falcon 60X</strong> and stretched <strong>75X</strong>.</p>
-        <p style="font-size:12px;line-height:1.6;">To compete at the lower cost end of the 50 seat market, Embraer stretches the Praetor 600 into the <strong>ERJ-550</strong>, and Gulfstream responds with the <strong>G2800</strong>, stretched from the Gulfstream G280.</p>
-      </div>
-      <div class="dossier-box">
-        <h3>Late 2020s and 2030s: Mainline Stretches</h3>
-        <p style="font-size:12px;line-height:1.6;margin-bottom:8px;">Above 76 seats, scope clauses no longer apply. Gulfstream enters service with the lighter 100 seat <strong>G7500</strong>, while its geared turbofan <strong>G9000</strong> and <strong>G9500</strong> stretches consolidate lavatories and the main galley behind the wing to avoid placing doors near the rear engines. Evacuation testing, tailstrike software, and touchscreen overhead panels slow certification.</p>
-        <p style="font-size:12px;line-height:1.6;">Dassault proposes the wide cabin, carbon wing <strong>Falcon 100X</strong> and <strong>130X</strong> with single lever throttle controls. Like the Falcon 10X itself, both remain paper airplanes while Dassault weighs the cost of new factory lines against Airbus and Embraer.</p>
-      </div>
-    </div>`;
+    body.innerHTML = DATASET.loreHtml || '';
   }
 }
 
@@ -306,7 +269,7 @@ function exportCurrentSvg() {
   const url = URL.createObjectURL(blob);
   const a = document.createElement('a');
   a.href = url;
-  a.download = `rj-comparator-${state.view}-${state.theme}.svg`;
+  a.download = `${DATASET.svgExportPrefix || 'comparator'}-${state.view}-${state.theme}.svg`;
   document.body.appendChild(a);
   a.click();
   document.body.removeChild(a);
@@ -316,6 +279,19 @@ function exportCurrentSvg() {
 function init() {
   try {
     applyTheme(state.theme);
+
+    // Sync page metadata and dataset-driven slider bounds
+    const ctrl = DATASET.controls || {};
+    document.title = DATASET.pageTitle || DATASET.title;
+    const h1El = document.querySelector('.brand h1');
+    const subEl = document.querySelector('.brand .subtitle');
+    if (h1El) h1El.textContent = DATASET.title;
+    if (subEl) subEl.textContent = DATASET.subtitle;
+    const loreTabBtn = document.querySelector('#analyticsTabs button[data-tab="lore"]');
+    if (loreTabBtn) {
+      if (DATASET.loreHtml) loreTabBtn.textContent = DATASET.loreTabLabel || 'Lore Primer';
+      else loreTabBtn.style.display = 'none';
+    }
 
     document.getElementById('toggleSidebarBtn').onclick = () => {
       document.getElementById('fleetSidebar').classList.toggle('collapsed');
@@ -417,6 +393,11 @@ function init() {
     const stageNmVal = document.getElementById('stageNmVal');
     const fuelPriceRange = document.getElementById('fuelPriceRange');
     const fuelPriceVal = document.getElementById('fuelPriceVal');
+    stageNmRange.min = String(ctrl.stageMin ?? 250);
+    stageNmRange.max = String(ctrl.stageMax ?? 2500);
+    stageNmRange.step = String(ctrl.stageStep ?? 50);
+    stageNmRange.value = String(state.stageNm);
+    stageNmVal.textContent = `${state.stageNm} nm`;
     stageNmRange.oninput = (e) => {
       state.stageNm = parseInt(e.target.value, 10);
       stageNmVal.textContent = `${state.stageNm} nm`;
@@ -434,7 +415,9 @@ function init() {
     const loadVal = document.getElementById('loadVal');
     const syncLoadControls = () => {
       if (state.loadMode === 'fixed') {
-        loadRange.min = '20'; loadRange.max = '150'; loadRange.step = '5';
+        loadRange.min = String(ctrl.fixedPaxMin ?? 20);
+        loadRange.max = String(ctrl.fixedPaxMax ?? 150);
+        loadRange.step = String(ctrl.fixedPaxStep ?? 5);
         loadRange.value = String(state.fixedPax);
         loadVal.textContent = `${state.fixedPax} pax`;
       } else {
@@ -463,6 +446,11 @@ function init() {
 
     const zoomRange = document.getElementById('zoomRange');
     const zoomVal = document.getElementById('zoomVal');
+    zoomRange.min = String(ctrl.zoomMin ?? 4.5);
+    zoomRange.max = String(ctrl.zoomMax ?? 9.5);
+    zoomRange.step = String(ctrl.zoomStep ?? 0.1);
+    zoomRange.value = String(state.zoom);
+    zoomVal.textContent = fmtZoom();
     document.querySelectorAll('#unitGroup button').forEach(btn => {
       btn.onclick = () => {
         state.units = btn.dataset.unit;

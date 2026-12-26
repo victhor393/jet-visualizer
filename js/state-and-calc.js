@@ -29,28 +29,28 @@ function getActiveTheme() {
 }
 
 // =========================================================================
-// 4. APPLICATION STATE
+// 4. APPLICATION STATE (seeded from active DATASET)
 // =========================================================================
 const state = {
   view: 'side',
   theme: 'darkBlue',
-  activePreset: 'fvg',
-  activeIds: new Set(QUICK_PRESETS[0].ids),
+  activePreset: DATASET.defaults.preset,
+  activeIds: new Set((DATASET.presets.find(p => p.id === DATASET.defaults.preset) || DATASET.presets[0]).ids),
   align: 'nose',
-  seatPitch: 29,
-  premPitchC: 36,
-  premPitchF: 42,
+  seatPitch: DATASET.defaults.seatPitch,
+  premPitchC: DATASET.defaults.premPitchC,
+  premPitchF: DATASET.defaults.premPitchF,
   cabinClass: 'Y',
   cabinSplit: 25,
-  stageNm: 500,
+  stageNm: DATASET.defaults.stageNm,
   fuelPrice: 2.80,
   loadMode: 'lf',
   loadFactor: 100,
-  fixedPax: 70,
-  zoom: 7.4,
-  selectedId: 'G7000',
-  compareA: 'G7500',
-  compareB: 'F100X',
+  fixedPax: DATASET.defaults.fixedPax,
+  zoom: DATASET.defaults.zoom,
+  selectedId: DATASET.defaults.selectedId,
+  compareA: DATASET.defaults.compareA,
+  compareB: DATASET.defaults.compareB,
   ghostOpacity: 0.65,
   ghostMode: 'side',
   cabinMode: 'barrel',
@@ -76,25 +76,10 @@ function getById(id) { return FLEET.find(a => a.id === id) || FLEET[0]; }
 const LOWER_BETTER_KEYS = new Set(['casm', 'cashCasm', 'blockFuel', 'fuelPerPax', 'tripCost']);
 
 function getBaseTSFC(eng) {
-  if (/PW15|PW19/.test(eng)) return 0.515;
-  if (/PW17/.test(eng)) return 0.532;
-  if (/Pearl/.test(eng)) return 0.555;
-  if (/PW81/.test(eng)) return 0.572;
-  if (/CFM56/.test(eng)) return 0.612;
-  if (/BR715/.test(eng)) return 0.635;
-  if (/CF34-10/.test(eng)) return 0.632;
-  if (/HTF7/.test(eng)) return 0.630;
-  if (/BR710/.test(eng)) return 0.648;
-  if (/CF34-8/.test(eng)) return 0.658;
-  if (/AE 3007/.test(eng)) return 0.655;
-  if (/TFE731-60/.test(eng)) return 0.660;
-  if (/PW306|PW307|PW308/.test(eng)) return 0.668;
-  if (/CF34-3B/.test(eng)) return 0.690;
-  if (/ALF 502/.test(eng)) return 0.690;
-  if (/CF34-3A/.test(eng)) return 0.708;
-  if (/TFE731-5/.test(eng)) return 0.710;
-  if (/Tay/.test(eng)) return 0.722;
-  return 0.64;
+  for (const [re, val] of DATASET.tsfcTable) {
+    if (re.test(eng)) return val;
+  }
+  return DATASET.defaultTsfc;
 }
 
 function calcEconomics(ac, stageOverride, fuelOverride) {
@@ -108,7 +93,8 @@ function calcEconomics(ac, stageOverride, fuelOverride) {
   const effLF = carriedPax / seats;
 
   // 1. Installed TSFC (core family + small-core Reynolds/bleed penalty + trijet S-duct recovery loss)
-  const coreScale = Math.pow(15000 / Math.max(4500, Math.min(22000, ac.thrustEa)), 0.045);
+  const ec = DATASET.econ;
+  const coreScale = Math.pow(ec.coreRefThrust / Math.max(ec.coreMinThrust, Math.min(ec.coreMaxThrust, ac.thrustEa)), ec.coreScaleExp);
   const sDuctPen = ac.tailType === 'trijet-cruciform' ? 1.018 : 1.0;
   const tsfc = getBaseTSFC(ac.engines) * coreScale * sDuctPen;
 
@@ -146,9 +132,9 @@ function calcEconomics(ac, stageOverride, fuelOverride) {
   const totThrust = ac.engCount * ac.thrustEa;
   const resFuel = 0.75 * tsfc * (zfw / ldCruise);
   const landW = zfw + resFuel;
-  const airDist = stageNm + 22;
-  const taxiFuel = 110 + 0.011 * totThrust * tsfc;
-  const climbOverhead = 0.0135 * landW * (tsfc / 0.60);
+  const airDist = stageNm + ec.airDistPadNm;
+  const taxiFuel = ec.taxiBaseLb + ec.taxiThrustCoeff * totThrust * tsfc;
+  const climbOverhead = ec.climbCoeff * landW * (tsfc / 0.60);
   const wStart = landW * Math.exp(((airDist - 25) * tsfc) / (V * ldCruise));
   const blockFuelLb = Math.round((wStart - landW) + climbOverhead + taxiFuel);
   const flightHr = stageNm / (V * 0.91) + 0.12;
@@ -164,15 +150,11 @@ function calcEconomics(ac, stageOverride, fuelOverride) {
   const maintCost = afMaint + engMaint;
   const feesCost = 3.30 * (ac.mtow / 1000) + 0.85 * (stageNm / 100) * Math.sqrt(ac.mtow / 2204.6) + 160 + 2.50 * carriedPax;
 
-  let buildMult = 1.0;
-  if (ac.isVip) buildMult = 1.45;
-  else if (ac.family === 'gulfstream') buildMult = (ac.id === 'G2800') ? 1.06 : 1.22;
-  else if (ac.family === 'falcon') buildMult = (ac.eis >= 2010) ? 1.22 : 1.14;
-  else if (ac.id.startsWith('A220') || ac.id.endsWith('E2')) buildMult = 1.05;
-  const estPriceM = (5.5 + 0.64 * (ac.oew / 1000) + 0.22 * (totThrust / 1000) + 0.9 * ac.engCount) * buildMult;
+  const buildMult = ec.getBuildMult ? ec.getBuildMult(ac) : 1.0;
+  const estPriceM = (ec.basePriceM + ec.oewPriceCoeff * (ac.oew / 1000) + ec.thrustPriceCoeff * (totThrust / 1000) + ec.engPriceCoeff * ac.engCount) * buildMult;
 
-  const turnsPerDay = Math.min(8, 13.5 / (blockHr + 0.58));
-  const annualBlockHrs = turnsPerDay * blockHr * 335;
+  const turnsPerDay = Math.min(ec.maxTurnsPerDay, ec.activeDayHours / (blockHr + ec.turnPadHours));
+  const annualBlockHrs = turnsPerDay * blockHr * ec.annualDays;
   const ownerCost = ((estPriceM * 0.085 * 1e6) / annualBlockHrs) * blockHr;
 
   const cashTrip = fuelCost + crewCost + maintCost + feesCost;

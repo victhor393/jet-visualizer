@@ -1,5 +1,10 @@
 'use strict';
 
+// =========================================================================
+// DATASET: REGIONAL JET COMPARATOR (1983–2032)
+// Loaded before js/state-and-calc.js. Swap this file on another HTML page
+// (e.g. widebody.html -> js/datasets/widebody.js) to reuse the core viewer.
+// =========================================================================
 const FAMILY_COLORS = {
   gulfstream: '#38bdf8',
   falcon: '#c084fc',
@@ -833,3 +838,142 @@ const GHOST_PRESETS = [
   { label: 'ERJ-550 vs ERJ-145XR', a: 'ERJ550', b: 'ERJ145XR' }
 ];
 
+
+const DATASET = {
+  id: 'regional',
+  pageTitle: 'Regional Jet Comparator (1983–2032)',
+  title: 'Regional Jet Comparator',
+  subtitle: `Side-by-side comparison of ${FLEET.length} real-world and fictional regional airliners (1983–2032)`,
+  svgExportPrefix: 'rj-comparator',
+  loreTabLabel: 'Lore Primer',
+
+  defaults: {
+    preset: 'fvg',
+    selectedId: 'G7000',
+    compareA: 'G7500',
+    compareB: 'F100X',
+    zoom: 7.4,
+    stageNm: 500,
+    fixedPax: 70,
+    seatPitch: 29,
+    premPitchC: 36,
+    premPitchF: 42
+  },
+
+  controls: {
+    stageMin: 250, stageMax: 2500, stageStep: 50,
+    zoomMin: 4.5, zoomMax: 9.5, zoomStep: 0.1,
+    fixedPaxMin: 20, fixedPaxMax: 150, fixedPaxStep: 5,
+    maxScaleLenFt: 155,
+    ghostMinLenFt: 120,
+    frontMaxHeightFt: 42
+  },
+
+  groups: [
+    { k: 'gulfstream', l: 'Gulfstream RJs' },
+    { k: 'falcon', l: 'Dassault Falcon RJs' },
+    { k: 'embraer', l: 'Embraer RJ' },
+    { k: 'vip', l: 'VIP Donor Baselines' },
+    { k: 'benchmark', l: 'Real-World Benchmarks' }
+  ],
+
+  familyColors: FAMILY_COLORS,
+  winSpecs: WIN_SPECS,
+  noseMeta: NOSE_META,
+  fleet: FLEET,
+  speeds: SPEEDS,
+  presets: QUICK_PRESETS,
+  ghostPresets: GHOST_PRESETS,
+
+  formatSidebarName(name) {
+    return name
+      .replace(/^Gulfstream (?=G)/, '')
+      .replace(/^Gulfstream /, 'G-')
+      .replace('Dassault ', '')
+      .replace('Bombardier ', '')
+      .replace('Embraer ', '')
+      .replace('Airbus ', '');
+  },
+
+  tsfcTable: [
+    [/PW15|PW19/, 0.515],
+    [/PW17/, 0.532],
+    [/Pearl/, 0.555],
+    [/PW81/, 0.572],
+    [/CFM56/, 0.612],
+    [/BR715/, 0.635],
+    [/CF34-10/, 0.632],
+    [/HTF7/, 0.630],
+    [/BR710/, 0.648],
+    [/CF34-8/, 0.658],
+    [/AE 3007/, 0.655],
+    [/TFE731-60/, 0.660],
+    [/PW306|PW307|PW308/, 0.668],
+    [/CF34-3B/, 0.690],
+    [/ALF 502/, 0.690],
+    [/CF34-3A/, 0.708],
+    [/TFE731-5/, 0.710],
+    [/Tay/, 0.722]
+  ],
+  defaultTsfc: 0.64,
+
+  econ: {
+    coreRefThrust: 15000,
+    coreMinThrust: 4500,
+    coreMaxThrust: 22000,
+    coreScaleExp: 0.045,
+    airDistPadNm: 22,
+    taxiBaseLb: 110,
+    taxiThrustCoeff: 0.011,
+    climbCoeff: 0.0135,
+    maxTurnsPerDay: 8,
+    activeDayHours: 13.5,
+    turnPadHours: 0.58,
+    annualDays: 335,
+    basePriceM: 5.5,
+    oewPriceCoeff: 0.64,
+    thrustPriceCoeff: 0.22,
+    engPriceCoeff: 0.9,
+    getBuildMult(ac) {
+      if (ac.isVip) return 1.45;
+      if (ac.family === 'gulfstream') return ac.id === 'G2800' ? 1.06 : 1.22;
+      if (ac.family === 'falcon') return ac.eis >= 2010 ? 1.22 : 1.14;
+      if (ac.id.startsWith('A220') || ac.id.endsWith('E2')) return 1.05;
+      return 1.0;
+    }
+  },
+
+  loreHtml: `<div class="dossier-grid" style="grid-template-columns:repeat(auto-fit,minmax(320px,1fr));">
+      <div class="dossier-box">
+        <h3>About This Comparator</h3>
+        <p style="font-size:12px;line-height:1.6;">This page compares real-world regional airliners alongside <strong>fictional alternate-history concepts</strong> from Gulfstream, Dassault, and Embraer. Real-world benchmarks and VIP donor airframes are included for scale and reference.</p>
+      </div>
+      <div class="dossier-box">
+        <h3>Two Competing Ideas</h3>
+        <p style="font-size:12px;line-height:1.6;margin-bottom:8px;"><strong>Gulfstream (General Dynamics)</strong> takes an Airbus style approach: advanced flight decks, shared pilot training across aircraft sizes, heads up displays, and infrared vision systems to help airlines land in bad weather and cut operating costs.</p>
+        <p style="font-size:12px;line-height:1.6;"><strong>Dassault</strong> takes an approach closer to Boeing with the 787 or Airbus with the A350: betting on aerodynamics and airframe design, from low speed wing performance in the early years to carbon fiber wings and new cockpit controls in its latest designs.</p>
+      </div>
+      <div class="dossier-box">
+        <h3>The 1990s: Entering the Market</h3>
+        <p style="font-size:12px;line-height:1.6;margin-bottom:8px;">Uncertain how big the regional jet market will get, Gulfstream starts cautiously with the unstretched <strong>IV-C</strong> and <strong>IV-SP-C</strong> (33 to 36 seats). Once 50 seat demand takes off against the CRJ100 and ERJ-145, it stretches the fuselage into the <strong>IV-LC</strong> (later renamed <strong>G4500</strong>), winning orders while fuel stays cheap.</p>
+        <p style="font-size:12px;line-height:1.6;">Dassault launches the three engine <strong>Falcon 9000</strong>. Major US and European airlines avoid its maintenance costs, but exemption from twin engine overwater rules and strong hot, high altitude climb win steady orders across Africa, Asia, and the Pacific.</p>
+      </div>
+      <div class="dossier-box">
+        <h3>The 2000s: Too Expensive at the Wrong Time</h3>
+        <p style="font-size:12px;line-height:1.6;margin-bottom:8px;">When airlines ask for a twin engine Falcon 9000, Dassault builds the <strong>Falcon 4000</strong> from the Falcon 2000EX. Dropping the center engine cuts range and weight capacity, capping it at 40 to 44 seats while giving away the overwater and high altitude edge that kept the 9000 alive. To protect its existing niche operators, Dassault refreshes the 50 seat trijet as the <strong>Falcon 9000EX EASy</strong> with newer TFE731-60 engines and the EASy flight deck.</p>
+        <p style="font-size:12px;line-height:1.6;margin-bottom:8px;">General Dynamics stretches the G550 into the 60 and 70 seat <strong>G5500</strong> and <strong>G5700</strong>, but their large engines and high price lose out once Embraer launches the wider four abreast E170 and E175.</p>
+        <p style="font-size:12px;line-height:1.6;">Dassault pairs fly by wire controls with the larger Falcon 7X and 8X wing for the <strong>Falcon 70X</strong> and <strong>80X</strong>, which fill a small Arctic, mining, and mountain niche during years of expensive fuel.</p>
+      </div>
+      <div class="dossier-box">
+        <h3>The 2020s: The Scope Clause Opening</h3>
+        <p style="font-size:12px;line-height:1.6;margin-bottom:8px;">US pilot union contracts cap regional jets at 50 or 76 seats and 86,000 lb. Gulfstream and Dassault return with wider business jets that fit four abreast seating, launching the only new aircraft legal under those rules against the aging E175.</p>
+        <p style="font-size:12px;line-height:1.6;margin-bottom:8px;">Gulfstream fits smaller wings from lighter models onto the standard <strong>G6000</strong> and <strong>G7000</strong> to meet US weight limits, keeping the full wings on extended range <strong>ER</strong> versions. Dassault answers on a single wing with the <strong>Falcon 60X</strong> and stretched <strong>75X</strong>.</p>
+        <p style="font-size:12px;line-height:1.6;">To compete at the lower cost end of the 50 seat market, Embraer stretches the Praetor 600 into the <strong>ERJ-550</strong>, and Gulfstream responds with the <strong>G2800</strong>, stretched from the Gulfstream G280.</p>
+      </div>
+      <div class="dossier-box">
+        <h3>Late 2020s and 2030s: Mainline Stretches</h3>
+        <p style="font-size:12px;line-height:1.6;margin-bottom:8px;">Above 76 seats, scope clauses no longer apply. Gulfstream enters service with the lighter 100 seat <strong>G7500</strong>, while its geared turbofan <strong>G9000</strong> and <strong>G9500</strong> stretches consolidate lavatories and the main galley behind the wing to avoid placing doors near the rear engines. Evacuation testing, tailstrike software, and touchscreen overhead panels slow certification.</p>
+        <p style="font-size:12px;line-height:1.6;">Dassault proposes the wide cabin, carbon wing <strong>Falcon 100X</strong> and <strong>130X</strong> with single lever throttle controls. Like the Falcon 10X itself, both remain paper airplanes while Dassault weighs the cost of new factory lines against Airbus and Embraer.</p>
+      </div>
+    </div>`
+};

@@ -32,7 +32,7 @@ function renderStage() {
       return;
     }
     const s = state.zoom;
-    const maxLenPx = Math.max(...list.map(a => a.len), 155) * s;
+    const maxLenPx = Math.max(...list.map(a => a.len), DATASET.controls.maxScaleLenFt) * s;
     const svgW = Math.max(1260, Math.round(330 + maxLenPx + 125));
     const topPad = 48;
 
@@ -89,7 +89,7 @@ function renderStage() {
       return;
     }
     const s = Math.max(3.4, state.zoom * 0.58);
-    const maxLenPx = Math.max(...list.map(a => a.len), 155) * s;
+    const maxLenPx = Math.max(...list.map(a => a.len), DATASET.controls.maxScaleLenFt) * s;
     const svgW = Math.max(1180, Math.round(320 + maxLenPx + 120));
     const datumX = state.align === 'nose' ? 305 : (state.align === 'wing' ? Math.round(305 + maxLenPx * 0.54) : Math.round(svgW - 90));
 
@@ -178,7 +178,7 @@ function renderStage() {
     });
 
     const svgW = 1140;
-    const maxLen = Math.max(acA.len, acB.len, 120);
+    const maxLen = Math.max(acA.len, acB.len, DATASET.controls.ghostMinLenFt);
     const svgH = state.ghostMode === 'side' ? 350 : (state.ghostMode === 'cabin' ? 450 : 520);
     const s = state.ghostMode === 'side' ? Math.min(state.zoom, 6.4) : (state.ghostMode === 'cabin' ? Math.min(Math.max(state.zoom, 6.0), 960 / maxLen) : 4.2);
     const datumX = state.align === 'nose' ? 95 : (state.align === 'wing' ? 570 : 1045);
@@ -381,8 +381,11 @@ function renderStage() {
 
       let fSvg = `<svg id="activeSvg" width="${svgW}" height="${svgH}" viewBox="0 0 ${svgW} ${svgH}" xmlns="http://www.w3.org/2000/svg">`;
       fSvg += `<rect width="${svgW}" height="${svgH}" fill="${theme.bg}"/>`;
+      const maxH = DATASET.controls.frontMaxHeightFt || 42;
       if (isMetric()) {
-        for (let hm = 0; hm <= 12; hm += 3) {
+        const maxHm = Math.ceil((maxH * FT_TO_M) / 3) * 3;
+        const stepM = maxHm > 18 ? 6 : 3;
+        for (let hm = 0; hm <= maxHm; hm += stepM) {
           const gy = groundY - (hm / FT_TO_M) * s;
           if (gy > 54) {
             fSvg += `<line x1="46" y1="${gy.toFixed(1)}" x2="${svgW - 24}" y2="${gy.toFixed(1)}" stroke="${hm === 0 ? theme.border : theme.grid}" stroke-width="${hm === 0 ? 1.5 : 1}"/>`;
@@ -390,7 +393,8 @@ function renderStage() {
           }
         }
       } else {
-        for (let h = 0; h <= 40; h += 10) {
+        const stepFt = maxH > 60 ? 20 : 10;
+        for (let h = 0; h <= Math.floor(maxH / stepFt) * stepFt; h += stepFt) {
           const gy = groundY - h * s;
           if (gy > 54) {
             fSvg += `<line x1="42" y1="${gy.toFixed(1)}" x2="${svgW - 24}" y2="${gy.toFixed(1)}" stroke="${h === 0 ? theme.border : theme.grid}" stroke-width="${h === 0 ? 1.5 : 1}"/>`;
