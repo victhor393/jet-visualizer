@@ -413,7 +413,7 @@ function getVerticalRatios(ac) {
     };
   }
   return {
-    winCYRatio: ac.winCYRatio ?? 0.43,
+    winCYRatio: ac.winCYRatio ?? (ac.winStyle === 'gulf_oval' ? 0.40 : 0.42),
     floorRatio: 0.78,
     doorTopRatio: 0.21,
     doorBotRatio: 0.80,
@@ -506,8 +506,9 @@ function buildCabinChain(ac) {
   }
 
   // Always honor explicit wingCenter so overwing exits never hijack wing/gear forward
+  // Overwing exits / wingCenter sit ~32% back from wing-root LE on swept wings
   const wingCenterFt = ac.wingCenter;
-  const wingLE = wingCenterFt - ac.wingRootChord * 0.44;
+  const wingLE = wingCenterFt - ac.wingRootChord * 0.32;
   const wingTE = wingLE + ac.wingRootChord;
 
   return { items: main.items, wingCenterFt, wingLE, wingTE, exitGaps: main.exitGaps, upperItems, upperExitGaps };
