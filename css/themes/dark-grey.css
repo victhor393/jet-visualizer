@@ -1,0 +1,23 @@
+/* Theme: Dark Grey */
+[data-theme="darkGrey"] {
+  --bg: #121316;
+  --surface: #1b1d22;
+  --surface-2: #262930;
+  --border: #3b404c;
+  --text: #f4f6f8;
+  --text-muted: #adb5c2;
+  --accent: #38bdf8;
+  --accent-fg: #0b0c0e;
+  --accent-2: #a78bfa;
+  --hover-bg: rgba(255, 255, 255, 0.09);
+
+  /* SVG blueprint palette */
+  --svg-grid: #23262e;
+  --svg-fuse-fill: #1e2128;
+  --svg-fuse-stroke: #e6ebf0;
+  --svg-win-fill: #090a0c;
+  --svg-tail-color: #38bdf8;
+  --svg-cheat-1: #38bdf8;
+  --svg-cheat-2: #a78bfa;
+  --svg-wing-fill: #292d36;
+}

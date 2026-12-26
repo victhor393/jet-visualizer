@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="darkBlue">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Regional Jet Comparator (1983–2032)</title>
+  <link rel="stylesheet" href="css/base.css" />
+  <link rel="stylesheet" href="css/themes/dark-blue.css" />
+  <link rel="stylesheet" href="css/themes/dark-grey.css" />
+  <link rel="stylesheet" href="css/themes/light.css" />
+</head>
+<body>
+  <div id="errorBanner" class="error-banner"></div>
+  <div id="hudTooltip" class="hud-tooltip"></div>
+
+  <!-- HEADER & PRIMARY TOOLBAR -->
+  <header class="app-header">
+    <div class="header-row">
+      <div class="brand">
+        <button id="toggleSidebarBtn" class="btn-outline" title="Toggle Fleet Sidebar">☰ Fleet</button>
+        <div>
+          <h1>Regional Jet Comparator</h1>
+          <div class="subtitle">Side-by-side comparison of 65 real-world and fictional regional airliners (1983–2032)</div>
+        </div>
+      </div>
+
+      <div class="toolbar-group">
+        <div class="control-pill" id="viewTabs">
+          <button data-view="side" class="active">Side Profile</button>
+          <button data-view="top">Top-Down Planform</button>
+          <button data-view="ghost">Ghost Overlay</button>
+          <button data-view="cabin">Cross-Section</button>
+        </div>
+
+        <div class="control-pill">
+          <span class="control-label">Theme</span>
+          <select id="themeSelect" aria-label="Theme">
+            <option value="darkBlue">Dark Blue</option>
+            <option value="darkGrey">Dark Grey</option>
+            <option value="light">Light</option>
+          </select>
+        </div>
+
+        <div class="popover-wrap">
+          <button id="layersBtn" class="btn-outline">Overlays ▾</button>
+          <div id="layersPopover" class="popover-panel">
+            <div style="font-size:10.5px;font-weight:700;color:var(--accent);margin-bottom:6px;text-transform:uppercase;">Side Profile Overlays</div>
+            <label class="layer-item"><input type="checkbox" data-layer="datumGuides" checked /> Window &amp; Floor Guides</label>
+            <label class="layer-item"><input type="checkbox" data-layer="exitSpacing" checked /> Part 25 Exit Spacing</label>
+            <label class="layer-item"><input type="checkbox" data-layer="stretchPlugs" /> Stretch Plugs</label>
+            <label class="layer-item"><input type="checkbox" data-layer="tailstrike" /> Tailstrike Line</label>
+            <label class="layer-item"><input type="checkbox" data-layer="dimensions" checked /> Wing Station</label>
+          </div>
+        </div>
+
+        <button id="exportSvgBtn" class="btn-outline" title="Export current SVG diagram">Export SVG</button>
+      </div>
+    </div>
+
+    <div class="header-row">
+      <div class="toolbar-group">
+        <div class="control-pill" id="alignGroup">
+          <span class="control-label">Align</span>
+          <button data-align="nose" class="active">Nose</button>
+          <button data-align="wing">Wingbox</button>
+          <button data-align="tail">Tail</button>
+        </div>
+
+        <div class="control-pill" id="pitchGroup">
+          <span class="control-label">Y Pitch</span>
+          <input id="yPitchRange" type="range" min="28" max="36" step="1" value="29" style="width:68px;" />
+          <span id="yPitchVal" class="mono" style="font-size:11px;padding:0 5px;color:var(--accent);">29"</span>
+        </div>
+
+        <div class="control-pill" id="cabinClassGroup">
+          <span class="control-label">Cabin</span>
+          <button data-cls="Y" class="active">All-Y</button>
+          <button data-cls="CY">C/Y</button>
+          <button data-cls="FY">F/Y</button>
+          <button data-cls="C">All-C</button>
+          <button data-cls="F">All-F</button>
+          <span id="premPitchWrap" style="display:none;align-items:center;gap:4px;padding-left:6px;border-left:1px solid var(--border);margin-left:2px;">
+            <span class="control-label" id="premPitchLbl" style="padding:0 2px;">C Pitch</span>
+            <input id="premPitchRange" type="range" min="34" max="60" step="1" value="36" style="width:64px;" />
+            <span id="premPitchVal" class="mono" style="font-size:11px;padding:0 4px;color:#a855f7;">36"</span>
+          </span>
+          <span id="cabinSplitWrap" style="display:none;align-items:center;gap:4px;padding-left:6px;border-left:1px solid var(--border);margin-left:2px;">
+            <span class="control-label" id="cabinSplitLbl" style="padding:0 2px;">Split</span>
+            <input id="cabinSplitRange" type="range" min="10" max="50" step="5" value="25" style="width:60px;" />
+            <span id="cabinSplitVal" class="mono" style="font-size:11px;padding:0 4px;color:var(--accent);">25%</span>
+          </span>
+        </div>
+
+        <div class="control-pill" id="missionGroup">
+          <span class="control-label">Stage</span>
+          <input id="stageNmRange" type="range" min="250" max="2500" step="50" value="500" style="width:72px;" />
+          <span id="stageNmVal" class="mono" style="font-size:11px;padding:0 5px;color:var(--accent);">500 nm</span>
+          <span class="control-label" style="border-left:1px solid var(--border);padding-left:7px;">Jet-A</span>
+          <input id="fuelPriceRange" type="range" min="1.5" max="5.0" step="0.1" value="2.8" style="width:58px;" />
+          <span id="fuelPriceVal" class="mono" style="font-size:11px;padding:0 5px;color:var(--accent);">$2.80/gal</span>
+          <span class="control-label" style="border-left:1px solid var(--border);padding-left:7px;">Load</span>
+          <button data-load="lf" class="active" style="padding:3px 6px;font-size:11px;">LF%</button>
+          <button data-load="fixed" style="padding:3px 6px;font-size:11px;">Fixed</button>
+          <input id="loadRange" type="range" min="40" max="100" step="5" value="100" style="width:62px;" />
+          <span id="loadVal" class="mono" style="font-size:11px;padding:0 5px;color:var(--accent);">100%</span>
+        </div>
+
+        <div class="control-pill" id="unitGroup">
+          <span class="control-label">Units</span>
+          <button data-unit="imp" class="active">ft / lb</button>
+          <button data-unit="metric">m / kg</button>
+        </div>
+
+        <div class="control-pill">
+          <span class="control-label">Zoom</span>
+          <input id="zoomRange" type="range" min="4.5" max="9.5" step="0.1" value="7.4" style="width:96px;" />
+          <span id="zoomVal" class="mono" style="font-size:11px;padding:0 6px;color:var(--accent);">7.40 px/ft</span>
+        </div>
+      </div>
+
+      <div id="headerHint" style="font-size:11px;color:var(--text-muted);">
+        Hover windows or doors for station details; click any aircraft for specs.
+      </div>
+    </div>
+  </header>
+
+  <!-- MAIN WORKSPACE -->
+  <div class="workspace">
+    <!-- Collapsible Left Fleet Sidebar -->
+    <aside id="fleetSidebar" class="sidebar">
+      <div class="sidebar-section">
+        <div class="sidebar-title">Quick Presets</div>
+        <div class="preset-grid" id="presetGrid"></div>
+      </div>
+      <div class="sidebar-actions">
+        <button id="showAllBtn" class="btn-outline">Show All</button>
+        <button id="hideAllBtn" class="btn-outline">Hide All</button>
+      </div>
+      <div class="fleet-list" id="fleetList"></div>
+    </aside>
+
+    <!-- Main CAD & Analytics Column -->
+    <main class="main-col">
+      <section class="card">
+        <div class="card-header">
+          <div class="card-title">
+            <span id="stageTitle">Side Profile</span>
+            <span id="stageCount" class="pill">9 Aircraft</span>
+          </div>
+          <div style="font-size:11px;color:var(--text-muted);" id="stageSub"></div>
+        </div>
+
+        <div id="subControls" class="sub-controls" style="display:none;"></div>
+        <div id="presetBar" class="preset-bar" style="display:none;"></div>
+
+        <div class="svg-stage" id="svgStage"></div>
+        <div id="deltaGrid" class="delta-grid" style="display:none;"></div>
+      </section>
+
+      <!-- Docked Collapsible Analytics Drawer -->
+      <section class="card">
+        <div class="card-header">
+          <div style="display:flex;align-items:center;gap:8px;">
+            <button id="toggleDrawerBtn" class="btn-outline" style="padding:4px 8px;font-size:11px;">▾ Analytics</button>
+            <div class="control-pill" id="analyticsTabs">
+              <button data-tab="matrix" class="active">Specification Matrix</button>
+              <button data-tab="rankings">Metric Rankings</button>
+              <button data-tab="dossier">Aircraft Dossier</button>
+              <button data-tab="lore">Lore Primer</button>
+            </div>
+          </div>
+          <div id="analyticsRight" style="display:flex;align-items:center;gap:8px;"></div>
+        </div>
+        <div id="analyticsBody" class="drawer-body"></div>
+      </section>
+    </main>
+  </div>
+
+  <script src="js/data-fleet.js"></script>
+  <script src="js/state-and-calc.js"></script>
+  <script src="js/svg-aircraft.js"></script>
+  <script src="js/render-stage.js"></script>
+  <script src="js/render-ui.js"></script>
+</body>
+</html>
