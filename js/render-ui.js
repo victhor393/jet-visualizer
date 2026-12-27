@@ -237,11 +237,11 @@ function renderAnalytics() {
         <h3>Operating Economics (@ ${state.stageNm} nm • ${fmtFuelPrice()} • ${fmtLoadTag()})</h3>
         <div class="kv-list">
           <span class="kv-k">Carried / Load Factor</span><span class="kv-v">${ec.carriedPax} / ${ec.seats} seats (${Math.round(ec.effLF * 100)}% LF${ec.spillPax > 0 ? `, ${ec.spillPax} spilled` : ''})</span>
-          <span class="kv-k">Cruise L/D • Inst. TSFC</span><span class="kv-v">${ec.ldCruise.toFixed(1)} • ${ec.tsfc.toFixed(3)} lb/lbf·h</span>
+          <span class="kv-k">Cruise L/D • Inst. TSFC</span><span class="kv-v">${ec.ldCruise.toFixed(1)} • ${ec.tsfc.toFixed(3)} lb/lbf·h${ec.cruiseAltFt ? ` • FL${Math.round(ec.cruiseAltFt / 100)} M${ec.cruiseMach.toFixed(2)}` : ''}</span>
           <span class="kv-k">Block Time • Fuel</span><span class="kv-v">${fmtBlockTime(ec.blockHr)} • ${fmtFuelMass(ec.blockFuelLb)} (${burnRateStr})</span>
           <span class="kv-k">Fuel per Carried Pax</span><span class="kv-v">${perPaxStr} (${(ec.fuelPerPaxLb / 6.70).toFixed(1)} US gal)</span>
           <span class="kv-k">Fuel / Crew / Maint</span><span class="kv-v">$${Math.round(ec.fuelCost).toLocaleString()} / $${Math.round(ec.crewCost).toLocaleString()} / $${Math.round(ec.maintCost).toLocaleString()}</span>
-          <span class="kv-k">Fees / Est. Lease</span><span class="kv-v">$${Math.round(ec.feesCost).toLocaleString()} / $${Math.round(ec.ownerCost).toLocaleString()}</span>
+          <span class="kv-k">Fees / Est. Lease</span><span class="kv-v">$${Math.round(ec.feesCost).toLocaleString()} / $${Math.round(ec.ownerCost).toLocaleString()}${DATASET.econ.showPrice ? ` (est. price $${ec.estPriceM.toFixed(1)}M)` : ''}</span>
           <span class="kv-k">Trip Cost (Cash / Total)</span><span class="kv-v">$${Math.round(ec.cashTrip).toLocaleString()} / $${Math.round(ec.totTrip).toLocaleString()}</span>
           <span class="kv-k">CASM (Avail) / CRPM</span><span class="kv-v" style="color:var(--accent);font-weight:700;">${ec.casm.toFixed(2)}¢ / ${ec.crpm.toFixed(2)}¢${ec.overRange ? ' ⚠ &gt;Range' : ''}</span>
         </div>
