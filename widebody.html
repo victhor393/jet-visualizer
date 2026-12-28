@@ -93,6 +93,13 @@
           </span>
         </div>
 
+        <div class="control-pill" id="scenarioGroup">
+          <span class="control-label">Scenario</span>
+          <select id="scenarioSelect" aria-label="Mission Scenario">
+            <option value="custom">Custom</option>
+          </select>
+        </div>
+
         <div class="control-pill" id="missionGroup">
           <span class="control-label">Stage</span>
           <input id="stageNmRange" type="range" min="1000" max="9000" step="250" value="4500" style="width:72px;" />
@@ -105,6 +112,26 @@
           <button data-load="fixed" style="padding:3px 6px;font-size:11px;">Fixed</button>
           <input id="loadRange" type="range" min="40" max="100" step="5" value="100" style="width:62px;" />
           <span id="loadVal" class="mono" style="font-size:11px;padding:0 5px;color:var(--accent);">100%</span>
+        </div>
+
+        <div class="control-pill" id="cruiseSpeedGroup">
+          <span class="control-label">Speed</span>
+          <button data-spd="lrc">Long Range</button>
+          <button data-spd="opt" class="active">Optimal</button>
+          <button data-spd="max">Maximum</button>
+        </div>
+
+        <div class="control-pill" id="cruiseAltGroup">
+          <span class="control-label">Alt</span>
+          <button id="cruiseAltOptBtn" class="active">Optimal</button>
+          <input id="cruiseAltRange" type="range" min="15000" max="51000" step="1000" value="35000" style="width:72px;" />
+          <span id="cruiseAltVal" class="mono" style="font-size:11px;padding:0 5px;color:var(--accent);">Opt</span>
+        </div>
+
+        <div class="control-pill" id="costIndexGroup">
+          <span class="control-label">CI</span>
+          <input id="costIndexRange" type="range" min="0" max="100" step="5" value="50" style="width:68px;" />
+          <span id="costIndexVal" class="mono" style="font-size:11px;padding:0 5px;color:var(--accent);">50</span>
         </div>
 
         <div class="control-pill" id="unitGroup">

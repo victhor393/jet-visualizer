@@ -43,10 +43,18 @@ const state = {
   cabinClass: 'Y',
   cabinSplit: 25,
   stageNm: DATASET.defaults.stageNm,
+  cruiseSpeed: 'opt',
+  cruiseAltOpt: true,
+  cruiseAltFt: 35000,
+  costIndex: 50,
   fuelPrice: 2.80,
   loadMode: 'lf',
   loadFactor: 100,
   fixedPax: DATASET.defaults.fixedPax,
+  activeScenario: 'custom',
+  headwindKt: 0,
+  isaDeltaC: 0,
+  reserveMin: 45,
   zoom: DATASET.defaults.zoom,
   selectedId: DATASET.defaults.selectedId,
   compareA: DATASET.defaults.compareA,
@@ -97,14 +105,16 @@ function lerpTable(tbl, x) {
 // ISA standard atmosphere (h in ft). delta = p/p0, theta = T/T0, sigma = rho/rho0.
 const ISA_TROP_FT = 36089;
 const ISA_TROP_THETA = 0.751865;
-function isaAt(h) {
+function isaAt(h, isaDeltaC = 0) {
+  const dTheta = isaDeltaC / 288.15;
   if (h <= ISA_TROP_FT) {
-    const theta = 1 - 6.87559e-6 * h;
-    const delta = Math.pow(theta, 5.25588);
+    const theta = (1 - 6.87559e-6 * h) + dTheta;
+    const delta = Math.pow(Math.max(0.01, 1 - 6.87559e-6 * h), 5.25588);
     return { theta, delta, sigma: delta / theta, aKt: 661.48 * Math.sqrt(theta) };
   }
+  const theta = ISA_TROP_THETA + dTheta;
   const delta = 0.223361 * Math.exp(-(h - ISA_TROP_FT) / 20806.7);
-  return { theta: ISA_TROP_THETA, delta, sigma: delta / ISA_TROP_THETA, aKt: 661.48 * Math.sqrt(ISA_TROP_THETA) };
+  return { theta, delta, sigma: delta / theta, aKt: 661.48 * Math.sqrt(theta) };
 }
 // Calibrated airspeed (kt) -> Mach at pressure ratio delta (compressible pitot relation)
 function casToMach(casKt, delta) {
@@ -120,7 +130,7 @@ function casToMach(casKt, delta) {
 // Missions are pure functions of their inputs; cache them so table sorts stay fast.
 const MISSION_CACHE = new Map();
 function flyProfileMission(ac, m) {
-  const key = [ac.id, m.cd0, m.k, m.zfw, m.tsfcRef, m.mCr, m.stageNm, Math.round(m.timeLbPerHr || 0)].join('|');
+  const key = [ac.id, m.cd0, m.k, m.zfw, m.tsfcRef, m.mCr, m.stageNm, m.headwindKt || 0, m.isaDeltaC || 0, m.reserveMin || 45, Math.round(m.timeLbPerHr || 0), m.targetAltFt || 0, m.costIndex ?? 50].join('|');
   const hit = MISSION_CACHE.get(key);
   if (hit) return hit;
   if (MISSION_CACHE.size > 20000) MISSION_CACHE.clear();
@@ -130,11 +140,17 @@ function flyProfileMission(ac, m) {
 }
 function flyProfileMissionUncached(ac, m) {
   const { cd0, k, ldMax, zfw, tsfcRef, mCr, stageNm, ec } = m;
+  const headwindKt = m.headwindKt || 0;
+  const isaDeltaC = m.isaDeltaC || 0;
+  const reserveHr = (m.reserveMin || 45) / 60;
+  const ci = Math.max(0, Math.min(100, m.costIndex ?? 50));
+  const ciFrac = ci / 100;
   const pf = ec.profile;
   const S = ac.wArea;
   const sls = ac.engCount * ac.thrustEa;
   const certCeil = ac.ceilingFt || pf.defaultCeilingFt;
-  const airDist = stageNm + ec.airDistPadNm;
+  const windFactor = headwindKt > 0 ? (mCr * 573.6) / Math.max(200, mCr * 573.6 - headwindKt) : 1;
+  const airDist = (stageNm + ec.airDistPadNm) * windFactor;
 
   const tsfcAt = (isa, M) => tsfcRef * Math.pow(Math.max(0.25, M) / pf.tsfcRefMach, pf.tsfcMachExp) * Math.sqrt(isa.theta / ISA_TROP_THETA);
   const thrustAt = (isa, M, rating) => sls * rating * Math.pow(isa.sigma, pf.lapseExp) * Math.max(0.2, 1 - pf.lapseMach * M);
@@ -155,16 +171,16 @@ function flyProfileMissionUncached(ac, m) {
   // Speed limits: 250 KCAS below 10,000 ft, otherwise the lower of the cruise Mach and a CAS cap
   const machAt = (h, isa, casCap) => Math.min(mCr, casToMach(h < 10000 ? 250 : casCap, isa.delta));
 
-  // 45-min hold at max L/D, flown low and slow
-  const holdIsa = isaAt(pf.holdFt);
-  const resFuel = pf.holdHr * tsfcAt(holdIsa, pf.holdMach) * (zfw / ldMax);
+  // Hold at max L/D, flown low and slow (uses scenario reserveMin, default 45 min)
+  const holdIsa = isaAt(pf.holdFt, isaDeltaC);
+  const resFuel = reserveHr * tsfcAt(holdIsa, pf.holdMach) * (zfw / ldMax);
   const landTarget = zfw + resFuel;
 
   let W0 = landTarget * (1 + (airDist * tsfcRef) / (mCr * 573.6 * ldMax * 0.85)) + 0.004 * landTarget;
   let best = null;
   for (let iter = 0; iter < 5; iter++) {
     // --- climb integration (cumulative distance / time / fuel at each level)
-    const toIsa = isaAt(0);
+    const toIsa = isaAt(0, isaDeltaC);
     const toFuel = thrustAt(toIsa, 0.25, 0.95) * tsfcAt(toIsa, 0.25) * pf.takeoffHr;
     let W = W0 - toFuel;
     const lv = [{ h: pf.climbStartFt, x: pf.takeoffNm, t: pf.takeoffHr, f: toFuel, W }];
@@ -172,12 +188,12 @@ function flyProfileMissionUncached(ac, m) {
     for (let h1 = pf.climbStartFt; h1 < certCeil;) {
       const h2 = Math.min(certCeil, Math.floor(h1 / 1000) * 1000 + 1000);
       const hm = (h1 + h2) / 2;
-      const isa = isaAt(hm);
-      // Fly the climb speed (up to the schedule CAS) that gives the best rate of climb, so
-      // thrust-marginal jets slow toward their best-climb speed instead of stalling out early.
+      const isa = isaAt(hm, isaDeltaC);
+      // Cost index shapes climb steepness: CI 0 climbs at best ROC (steepest sustainable rate),
+      // higher CI flies a faster, shallower CAS schedule (falling back toward best ROC near ceiling).
+      const climbCasTarget = Math.max(230, (pf.climbCas - 45) + ciFrac * 90);
       let M = 0, V = 0, thr = 0, roc = -Infinity;
-      const casOpts = hm < 10000 ? [250] : [pf.climbCas, pf.climbCas - 30, pf.climbCas - 60];
-      for (const cas of casOpts) {
+      const evalClimbCas = (cas) => {
         const casM = casToMach(cas, isa.delta);
         const mT = Math.min(casM, mCr);
         const vT = mT * isa.aKt;
@@ -186,7 +202,23 @@ function flyProfileMissionUncached(ac, m) {
         // energy-share factor: constant-CAS climbs spend part of the excess thrust accelerating
         const accel = casM < mCr ? (hm < ISA_TROP_FT ? 1 + 0.566 * mT * mT : 1 + 0.7 * mT * mT) : (hm < ISA_TROP_FT ? 1 - 0.133 * mT * mT : 1);
         const rT = ((tT - drag) / W) * vT * 101.269 / accel;
-        if (rT > roc) { roc = rT; M = mT; V = vT; thr = tT; }
+        return { mT, vT, tT, rT };
+      };
+      if (hm < 10000) {
+        const r = evalClimbCas(250);
+        M = r.mT; V = r.vT; thr = r.tT; roc = r.rT;
+      } else if (ci === 0) {
+        for (const cas of [pf.climbCas - 60, pf.climbCas - 40, pf.climbCas - 20, pf.climbCas]) {
+          const r = evalClimbCas(cas);
+          if (r.rT > roc) { roc = r.rT; M = r.mT; V = r.vT; thr = r.tT; }
+        }
+      } else {
+        const casOpts = [climbCasTarget, pf.climbCas, pf.climbCas - 30, pf.climbCas - 60];
+        for (const cas of casOpts) {
+          const r = evalClimbCas(cas);
+          if (r.rT > roc) { roc = r.rT; M = r.mT; V = r.vT; thr = r.tT; }
+          if (r.rT >= pf.minRocFpm) { roc = r.rT; M = r.mT; V = r.vT; thr = r.tT; break; }
+        }
       }
       if (roc < pf.minRocFpm) break;
       const dt = (h2 - h1) / roc / 60;
@@ -198,24 +230,50 @@ function flyProfileMissionUncached(ac, m) {
       h1 = h2;
     }
 
+    // --- descent integration (bottom-up cumulative distance / time / fuel at each 1,000 ft level)
+    // CI 0 glides shallowest near best L/D; higher CI descends faster and steeper at idle thrust.
+    // Below 10,000 ft, speed is capped at 250 KCAS (FAR 91.117).
+    const descCasMin = Math.max(220, pf.climbCas - 60);
+    const descCasMax = Math.min(340, pf.cruiseCasMax + 25);
+    const descCas = descCasMin + ciFrac * (descCasMax - descCasMin);
+    const clOpt = Math.sqrt(cd0 / k);
+    const descLv = [{ h: 0, x: 0, t: 0, f: 0 }];
+    for (let h1 = 0; h1 < certCeil;) {
+      const h2 = Math.min(certCeil, Math.floor(h1 / 1000) * 1000 + 1000);
+      const hm = (h1 + h2) / 2;
+      const isa = isaAt(hm, isaDeltaC);
+      const mOpt = Math.sqrt(landTarget / (1481.35 * isa.delta * S * clOpt));
+      const cas = hm < 10000 ? Math.min(250, descCas) : descCas;
+      const mDesc = Math.min(mmo - 0.01, Math.max(mOpt, casToMach(cas, isa.delta)));
+      const pDesc = polar(landTarget, isa, mDesc);
+      const pOpt = polar(landTarget, isa, Math.min(mmo - 0.01, mOpt));
+      const ldStep = ldMax * pf.descentLdFrac * Math.max(0.50, Math.min(1, pDesc.ld / pOpt.ld));
+      const dx = ((h2 - h1) / 6076.1) * ldStep;
+      const vStep = mDesc * isa.aKt;
+      const dt = dx / vStep;
+      const df = sls * pf.idleThrustFrac * tsfcAt(isa, Math.max(0.35, mDesc)) * dt;
+      const prev = descLv[descLv.length - 1];
+      descLv.push({ h: h2, x: prev.x + dx, t: prev.t + dt, f: prev.f + df });
+      h1 = h2;
+    }
+
     // --- evaluate each candidate cruise level
     best = null;
     let fallback = null;
     for (const c of lv) {
       if (c.h < pf.minCruiseFt || c.h % 1000 !== 0) continue;
-      const isa = isaAt(c.h);
+      const isa = isaAt(c.h, isaDeltaC);
       const M = machAt(c.h, isa, pf.cruiseCasMax);
       const V = M * isa.aKt;
       const toc = polar(c.W, isa, M);
       if (toc.cl > pf.clBuffet) break;
       if (toc.drag > thrustAt(isa, M, pf.cruiseRating)) break;
-      const xd = (c.h / 6076.1) * ldMax * pf.descentLdFrac;
-      const vd = (V + 250) / 2;
-      const td = xd / vd;
-      const fd = sls * pf.idleThrustFrac * tsfcAt(isaAt(c.h / 2), 0.5) * td;
+      const dIdx = Math.min(descLv.length - 1, Math.round(c.h / 1000));
+      const d = descLv[dIdx];
+      const xd = d.x, td = d.t, fd = d.f;
       const xcr = airDist - c.x - xd;
       if (xcr < 0) {
-        if (!fallback) fallback = { c, isa, M, V, xd, td, fd };
+        if (!fallback) fallback = { c, isa, M, V, xd, td, fd, dIdx };
         break;
       }
       const tsfcC = tsfcAt(isa, M);
@@ -228,15 +286,76 @@ function flyProfileMissionUncached(ac, m) {
       // Cost-index choice: trade fuel against time-driven crew + maintenance cost
       const timeHr = c.t + xcr / V + td;
       const score = tripFuel + timeHr * (m.timeLbPerHr || 0);
-      if (!best || score < best.score) {
-        best = { score, tripFuel, timeHr, landW: wEnd - fd, ld, tsfc: tsfcC, alt: c.h, mach: M };
+      const isBetter = m.targetAltFt
+        ? (c.h <= m.targetAltFt && (!best || c.h > best.alt))
+        : (!best || score < best.score);
+      if (isBetter) {
+        const tocIdx = lv.indexOf(c);
+        const climbPts = lv.slice(0, tocIdx + 1).map(p => ({ x: p.x, h: p.h }));
+        const todNm = c.x + xcr;
+        const totalDist = todNm + xd;
+        const descPts = [];
+        for (let di = dIdx; di >= 0; di--) {
+          descPts.push({ x: totalDist - descLv[di].x, h: descLv[di].h });
+        }
+        const pts = [{ x: 0, h: 0 }, ...climbPts, ...descPts];
+        const cruiseFuel = c.W - wEnd;
+        best = {
+          score, tripFuel, timeHr, landW: wEnd - fd, ld, tsfc: tsfcC, alt: c.h, mach: M,
+          profile: {
+            pts,
+            airDist: totalDist,
+            certCeilFt: certCeil,
+            tocNm: c.x,
+            todNm,
+            climbMin: Math.round(c.t * 60),
+            climbFpm: Math.round((c.h - pf.climbStartFt) / Math.max(0.005, c.t - pf.takeoffHr) / 60),
+            cruiseNm: xcr,
+            cruiseMin: Math.round((xcr / V) * 60),
+            descentNm: xd,
+            descentMin: Math.round(td * 60),
+            descentFpm: Math.round(c.h / Math.max(0.005, td) / 60),
+            costIndex: ci,
+            climbFuel: c.f,
+            cruiseFuel,
+            descentFuel: fd
+          }
+        };
       }
     }
     if (!best) {
       // Sector too short for even the lowest cruise level: climb, then descend immediately
-      const f = fallback || { c: lv[lv.length - 1], isa: isaAt(lv[lv.length - 1].h), M: mCr, V: mCr * 573.6, xd: 0, td: 0, fd: 0 };
+      const f = fallback || { c: lv[lv.length - 1], isa: isaAt(lv[lv.length - 1].h), M: mCr, V: mCr * 573.6, xd: 0, td: 0, fd: 0, dIdx: 0 };
       const p = polar(f.c.W, f.isa, f.M);
-      best = { tripFuel: f.c.f + f.fd, timeHr: f.c.t + f.td, landW: f.c.W - f.fd, ld: p.ld, tsfc: tsfcAt(f.isa, f.M), alt: f.c.h, mach: f.M };
+      const tocIdx = lv.indexOf(f.c);
+      const climbPts = lv.slice(0, tocIdx >= 0 ? tocIdx + 1 : lv.length).map(pt => ({ x: pt.x, h: pt.h }));
+      const totalDist = f.c.x + f.xd;
+      const descPts = [];
+      for (let di = f.dIdx ?? 0; di >= 0; di--) {
+        descPts.push({ x: totalDist - descLv[di].x, h: descLv[di].h });
+      }
+      const pts = [{ x: 0, h: 0 }, ...climbPts, ...(descPts.length ? descPts : [{ x: totalDist, h: 0 }])];
+      best = {
+        tripFuel: f.c.f + f.fd, timeHr: f.c.t + f.td, landW: f.c.W - f.fd, ld: p.ld, tsfc: tsfcAt(f.isa, f.M), alt: f.c.h, mach: f.M,
+        profile: {
+          pts,
+          airDist: totalDist,
+          certCeilFt: certCeil,
+          tocNm: f.c.x,
+          todNm: f.c.x,
+          climbMin: Math.round(f.c.t * 60),
+          climbFpm: Math.round((f.c.h - pf.climbStartFt) / Math.max(0.005, f.c.t - pf.takeoffHr) / 60),
+          cruiseNm: 0,
+          cruiseMin: 0,
+          descentNm: f.xd,
+          descentMin: Math.round(f.td * 60),
+          descentFpm: Math.round(f.c.h / Math.max(0.005, f.td) / 60),
+          costIndex: ci,
+          climbFuel: f.c.f,
+          cruiseFuel: 0,
+          descentFuel: f.fd
+        }
+      };
     }
     const err = landTarget - best.landW;
     W0 += err;
@@ -263,9 +382,13 @@ function calcEconomics(ac, stageOverride, fuelOverride) {
   const sDuctPen = isSDuct ? (ec.sDuctPen ?? 1.018) : (isStraightThrough ? (ec.straightThroughPen ?? 1.005) : 1.0);
   const tsfc = getBaseTSFC(ac.engines) * coreScale * sDuctPen;
 
-  // 2. Wetted-area drag polar & cruise L/D
+  // 2. Wetted-area drag polar & cruise L/D (Optimal = Cost Index driven: 0=LRC, 50=Opt, 100=HSC)
   const [lrc, hsc] = getSpeeds(ac);
-  const mCr = Math.min(hsc, lrc + 0.02);
+  const mOptCr = Math.min(hsc, lrc + 0.02);
+  const mCi = state.costIndex <= 50
+    ? lrc + (mOptCr - lrc) * (state.costIndex / 50)
+    : mOptCr + (hsc - mOptCr) * ((state.costIndex - 50) / 50);
+  const mCr = state.cruiseSpeed === 'lrc' ? lrc : (state.cruiseSpeed === 'max' ? hsc : mCi);
   const V = mCr * 573.6;
   const fusL = calcFusLen(ac);
   const dAvg = (ac.fusW + ac.fusH) / 2;
@@ -300,7 +423,7 @@ function calcEconomics(ac, stageOverride, fuelOverride) {
   const buildMult = ec.getBuildMult ? ec.getBuildMult(ac) : 1.0;
   const estPriceM = (ec.basePriceM + ec.oewPriceCoeff * (ac.oew / 1000) + ec.thrustPriceCoeff * (totThrust / 1000) + ec.engPriceCoeff * ac.engCount) * buildMult;
 
-  let ldCruise, blockFuelLb, flightHr, cruiseTsfc = tsfc, cruiseAltFt = null, cruiseMach = null;
+  let ldCruise, blockFuelLb, flightHr, cruiseTsfc = tsfc, cruiseAltFt = null, cruiseMach = null, missionProfile = null;
   if (ec.profile) {
     // 3a. Altitude-aware climb / cruise / descent mission (see flyProfileMission)
     // Hourly time cost (crew + hourly maintenance + lease, which is spread over the
@@ -310,26 +433,34 @@ function calcEconomics(ac, stageOverride, fuelOverride) {
       + (ec.afMaintHrBase ?? 155) + (ec.afMaintHrOew ?? 3.4) * (ac.oew / 1000)
       + ac.engCount * (ec.engMaintHrPerEng ?? 85) + (totThrust / 1000) * (ec.engMaintHrThrust ?? 6.2)
       + (estPriceM * (ec.leaseRateAnnual ?? 0.085) * 1e6) / (ec.activeDayHours * ec.annualDays);
-    const timeLbPerHr = hrCost / (fuelGalPrice / 6.70);
-    const mis = flyProfileMission(ac, { cd0, k, ldMax, zfw, tsfcRef: tsfc, mCr, stageNm, ec, timeLbPerHr });
+    const timeLbPerHr = (hrCost / (fuelGalPrice / 6.70)) * (state.costIndex / 50);
+    const mis = flyProfileMission(ac, {
+      cd0, k, ldMax, zfw, tsfcRef: tsfc, mCr, stageNm, ec, timeLbPerHr,
+      headwindKt: state.headwindKt, isaDeltaC: state.isaDeltaC, reserveMin: state.reserveMin,
+      targetAltFt: state.cruiseAltOpt ? null : state.cruiseAltFt,
+      costIndex: state.costIndex
+    });
     ldCruise = mis.ld;
     cruiseTsfc = mis.tsfc;
     cruiseAltFt = mis.alt;
     cruiseMach = mis.mach;
+    missionProfile = mis.profile;
     blockFuelLb = Math.round(mis.tripFuel + taxiFuel);
     flightHr = mis.timeHr + (ec.profile.terminalPadHr ?? 0.10);
   } else {
-    // 3b. Legacy single-segment Breguet (45-min IFR reserve carried + SID/STAR airway routing + taxi + climb)
+    // 3b. Legacy single-segment Breguet (reserve carried + SID/STAR airway routing + taxi + climb)
     const wlZfw = zfw / ac.wArea;
     const wlEff = wlZfw < 65 ? 0.87 : (wlZfw < 82 ? 0.90 : 0.925);
     ldCruise = ldMax * wlEff;
-    const resFuel = 0.75 * tsfc * (zfw / ldCruise);
+    const resHr = (state.reserveMin || 45) / 60;
+    const vGnd = Math.max(200, V - (state.headwindKt || 0));
+    const resFuel = resHr * tsfc * (zfw / ldCruise);
     const landW = zfw + resFuel;
-    const airDist = stageNm + ec.airDistPadNm;
+    const airDist = (stageNm + ec.airDistPadNm) * (V / vGnd);
     const climbOverhead = ec.climbCoeff * landW * (tsfc / 0.60);
     const wStart = landW * Math.exp(((airDist - 25) * tsfc) / (V * ldCruise));
     blockFuelLb = Math.round((wStart - landW) + climbOverhead + taxiFuel);
-    flightHr = stageNm / (V * (ec.flightCruiseEff ?? 0.91)) + (ec.flightPadHr ?? 0.12);
+    flightHr = stageNm / (vGnd * (ec.flightCruiseEff ?? 0.91)) + (ec.flightPadHr ?? 0.12);
   }
   const blockHr = flightHr + (ec.taxiBlockPadHr ?? 0.22);
 
@@ -366,6 +497,7 @@ function calcEconomics(ac, stageOverride, fuelOverride) {
     tsfc: cruiseTsfc,
     cruiseAltFt,
     cruiseMach,
+    missionProfile,
     estPriceM,
     fuelCost,
     crewCost,
@@ -384,6 +516,13 @@ function calcEconomics(ac, stageOverride, fuelOverride) {
 
 const isDemandView = () => state.loadMode === 'fixed' || state.loadFactor < 100;
 const fmtLoadTag = () => state.loadMode === 'fixed' ? `${state.fixedPax} pax` : `${state.loadFactor}% LF`;
+const fmtScenarioConstraints = () => {
+  const parts = [];
+  if (state.headwindKt > 0) parts.push(`+${state.headwindKt}kt HW`);
+  if (state.isaDeltaC > 0) parts.push(`ISA+${state.isaDeltaC}°C`);
+  if (state.reserveMin && state.reserveMin !== 45) parts.push(`${state.reserveMin}m res`);
+  return parts.join(' • ');
+};
 const fmtCostUnitLbl = () => isDemandView() ? 'CRPM' : 'CASM';
 const fmtFuelPrice = () => isMetric() ? `$${(state.fuelPrice / 3.78541).toFixed(2)}/L` : `$${state.fuelPrice.toFixed(2)}/gal`;
 const fmtFuelMass = (lb) => isMetric() ? `${Math.round(lb * LB_TO_KG).toLocaleString()} kg` : `${Math.round(lb).toLocaleString()} lb`;

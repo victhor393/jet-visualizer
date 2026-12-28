@@ -111,7 +111,7 @@ function renderAnalytics() {
           <td class="mono">${fmtWLNum(calcWL(ac))}</td>
           <td class="mono">${calcTW(ac).toFixed(3)}</td>
           <td class="mono">${ac.range.toLocaleString()} nm</td>
-          <td class="mono"${ec.overRange ? ' style="opacity:0.55;"' : ''}>${fmtFuelMass(ec.blockFuelLb)}${ec.overRange ? ' <span style="color:#f59e0b;font-size:10px;">&gt;R</span>' : ''}</td>
+          <td class="mono${ec.missionProfile ? ' flight-path-hover' : ''}" data-id="${ac.id}"${ec.overRange ? ' style="opacity:0.55;cursor:help;"' : (ec.missionProfile ? ' style="cursor:help;"' : '')}>${fmtFuelMass(ec.blockFuelLb)}${ec.overRange ? ' <span style="color:#f59e0b;font-size:10px;">&gt;R</span>' : ''}</td>
           <td class="mono"${orStyle}>${costVal.toFixed(2)}¢${orTag}</td>
           <td class="mono">${fmtSpeeds(ac)}</td>
         </tr>`;
@@ -231,13 +231,14 @@ function renderAnalytics() {
       </div>
       ${(() => {
         const ec = calcEconomics(ac);
+        const scNote = fmtScenarioConstraints();
         const burnRateStr = isMetric() ? `${Math.round((ec.blockFuelLb / ec.blockHr) * LB_TO_KG).toLocaleString()} kg/h` : `${Math.round(ec.blockFuelLb / ec.blockHr).toLocaleString()} lb/h`;
         const perPaxStr = isMetric() ? `${(ec.fuelPerPaxLb * LB_TO_KG).toFixed(1)} kg/pax` : `${ec.fuelPerPaxLb.toFixed(1)} lb/pax`;
         return `<div class="dossier-box">
-        <h3>Operating Economics (@ ${state.stageNm} nm • ${fmtFuelPrice()} • ${fmtLoadTag()})</h3>
+        <h3>Operating Economics (@ ${state.stageNm} nm • ${fmtFuelPrice()} • ${fmtLoadTag()}${scNote ? ` • ${scNote}` : ''})</h3>
         <div class="kv-list">
           <span class="kv-k">Carried / Load Factor</span><span class="kv-v">${ec.carriedPax} / ${ec.seats} seats (${Math.round(ec.effLF * 100)}% LF${ec.spillPax > 0 ? `, ${ec.spillPax} spilled` : ''})</span>
-          <span class="kv-k">Cruise L/D • Inst. TSFC</span><span class="kv-v">${ec.ldCruise.toFixed(1)} • ${ec.tsfc.toFixed(3)} lb/lbf·h${ec.cruiseAltFt ? ` • FL${Math.round(ec.cruiseAltFt / 100)} M${ec.cruiseMach.toFixed(2)}` : ''}</span>
+          <span class="kv-k">Cruise L/D • Inst. TSFC</span><span class="kv-v">${ec.ldCruise.toFixed(1)} • ${ec.tsfc.toFixed(3)} lb/lbf·h${ec.cruiseAltFt ? ` • <span class="flight-path-hover" data-id="${ac.id}" style="border-bottom:1px dashed var(--accent);cursor:help;">FL${Math.round(ec.cruiseAltFt / 100)} M${ec.cruiseMach.toFixed(2)}</span>` : ''}</span>
           <span class="kv-k">Block Time • Fuel</span><span class="kv-v">${fmtBlockTime(ec.blockHr)} • ${fmtFuelMass(ec.blockFuelLb)} (${burnRateStr})</span>
           <span class="kv-k">Fuel per Carried Pax</span><span class="kv-v">${perPaxStr} (${(ec.fuelPerPaxLb / 6.70).toFixed(1)} US gal)</span>
           <span class="kv-k">Fuel / Crew / Maint</span><span class="kv-v">$${Math.round(ec.fuelCost).toLocaleString()} / $${Math.round(ec.crewCost).toLocaleString()} / $${Math.round(ec.maintCost).toLocaleString()}</span>
@@ -253,6 +254,86 @@ function renderAnalytics() {
   else if (state.analyticsTab === 'lore') {
     body.innerHTML = DATASET.loreHtml || '';
   }
+
+  wireFlightPathHovers(body);
+}
+
+function renderFlightPathTooltipHtml(ac, ec) {
+  const p = ec.missionProfile;
+  if (!p || !p.pts || p.pts.length < 2) return '';
+  const theme = getActiveTheme();
+  const W = 316, H = 122;
+  const padL = 36, padR = 12, padT = 14, padB = 22;
+  const plotW = W - padL - padR;
+  const plotH = H - padT - padB;
+  const maxAlt = Math.max(p.certCeilFt, ec.cruiseAltFt || 0, 45000);
+  const maxDist = Math.max(p.airDist, 100);
+  const sx = (x) => padL + (x / maxDist) * plotW;
+  const sy = (h) => padT + plotH - (h / maxAlt) * plotH;
+
+  const linePts = p.pts.map(pt => `${sx(pt.x).toFixed(1)},${sy(pt.h).toFixed(1)}`).join(' ');
+  const areaPts = `${sx(0).toFixed(1)},${sy(0).toFixed(1)} ${linePts} ${sx(p.airDist).toFixed(1)},${sy(0).toFixed(1)}`;
+  const ceilY = sy(p.certCeilFt).toFixed(1);
+  const crzY = sy(ec.cruiseAltFt).toFixed(1);
+  const tocX = sx(p.tocNm).toFixed(1);
+  const todX = sx(p.todNm).toFixed(1);
+  const flLabel = `FL${Math.round(ec.cruiseAltFt / 100)}`;
+  const ceilLabel = `FL${Math.round(p.certCeilFt / 100)}`;
+
+  let grid = '';
+  for (let fl = 100; fl * 100 < maxAlt; fl += 100) {
+    const gy = sy(fl * 100).toFixed(1);
+    grid += `<line x1="${padL}" y1="${gy}" x2="${W - padR}" y2="${gy}" stroke="${theme.grid}" stroke-width="1" opacity="${fl === 100 ? '0.85' : '0.6'}"${fl === 100 ? ' stroke-dasharray="2,3"' : ''}/>`;
+    if (fl === 100 || fl % 200 === 0) {
+      grid += `<text x="${padL - 4}" y="${(+gy + 3).toFixed(1)}" fill="${theme.muted}" font-size="8.5" text-anchor="end" font-family="monospace">${fl}</text>`;
+    }
+  }
+
+  return `
+    <div class="hud-title">${ac.name} — Vertical Flight Path (${state.stageNm} nm • CI ${p.costIndex ?? 50})</div>
+    <svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" style="display:block;margin:4px 0 6px;">
+      ${grid}
+      <line x1="${padL}" y1="${ceilY}" x2="${W - padR}" y2="${ceilY}" stroke="#f59e0b" stroke-width="1" stroke-dasharray="3,3" opacity="0.7"/>
+      <text x="${W - padR - 2}" y="${Math.max(9, +ceilY - 3).toFixed(1)}" fill="#f59e0b" font-size="8" text-anchor="end" font-family="monospace">Cert ${ceilLabel}</text>
+      <polygon points="${areaPts}" fill="${theme.accent}" fill-opacity="0.16"/>
+      <polyline points="${linePts}" fill="none" stroke="${theme.accent}" stroke-width="2" stroke-linejoin="round"/>
+      <circle cx="${tocX}" cy="${crzY}" r="2.8" fill="${theme.accent}"/>
+      <circle cx="${todX}" cy="${crzY}" r="2.8" fill="${theme.accent}"/>
+      <text x="${((+tocX + +todX) / 2).toFixed(1)}" y="${Math.max(9, +crzY - 4).toFixed(1)}" fill="${theme.text}" font-size="8.5" text-anchor="middle" font-family="monospace" font-weight="700">${flLabel} • M${ec.cruiseMach.toFixed(2)}</text>
+      <line x1="${padL}" y1="${sy(0).toFixed(1)}" x2="${W - padR}" y2="${sy(0).toFixed(1)}" stroke="${theme.muted}" stroke-width="1"/>
+      <text x="${padL}" y="${H - 6}" fill="${theme.muted}" font-size="8.5" font-family="monospace">0</text>
+      <text x="${W - padR}" y="${H - 6}" fill="${theme.muted}" font-size="8.5" text-anchor="end" font-family="monospace">${Math.round(p.airDist)} nm</text>
+    </svg>
+    <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;font-size:10px;line-height:1.35;">
+      <div><span style="color:var(--text-muted);">Climb</span><br/><strong>${Math.round(p.tocNm)} nm</strong> • ${p.climbMin}m<br/><span style="color:var(--text-muted);">${p.climbFpm ? `${p.climbFpm.toLocaleString()} fpm • ` : ''}${fmtFuelMass(Math.round(p.climbFuel))}</span></div>
+      <div><span style="color:var(--text-muted);">Cruise</span><br/><strong>${Math.round(p.cruiseNm)} nm</strong> • ${p.cruiseMin}m<br/><span style="color:var(--text-muted);">${fmtFuelMass(Math.round(p.cruiseFuel))}</span></div>
+      <div><span style="color:var(--text-muted);">Descent</span><br/><strong>${Math.round(p.descentNm)} nm</strong> • ${p.descentMin}m<br/><span style="color:var(--text-muted);">${p.descentFpm ? `${p.descentFpm.toLocaleString()} fpm • ` : ''}${fmtFuelMass(Math.round(p.descentFuel))}</span></div>
+    </div>
+  `;
+}
+
+function wireFlightPathHovers(root) {
+  const hud = document.getElementById('hudTooltip');
+  if (!hud || !root) return;
+  const moveFpHud = (e) => {
+    const w = 340, h = 215;
+    hud.style.left = Math.min(window.innerWidth - w - 12, Math.max(8, e.clientX + 14)) + 'px';
+    hud.style.top = Math.min(window.innerHeight - h - 12, Math.max(8, e.clientY - h - 10 < 8 ? e.clientY + 14 : e.clientY - h - 10)) + 'px';
+  };
+  root.querySelectorAll('.flight-path-hover').forEach(el => {
+    el.addEventListener('mouseenter', (e) => {
+      const ac = getById(el.dataset.id);
+      if (!ac) return;
+      const ec = calcEconomics(ac);
+      const html = renderFlightPathTooltipHtml(ac, ec);
+      if (!html) return;
+      hud.innerHTML = html;
+      hud.style.display = 'block';
+      moveFpHud(e);
+    });
+    el.addEventListener('mousemove', moveFpHud);
+    el.addEventListener('mouseleave', () => { hud.style.display = 'none'; });
+  });
 }
 
 // =========================================================================
@@ -393,18 +474,30 @@ function init() {
     const stageNmVal = document.getElementById('stageNmVal');
     const fuelPriceRange = document.getElementById('fuelPriceRange');
     const fuelPriceVal = document.getElementById('fuelPriceVal');
+    const scenarioSelect = document.getElementById('scenarioSelect');
+    const scenarios = DATASET.scenarios || [];
+    const clearScenario = () => {
+      if (state.activeScenario === 'custom') return;
+      state.activeScenario = 'custom';
+      state.headwindKt = 0;
+      state.isaDeltaC = 0;
+      state.reserveMin = 45;
+      if (scenarioSelect) scenarioSelect.value = 'custom';
+    };
     stageNmRange.min = String(ctrl.stageMin ?? 250);
     stageNmRange.max = String(ctrl.stageMax ?? 2500);
     stageNmRange.step = String(ctrl.stageStep ?? 50);
     stageNmRange.value = String(state.stageNm);
     stageNmVal.textContent = `${state.stageNm} nm`;
     stageNmRange.oninput = (e) => {
+      clearScenario();
       state.stageNm = parseInt(e.target.value, 10);
       stageNmVal.textContent = `${state.stageNm} nm`;
       renderStage();
       renderAnalytics();
     };
     fuelPriceRange.oninput = (e) => {
+      clearScenario();
       state.fuelPrice = parseFloat(e.target.value);
       fuelPriceVal.textContent = fmtFuelPrice();
       renderStage();
@@ -428,6 +521,7 @@ function init() {
     };
     document.querySelectorAll('#missionGroup button[data-load]').forEach(btn => {
       btn.onclick = () => {
+        clearScenario();
         state.loadMode = btn.dataset.load;
         document.querySelectorAll('#missionGroup button[data-load]').forEach(b => b.classList.toggle('active', b === btn));
         syncLoadControls();
@@ -436,6 +530,7 @@ function init() {
       };
     });
     loadRange.oninput = (e) => {
+      clearScenario();
       const v = parseInt(e.target.value, 10);
       if (state.loadMode === 'fixed') state.fixedPax = v;
       else state.loadFactor = v;
@@ -444,6 +539,50 @@ function init() {
       renderAnalytics();
     };
 
+    if (scenarioSelect) {
+      if (!scenarios.length) {
+        const sg = document.getElementById('scenarioGroup');
+        if (sg) sg.style.display = 'none';
+      } else {
+        scenarioSelect.innerHTML = `<option value="custom">Custom</option>` +
+          scenarios.map(s => `<option value="${s.id}" title="${s.desc || ''}">${s.label}</option>`).join('');
+        scenarioSelect.value = state.activeScenario;
+        scenarioSelect.onchange = (e) => {
+          const id = e.target.value;
+          const sc = scenarios.find(x => x.id === id);
+          if (!sc) {
+            state.activeScenario = 'custom';
+            state.headwindKt = 0;
+            state.isaDeltaC = 0;
+            state.reserveMin = 45;
+          } else {
+            state.activeScenario = sc.id;
+            state.stageNm = sc.stageNm;
+            stageNmRange.value = String(sc.stageNm);
+            stageNmVal.textContent = `${sc.stageNm} nm`;
+            state.fuelPrice = sc.fuelPrice;
+            fuelPriceRange.value = String(sc.fuelPrice);
+            fuelPriceVal.textContent = fmtFuelPrice();
+            state.loadMode = sc.loadMode;
+            if (sc.loadMode === 'fixed' && sc.fixedPax != null) state.fixedPax = sc.fixedPax;
+            if (sc.loadMode === 'lf' && sc.loadFactor != null) state.loadFactor = sc.loadFactor;
+            document.querySelectorAll('#missionGroup button[data-load]').forEach(b => b.classList.toggle('active', b.dataset.load === state.loadMode));
+            syncLoadControls();
+            if (sc.cabinClass) {
+              state.cabinClass = sc.cabinClass;
+              document.querySelectorAll('#cabinClassGroup button').forEach(b => b.classList.toggle('active', b.dataset.cls === sc.cabinClass));
+              syncPitchControls();
+            }
+            state.headwindKt = sc.headwindKt || 0;
+            state.isaDeltaC = sc.isaDeltaC || 0;
+            state.reserveMin = sc.reserveMin || 45;
+          }
+          renderStage();
+          renderAnalytics();
+        };
+      }
+    }
+
     const zoomRange = document.getElementById('zoomRange');
     const zoomVal = document.getElementById('zoomVal');
     zoomRange.min = String(ctrl.zoomMin ?? 4.5);
@@ -451,6 +590,48 @@ function init() {
     zoomRange.step = String(ctrl.zoomStep ?? 0.1);
     zoomRange.value = String(state.zoom);
     zoomVal.textContent = fmtZoom();
+    document.querySelectorAll('#cruiseSpeedGroup button').forEach(btn => {
+      btn.onclick = () => {
+        state.cruiseSpeed = btn.dataset.spd;
+        document.querySelectorAll('#cruiseSpeedGroup button').forEach(b => b.classList.toggle('active', b === btn));
+        renderStage(); renderAnalytics();
+      };
+    });
+
+    const cruiseAltOptBtn = document.getElementById('cruiseAltOptBtn');
+    const cruiseAltRange = document.getElementById('cruiseAltRange');
+    const cruiseAltVal = document.getElementById('cruiseAltVal');
+    if (cruiseAltOptBtn && cruiseAltRange && cruiseAltVal) {
+      const syncAltUI = () => {
+        cruiseAltOptBtn.classList.toggle('active', state.cruiseAltOpt);
+        cruiseAltVal.textContent = state.cruiseAltOpt ? 'Opt' : `FL${Math.round(state.cruiseAltFt / 100)}`;
+      };
+      cruiseAltOptBtn.onclick = () => {
+        state.cruiseAltOpt = true;
+        syncAltUI();
+        renderStage(); renderAnalytics();
+      };
+      cruiseAltRange.oninput = (e) => {
+        state.cruiseAltOpt = false;
+        state.cruiseAltFt = parseInt(e.target.value, 10);
+        syncAltUI();
+        renderStage(); renderAnalytics();
+      };
+      syncAltUI();
+    }
+
+    const costIndexRange = document.getElementById('costIndexRange');
+    const costIndexVal = document.getElementById('costIndexVal');
+    if (costIndexRange && costIndexVal) {
+      costIndexRange.value = String(state.costIndex);
+      costIndexVal.textContent = String(state.costIndex);
+      costIndexRange.oninput = (e) => {
+        state.costIndex = parseInt(e.target.value, 10);
+        costIndexVal.textContent = String(state.costIndex);
+        renderStage(); renderAnalytics();
+      };
+    }
+
     document.querySelectorAll('#unitGroup button').forEach(btn => {
       btn.onclick = () => {
         state.units = btn.dataset.unit;

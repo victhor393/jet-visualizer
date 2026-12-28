@@ -893,6 +893,50 @@ const DATASET = {
   speeds: SPEEDS,
   presets: QUICK_PRESETS,
   ghostPresets: GHOST_PRESETS,
+  scenarios: [
+    {
+      id: 'essential_hop',
+      label: 'Essential Air Hop (300 nm • 50 pax)',
+      stageNm: 300, fuelPrice: 2.9, loadMode: 'fixed', fixedPax: 50,
+      headwindKt: 0, isaDeltaC: 0, reserveMin: 45,
+      desc: 'Short thin spoke with fixed 50-passenger demand.'
+    },
+    {
+      id: 'hub_bank',
+      label: 'Hub-to-Spoke Bank (500 nm • 75 pax)',
+      stageNm: 500, fuelPrice: 2.8, loadMode: 'fixed', fixedPax: 75,
+      headwindKt: 10, isaDeltaC: 0, reserveMin: 45,
+      desc: 'Typical feeder sector with 10 kt headwind.'
+    },
+    {
+      id: 'hot_high',
+      label: 'Hot & High Alpine (450 nm • ISA+20°C)',
+      stageNm: 450, fuelPrice: 3.2, loadMode: 'fixed', fixedPax: 70,
+      headwindKt: 0, isaDeltaC: 20, reserveMin: 60,
+      desc: 'Warm ambient air reduces climb thrust; 60-min alternate reserve.'
+    },
+    {
+      id: 'transcon_thin',
+      label: 'Transcon Thin Route (1,400 nm • +15 kt HW)',
+      stageNm: 1400, fuelPrice: 2.8, loadMode: 'lf', loadFactor: 85,
+      headwindKt: 15, isaDeltaC: 0, reserveMin: 60,
+      desc: 'Long regional sector into westbound headwind with 60-min reserve.'
+    },
+    {
+      id: 'biz_premium',
+      label: 'High-Yield Business (800 nm • C/Y)',
+      stageNm: 800, fuelPrice: 3.0, loadMode: 'lf', loadFactor: 80, cabinClass: 'CY',
+      headwindKt: 10, isaDeltaC: 0, reserveMin: 45,
+      desc: 'Two-class C/Y corporate shuttle at 80% load factor.'
+    },
+    {
+      id: 'oil_shock',
+      label: 'Oil Shock Stress (750 nm • $4.50/gal)',
+      stageNm: 750, fuelPrice: 4.5, loadMode: 'lf', loadFactor: 85,
+      headwindKt: 10, isaDeltaC: 5, reserveMin: 45,
+      desc: 'High Jet-A price sensitivity test.'
+    }
+  ],
 
   formatSidebarName(name) {
     return name

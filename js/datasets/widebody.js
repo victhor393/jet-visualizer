@@ -549,6 +549,50 @@ const DATASET = {
   speeds: SPEEDS,
   presets: QUICK_PRESETS,
   ghostPresets: GHOST_PRESETS,
+  scenarios: [
+    {
+      id: 'nat_westbound',
+      label: 'Atlantic Night Crossing (3,450 nm • +20 kt HW)',
+      stageNm: 3450, fuelPrice: 2.8, loadMode: 'lf', loadFactor: 85,
+      headwindKt: 20, isaDeltaC: 0, reserveMin: 60,
+      desc: 'Westbound North Atlantic track with 20 kt headwind and ETOPS reserve.'
+    },
+    {
+      id: 'transpac',
+      label: 'Transpacific Long-Haul (5,800 nm • +25 kt HW)',
+      stageNm: 5800, fuelPrice: 2.9, loadMode: 'lf', loadFactor: 85,
+      headwindKt: 25, isaDeltaC: 0, reserveMin: 75,
+      desc: 'Long Pacific crossing with strong headwind and 75-min reserve.'
+    },
+    {
+      id: 'ulh_nonstop',
+      label: 'Ultra-Long-Haul Nonstop (7,600 nm • C/Y)',
+      stageNm: 7600, fuelPrice: 3.1, loadMode: 'lf', loadFactor: 80, cabinClass: 'CY',
+      headwindKt: 30, isaDeltaC: 0, reserveMin: 90,
+      desc: 'Two-class ULH flagship sector with 30 kt headwind and 90-min reserve.'
+    },
+    {
+      id: 'regional_trunk',
+      label: 'High-Density Trunk (1,500 nm • 300 pax)',
+      stageNm: 1500, fuelPrice: 2.7, loadMode: 'fixed', fixedPax: 300, cabinClass: 'Y',
+      headwindKt: 0, isaDeltaC: 0, reserveMin: 45,
+      desc: 'All-Y high-density domestic/regional trunk route.'
+    },
+    {
+      id: 'hot_gulf',
+      label: 'Hot & High Gulf Hub (3,200 nm • ISA+20°C)',
+      stageNm: 3200, fuelPrice: 2.6, loadMode: 'lf', loadFactor: 85,
+      headwindKt: 10, isaDeltaC: 20, reserveMin: 60,
+      desc: 'Hot ambient conditions reduce density and climb thrust margin.'
+    },
+    {
+      id: 'oil_shock',
+      label: 'Oil Shock Stress (4,500 nm • $4.50/gal)',
+      stageNm: 4500, fuelPrice: 4.5, loadMode: 'lf', loadFactor: 82,
+      headwindKt: 15, isaDeltaC: 0, reserveMin: 60,
+      desc: 'High Jet-A price sensitivity test on core widebody stage.'
+    }
+  ],
 
   formatSidebarName(name) {
     return name
