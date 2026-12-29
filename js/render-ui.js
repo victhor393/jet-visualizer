@@ -313,7 +313,7 @@ function renderPayloadRangeBox(ac) {
 
   const cornerMarkers = [
     { key: 'B', pt: pr.ptB, color: 'var(--accent)' },
-    ...(pr.hasMtowSlope ? [{ key: 'C', pt: pr.ptC, color: '#38bdf8' }] : []),
+    ...(pr.hasMtowSlope ? [{ key: 'C', pt: pr.ptC, color: 'var(--accent)' }] : []),
     ...(!hideD ? [{ key: 'D', pt: pr.ptD, color: 'var(--accent-2)' }] : [])
   ];
 
@@ -395,7 +395,7 @@ function wirePayloadRangeHovers(root) {
         <div class="hud-title">${el.dataset.title}</div>
         <div>Range: <strong>${el.dataset.range}</strong></div>
         <div>Payload: <strong>${el.dataset.pay}</strong></div>
-        <div style="color:#9bc2e6;font-size:10.5px;margin-top:2px;">${el.dataset.extra}</div>
+        <div style="color:var(--text-muted);font-size:10.5px;margin-top:2px;">${el.dataset.extra}</div>
       `;
       hud.style.display = 'block';
       movePrHud(e);
@@ -408,7 +408,6 @@ function wirePayloadRangeHovers(root) {
 function renderFlightPathTooltipHtml(ac, ec) {
   const p = ec.missionProfile;
   if (!p || !p.pts || p.pts.length < 2) return '';
-  const theme = getActiveTheme();
   const W = 316, H = 122;
   const padL = 36, padR = 12, padT = 14, padB = 22;
   const plotW = W - padL - padR;
@@ -430,26 +429,27 @@ function renderFlightPathTooltipHtml(ac, ec) {
   let grid = '';
   for (let fl = 100; fl * 100 < maxAlt; fl += 100) {
     const gy = sy(fl * 100).toFixed(1);
-    grid += `<line x1="${padL}" y1="${gy}" x2="${W - padR}" y2="${gy}" stroke="${theme.grid}" stroke-width="1" opacity="${fl === 100 ? '0.85' : '0.6'}"${fl === 100 ? ' stroke-dasharray="2,3"' : ''}/>`;
+    grid += `<line x1="${padL}" y1="${gy}" x2="${W - padR}" y2="${gy}" stroke="var(--svg-grid)" stroke-width="1" opacity="${fl === 100 ? '0.85' : '0.6'}"${fl === 100 ? ' stroke-dasharray="2,3"' : ''}/>`;
     if (fl === 100 || fl % 200 === 0) {
-      grid += `<text x="${padL - 4}" y="${(+gy + 3).toFixed(1)}" fill="${theme.muted}" font-size="8.5" text-anchor="end" font-family="monospace">${fl}</text>`;
+      grid += `<text x="${padL - 4}" y="${(+gy + 3).toFixed(1)}" fill="var(--text-muted)" font-size="8.5" text-anchor="end" font-family="monospace">${fl}</text>`;
     }
   }
 
+  const ceilCol = state.theme === 'light' ? '#b45309' : '#f59e0b';
   return `
     <div class="hud-title">${ac.name} — Vertical Flight Path (${state.stageNm} nm • CI ${p.costIndex ?? 50})</div>
     <svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" style="display:block;margin:4px 0 6px;">
       ${grid}
-      <line x1="${padL}" y1="${ceilY}" x2="${W - padR}" y2="${ceilY}" stroke="#f59e0b" stroke-width="1" stroke-dasharray="3,3" opacity="0.7"/>
-      <text x="${W - padR - 2}" y="${Math.max(9, +ceilY - 3).toFixed(1)}" fill="#f59e0b" font-size="8" text-anchor="end" font-family="monospace">Cert ${ceilLabel}</text>
-      <polygon points="${areaPts}" fill="${theme.accent}" fill-opacity="0.16"/>
-      <polyline points="${linePts}" fill="none" stroke="${theme.accent}" stroke-width="2" stroke-linejoin="round"/>
-      <circle cx="${tocX}" cy="${crzY}" r="2.8" fill="${theme.accent}"/>
-      <circle cx="${todX}" cy="${crzY}" r="2.8" fill="${theme.accent}"/>
-      <text x="${((+tocX + +todX) / 2).toFixed(1)}" y="${Math.max(9, +crzY - 4).toFixed(1)}" fill="${theme.text}" font-size="8.5" text-anchor="middle" font-family="monospace" font-weight="700">${flLabel} • M${ec.cruiseMach.toFixed(2)}</text>
-      <line x1="${padL}" y1="${sy(0).toFixed(1)}" x2="${W - padR}" y2="${sy(0).toFixed(1)}" stroke="${theme.muted}" stroke-width="1"/>
-      <text x="${padL}" y="${H - 6}" fill="${theme.muted}" font-size="8.5" font-family="monospace">0</text>
-      <text x="${W - padR}" y="${H - 6}" fill="${theme.muted}" font-size="8.5" text-anchor="end" font-family="monospace">${Math.round(p.airDist)} nm</text>
+      <line x1="${padL}" y1="${ceilY}" x2="${W - padR}" y2="${ceilY}" stroke="${ceilCol}" stroke-width="1" stroke-dasharray="3,3" opacity="0.75"/>
+      <text x="${W - padR - 2}" y="${Math.max(9, +ceilY - 3).toFixed(1)}" fill="${ceilCol}" font-size="8" text-anchor="end" font-family="monospace">Cert ${ceilLabel}</text>
+      <polygon points="${areaPts}" fill="var(--accent)" fill-opacity="0.16"/>
+      <polyline points="${linePts}" fill="none" stroke="var(--accent)" stroke-width="2" stroke-linejoin="round"/>
+      <circle cx="${tocX}" cy="${crzY}" r="2.8" fill="var(--accent)"/>
+      <circle cx="${todX}" cy="${crzY}" r="2.8" fill="var(--accent)"/>
+      <text x="${((+tocX + +todX) / 2).toFixed(1)}" y="${Math.max(9, +crzY - 4).toFixed(1)}" fill="var(--text)" font-size="8.5" text-anchor="middle" font-family="monospace" font-weight="700">${flLabel} • M${ec.cruiseMach.toFixed(2)}</text>
+      <line x1="${padL}" y1="${sy(0).toFixed(1)}" x2="${W - padR}" y2="${sy(0).toFixed(1)}" stroke="var(--text-muted)" stroke-width="1"/>
+      <text x="${padL}" y="${H - 6}" fill="var(--text-muted)" font-size="8.5" font-family="monospace">0</text>
+      <text x="${W - padR}" y="${H - 6}" fill="var(--text-muted)" font-size="8.5" text-anchor="end" font-family="monospace">${Math.round(p.airDist)} nm</text>
     </svg>
     <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;font-size:10px;line-height:1.35;">
       <div><span style="color:var(--text-muted);">Climb</span><br/><strong>${Math.round(p.tocNm)} nm</strong> • ${p.climbMin}m<br/><span style="color:var(--text-muted);">${p.climbFpm ? `${p.climbFpm.toLocaleString()} fpm • ` : ''}${fmtFuelMass(Math.round(p.climbFuel))}</span></div>

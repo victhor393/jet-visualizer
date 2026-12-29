@@ -408,19 +408,19 @@ tbody tr.selected-row { background: rgba(56, 189, 248, 0.16); }
   z-index: 120;
   pointer-events: none;
   display: none;
-  background: rgba(6, 16, 30, 0.96);
+  background: var(--surface);
   border: 1px solid var(--accent);
-  color: #f1f5f9;
+  color: var(--text);
   padding: 8px 10px;
   border-radius: 8px;
   font-family: var(--font-mono);
   font-size: 11px;
   line-height: 1.45;
-  box-shadow: 0 10px 28px rgba(0,0,0,0.55);
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.28);
   min-width: 245px;
 }
-.hud-title { color: #38bdf8; font-weight: 700; margin-bottom: 3px; }
-.hud-ok { color: #10b981; font-weight: 700; }
+.hud-title { color: var(--accent); font-weight: 700; margin-bottom: 3px; }
+.hud-ok { color: var(--status-ok); font-weight: 700; }
 
 .ac-clickable { cursor: pointer; }
 .bay-hover { cursor: crosshair; }
