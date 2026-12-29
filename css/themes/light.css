@@ -9,6 +9,8 @@
   --accent: #0284c7;
   --accent-fg: #ffffff;
   --accent-2: #4f46e5;
+  --status-ok: #166534;
+  --status-err: #b91c1c;
   --hover-bg: rgba(15, 23, 42, 0.07);
 
   /* SVG blueprint palette */
