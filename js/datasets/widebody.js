@@ -647,10 +647,9 @@ const DATASET = {
       takeoffNm: 3,
       climbStartFt: 1500,
       climbCas: 300,           // kt, above 10,000 ft until Mach crossover
-      climbRating: 0.92,       // max-climb thrust as a fraction of takeoff rating at the same condition
-      cruiseRating: 0.80,      // max-cruise thrust fraction
-      lapseExp: 0.75,          // thrust ~ sigma^0.75 * (1 - 0.40 M)
-      lapseMach: 0.40,
+      climbRating: 0.85,       // max-climb thrust as a fraction of takeoff rating at the same condition
+      cruiseRating: 0.81,      // max-cruise thrust fraction
+      lapseExp: 0.85,          // troposphere thrust ~ sigma^0.85 (stratosphere linear with delta)
       minRocFpm: 300,          // residual climb required to accept a cruise level
       cruiseCasMax: 320,       // kt, caps cruise speed at low levels
       minCruiseFt: 10000,

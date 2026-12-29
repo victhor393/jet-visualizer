@@ -535,7 +535,7 @@ const FLEET = [
     len: 87.8, tailOverhang: 6.4, span: 69.6, fusH: 8.83, fusW: 8.83, gearH: 3.3, finAboveCrown: 8.7,
     noseProfile: 'crj', noseLen: 11.6, tailLen: 18.0, tailType: 't-tail', finRoot: 10.6, finTip: 5.5, finSweep: 38, hStabSpan: 20.5,
     winStyle: 'airliner_sm', l1X: 14.2, startX: 18.2, pitch: 2.8, doorW: 2.40, chain: 'L1,' + repW(10) + ',E,' + repW(5),
-    wingCenter: 45.4, wingRootChord: 13.5, wingTipChord: 3.8, wingSweep: 25, wingtips: 'winglet', wArea: 520,
+    wingCenter: 45.4, wingRootChord: 13.5, wingTipChord: 3.8, wingSweep: 25, wingtips: 'winglet', wArea: 587,
     nacX: 62, nacOD: 4.2, ventralCanoe: false, tailSkid: false, stretchPlugs: null,
     cabW: 99, cabH: 73, usableCab: 35.5, layout: '2+2', maxPax: 50, exitsDesc: 'L1/R1 + 1×III',
     mtow: 53000, oew: 30200, range: 1650, ceilingFt: 41000, aeroEis: 1992, mach: 0.78, engines: '2× CF34-3A1 (8.73k)', engCount: 2, thrustEa: 8729,
@@ -546,7 +546,7 @@ const FLEET = [
     len: 87.8, tailOverhang: 6.4, span: 69.6, fusH: 8.83, fusW: 8.83, gearH: 3.3, finAboveCrown: 8.7,
     noseProfile: 'crj', noseLen: 11.6, tailLen: 18.0, tailType: 't-tail', finRoot: 10.6, finTip: 5.5, finSweep: 38, hStabSpan: 20.5,
     winStyle: 'airliner_sm', l1X: 14.2, startX: 18.2, pitch: 2.8, doorW: 2.40, chain: 'L1,' + repW(10) + ',E,' + repW(5),
-    wingCenter: 45.4, wingRootChord: 13.5, wingTipChord: 3.8, wingSweep: 25, wingtips: 'winglet', wArea: 520,
+    wingCenter: 45.4, wingRootChord: 13.5, wingTipChord: 3.8, wingSweep: 25, wingtips: 'winglet', wArea: 587,
     nacX: 62, nacOD: 4.2, ventralCanoe: false, tailSkid: false, stretchPlugs: null,
     cabW: 99, cabH: 73, usableCab: 35.5, layout: '2+2', maxPax: 50, exitsDesc: 'L1/R1 + 1×III',
     mtow: 53000, oew: 30500, range: 1700, ceilingFt: 41000, aeroEis: 1992, mach: 0.78, engines: '2× CF34-3B1 (8.73k)', engCount: 2, thrustEa: 8729,
@@ -794,7 +794,7 @@ const SPEEDS = {
   G700:     [0.85, 0.90, 0.925], G7000:    [0.85, 0.90, 0.925],
   G7000ER:  [0.85, 0.90, 0.925], G7500:    [0.85, 0.90, 0.925],
   G9000:    [0.78, 0.82, 0.85],  G9500:    [0.78, 0.82, 0.85],
-  F9000:    [0.75, 0.84, 0.87],  F9000EX:  [0.75, 0.84, 0.87],
+  F9000:    [0.71, 0.78, 0.87],  F9000EX:  [0.75, 0.84, 0.87],
   F4000:    [0.80, 0.83, 0.862],
   F70X_TRI: [0.80, 0.85, 0.90],  F6X:      [0.85, 0.88, 0.90],
   F60X:     [0.85, 0.88, 0.90],  F75X:     [0.85, 0.88, 0.90],
@@ -990,10 +990,9 @@ const DATASET = {
       takeoffNm: 3,
       climbStartFt: 1500,
       climbCas: 290,           // kt, above 10,000 ft until Mach crossover
-      climbRating: 0.92,       // max-climb thrust as a fraction of takeoff rating at the same condition
-      cruiseRating: 0.80,      // max-cruise thrust fraction
-      lapseExp: 0.75,          // thrust ~ sigma^0.75 * (1 - 0.40 M)
-      lapseMach: 0.40,
+      climbRating: 0.85,       // max-climb thrust as a fraction of takeoff rating at the same condition
+      cruiseRating: 0.81,      // max-cruise thrust fraction
+      lapseExp: 0.85,          // troposphere thrust ~ sigma^0.85 (stratosphere linear with delta)
       minRocFpm: 300,          // residual climb required to accept a cruise level
       cruiseCasMax: 310,       // kt, caps cruise speed at low levels
       minCruiseFt: 8000,

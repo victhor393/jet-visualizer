@@ -139,7 +139,8 @@ function flyProfileMission(ac, m) {
   return res;
 }
 function flyProfileMissionUncached(ac, m) {
-  const { cd0, k, ldMax, zfw, tsfcRef, mCr, stageNm, ec } = m;
+  const { cd0, k, ldMax, zfw, tsfcRef, mCr, lrc, stageNm, ec } = m;
+  const mLrc = lrc || mCr;
   const headwindKt = m.headwindKt || 0;
   const isaDeltaC = m.isaDeltaC || 0;
   const reserveHr = (m.reserveMin || 45) / 60;
@@ -153,7 +154,17 @@ function flyProfileMissionUncached(ac, m) {
   const airDist = (stageNm + ec.airDistPadNm) * windFactor;
 
   const tsfcAt = (isa, M) => tsfcRef * Math.pow(Math.max(0.25, M) / pf.tsfcRefMach, pf.tsfcMachExp) * Math.sqrt(isa.theta / ISA_TROP_THETA);
-  const thrustAt = (isa, M, rating) => sls * rating * Math.pow(isa.sigma, pf.lapseExp) * Math.max(0.2, 1 - pf.lapseMach * M);
+  // Turbofan thrust lapse: lapses as sigma^lapseExp in the troposphere, then linearly with
+  // pressure (delta) in the isothermal stratosphere; Mach curve captures initial ram-drag
+  // drop followed by high-Mach ram pressure recovery (flat/slightly rising past M0.65).
+  const tropSig = 0.223361 / ISA_TROP_THETA;
+  const thrustAt = (isa, M, rating) => {
+    const altLapse = isa.delta >= 0.223361
+      ? Math.pow(isa.sigma, pf.lapseExp)
+      : Math.pow(tropSig, pf.lapseExp) * (isa.delta / 0.223361) * (ISA_TROP_THETA / isa.theta);
+    const machLapse = Math.max(0.55, 1 - 0.72 * M + 0.52 * M * M);
+    return sls * rating * altLapse * machLapse;
+  };
   // Wave drag (Lock's 4th-power law). Drag-divergence Mach sits just under Mmo at a
   // reference CL and falls as CL rises (Korn relation), so flying a small wing high and
   // fast at high CL costs drag instead of being free.
@@ -180,6 +191,11 @@ function flyProfileMissionUncached(ac, m) {
   let best = null;
   for (let iter = 0; iter < 5; iter++) {
     // --- climb integration (cumulative distance / time / fuel at each level)
+    // Lower-TWR aircraft transition from constant-CAS to constant-Mach earlier (at a gentler
+    // climb Mach) so they don't spend excess thrust accelerating in thick mid-altitude air.
+    const twClimb = sls / W0;
+    const twFrac = Math.max(0, Math.min(1, (twClimb - 0.26) / 0.14));
+    const mClimbCap = Math.min(mCr, mLrc * (0.93 + 0.07 * twFrac) + (mCr - mLrc) * twFrac * ciFrac);
     const toIsa = isaAt(0, isaDeltaC);
     const toFuel = thrustAt(toIsa, 0.25, 0.95) * tsfcAt(toIsa, 0.25) * pf.takeoffHr;
     let W = W0 - toFuel;
@@ -195,12 +211,12 @@ function flyProfileMissionUncached(ac, m) {
       let M = 0, V = 0, thr = 0, roc = -Infinity;
       const evalClimbCas = (cas) => {
         const casM = casToMach(cas, isa.delta);
-        const mT = Math.min(casM, mCr);
+        const mT = Math.min(casM, mClimbCap);
         const vT = mT * isa.aKt;
         const tT = thrustAt(isa, mT, pf.climbRating);
         const { drag } = polar(W, isa, mT);
         // energy-share factor: constant-CAS climbs spend part of the excess thrust accelerating
-        const accel = casM < mCr ? (hm < ISA_TROP_FT ? 1 + 0.566 * mT * mT : 1 + 0.7 * mT * mT) : (hm < ISA_TROP_FT ? 1 - 0.133 * mT * mT : 1);
+        const accel = casM < mClimbCap ? (hm < ISA_TROP_FT ? 1 + 0.566 * mT * mT : 1 + 0.7 * mT * mT) : (hm < ISA_TROP_FT ? 1 - 0.133 * mT * mT : 1);
         const rT = ((tT - drag) / W) * vT * 101.269 / accel;
         return { mT, vT, tT, rT };
       };
@@ -231,11 +247,12 @@ function flyProfileMissionUncached(ac, m) {
     }
 
     // --- descent integration (bottom-up cumulative distance / time / fuel at each 1,000 ft level)
-    // CI 0 glides shallowest near best L/D; higher CI descends faster and steeper at idle thrust.
-    // Below 10,000 ft, speed is capped at 250 KCAS (FAR 91.117).
-    const descCasMin = Math.max(220, pf.climbCas - 60);
-    const descCasMax = Math.min(340, pf.cruiseCasMax + 25);
+    // CI 0 glides shallowest near best L/D (~1,800 fpm); higher CI descends faster (~2,400–2,600 fpm)
+    // without exceeding normal airline descent gradients. Below 10,000 ft, speed caps at 250 KCAS.
+    const descCasMin = Math.max(220, pf.climbCas - 55);
+    const descCasMax = Math.min(305, pf.cruiseCasMax - 5);
     const descCas = descCasMin + ciFrac * (descCasMax - descCasMin);
+    const descMachCap = Math.min(mCr + 0.01, mmo - 0.03);
     const clOpt = Math.sqrt(cd0 / k);
     const descLv = [{ h: 0, x: 0, t: 0, f: 0 }];
     for (let h1 = 0; h1 < certCeil;) {
@@ -244,10 +261,9 @@ function flyProfileMissionUncached(ac, m) {
       const isa = isaAt(hm, isaDeltaC);
       const mOpt = Math.sqrt(landTarget / (1481.35 * isa.delta * S * clOpt));
       const cas = hm < 10000 ? Math.min(250, descCas) : descCas;
-      const mDesc = Math.min(mmo - 0.01, Math.max(mOpt, casToMach(cas, isa.delta)));
-      const pDesc = polar(landTarget, isa, mDesc);
-      const pOpt = polar(landTarget, isa, Math.min(mmo - 0.01, mOpt));
-      const ldStep = ldMax * pf.descentLdFrac * Math.max(0.50, Math.min(1, pDesc.ld / pOpt.ld));
+      const mDesc = Math.min(descMachCap, Math.max(mOpt, casToMach(cas, isa.delta)));
+      const baseGlide = Math.max(15.5, ldMax * pf.descentLdFrac);
+      const ldStep = baseGlide * (1.12 - 0.24 * ciFrac);
       const dx = ((h2 - h1) / 6076.1) * ldStep;
       const vStep = mDesc * isa.aKt;
       const dt = dx / vStep;
@@ -263,11 +279,26 @@ function flyProfileMissionUncached(ac, m) {
     for (const c of lv) {
       if (c.h < pf.minCruiseFt || c.h % 1000 !== 0) continue;
       const isa = isaAt(c.h, isaDeltaC);
-      const M = machAt(c.h, isa, pf.cruiseCasMax);
-      const V = M * isa.aKt;
-      const toc = polar(c.W, isa, M);
+      let M = machAt(c.h, isa, pf.cruiseCasMax);
+      let toc = polar(c.W, isa, M);
       if (toc.cl > pf.clBuffet) break;
-      if (toc.drag > thrustAt(isa, M, pf.cruiseRating)) break;
+      if (toc.drag > thrustAt(isa, M, pf.cruiseRating)) {
+        // Thrust-limited at target speed: back off along the frontside of the drag curve
+        // (no slower than minimum-drag speed or buffet) rather than rejecting the altitude.
+        const mMinBuffet = Math.sqrt(c.W / (1481.35 * isa.delta * S * pf.clBuffet));
+        const mMd = Math.sqrt(c.W / (1481.35 * isa.delta * S * clOpt));
+        const mFloor = Math.max(0.50, mMinBuffet, Math.min(M, mMd));
+        if (polar(c.W, isa, mFloor).drag > thrustAt(isa, mFloor, pf.cruiseRating)) continue;
+        let lo = mFloor, hi = M;
+        for (let b = 0; b < 8; b++) {
+          const mid = (lo + hi) * 0.5;
+          if (polar(c.W, isa, mid).drag <= thrustAt(isa, mid, pf.cruiseRating)) lo = mid;
+          else hi = mid;
+        }
+        M = lo;
+        toc = polar(c.W, isa, M);
+      }
+      const V = M * isa.aKt;
       const dIdx = Math.min(descLv.length - 1, Math.round(c.h / 1000));
       const d = descLv[dIdx];
       const xd = d.x, td = d.t, fd = d.f;
@@ -396,7 +427,10 @@ function calcEconomics(ac, stageOverride, fuelOverride) {
   const sWetWing = 2.05 * Math.max(120, ac.wArea - ac.fusW * ac.wingRootChord * 0.70);
   const sWetTail = ac.wArea * (ac.tailType === 'conventional' ? 0.35 : 0.40);
   const nacL = ac.nacOD * (ac.nacOD >= 7.0 ? 1.95 : 2.28);
-  const sWetNac = ac.engCount * Math.PI * ac.nacOD * nacL * (isSDuct ? 1.26 : 1.18);
+  // S-duct trijets bury the center engine inside the aft fuselage/tailcone, so only the
+  // outer pods plus a dorsal intake fairing add external nacelle wetted area.
+  const nacEquiv = isSDuct ? ((ac.engCount - 1) * 1.18 + 0.55) : (ac.engCount * 1.18);
+  const sWetNac = Math.PI * ac.nacOD * nacL * nacEquiv;
   const sWet = sWetFus + sWetWing + sWetTail + sWetNac;
 
   const mac = ac.wArea / ac.span;
@@ -435,7 +469,7 @@ function calcEconomics(ac, stageOverride, fuelOverride) {
       + (estPriceM * (ec.leaseRateAnnual ?? 0.085) * 1e6) / (ec.activeDayHours * ec.annualDays);
     const timeLbPerHr = (hrCost / (fuelGalPrice / 6.70)) * (state.costIndex / 50);
     const mis = flyProfileMission(ac, {
-      cd0, k, ldMax, zfw, tsfcRef: tsfc, mCr, stageNm, ec, timeLbPerHr,
+      cd0, k, ldMax, zfw, tsfcRef: tsfc, mCr, lrc, stageNm, ec, timeLbPerHr,
       headwindKt: state.headwindKt, isaDeltaC: state.isaDeltaC, reserveMin: state.reserveMin,
       targetAltFt: state.cruiseAltOpt ? null : state.cruiseAltFt,
       costIndex: state.costIndex
