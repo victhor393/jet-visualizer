@@ -46,6 +46,7 @@ const state = {
   cruiseSpeed: 'opt',
   cruiseAltOpt: true,
   cruiseAltFt: 35000,
+  costIndexOpt: false,
   costIndex: 50,
   fuelPrice: 2.80,
   loadMode: 'lf',
@@ -469,7 +470,8 @@ function flyProfileRangeUncached(ac, m) {
   return Math.max(0, Math.round(bestNm));
 }
 
-function calcAeroBase(ac) {
+function calcAeroBase(ac, ciOverride) {
+  const effCI = ciOverride !== undefined ? ciOverride : state.costIndex;
   const seats = Math.max(1, calcPax(ac));
   const carriedPax = state.loadMode === 'fixed'
     ? Math.min(seats, state.fixedPax)
@@ -488,9 +490,9 @@ function calcAeroBase(ac) {
   // 2. Wetted-area drag polar & cruise L/D (Optimal = Cost Index driven: 0=LRC, 50=Opt, 100=HSC)
   const [lrc, hsc] = getSpeeds(ac);
   const mOptCr = lrc + Math.min(0.02, (hsc - lrc) * 0.5);
-  const mCi = state.costIndex <= 50
-    ? lrc + (mOptCr - lrc) * (state.costIndex / 50)
-    : mOptCr + (hsc - mOptCr) * ((state.costIndex - 50) / 50);
+  const mCi = effCI <= 50
+    ? lrc + (mOptCr - lrc) * (effCI / 50)
+    : mOptCr + (hsc - mOptCr) * ((effCI - 50) / 50);
   const mCr = state.cruiseSpeed === 'lrc' ? lrc : (state.cruiseSpeed === 'max' ? hsc : mCi);
   const V = mCr * 573.6;
   const fusL = calcFusLen(ac);
@@ -532,15 +534,16 @@ function calcAeroBase(ac) {
   return { seats, carriedPax, spillPax, effLF, ec, tsfc, lrc, mCr, V, cd0, k, ldMax, zfw, totThrust, taxiFuel, estPriceM };
 }
 
-function calcRange(ac) {
-  const b = calcAeroBase(ac);
+function calcRange(ac, ciOverride) {
+  const effCI = ciOverride !== undefined ? ciOverride : (state.costIndexOpt ? findOptimalCI(ac, state.stageNm, state.fuelPrice) : state.costIndex);
+  const b = calcAeroBase(ac, effCI);
   const { ec, tsfc, lrc, mCr, V, cd0, k, ldMax, zfw, taxiFuel } = b;
   if (ec.profile) {
     return flyProfileRange(ac, {
       cd0, k, ldMax, zfw, tsfcRef: tsfc, mCr, lrc, ec, taxiFuel,
       headwindKt: state.headwindKt, isaDeltaC: state.isaDeltaC, reserveMin: state.reserveMin,
       targetAltFt: state.cruiseAltOpt ? null : state.cruiseAltFt,
-      costIndex: state.costIndex
+      costIndex: effCI
     });
   }
   const wlZfw = zfw / ac.wArea;
@@ -643,10 +646,44 @@ function calcPayloadRange(ac) {
   };
 }
 
+// Per-aircraft optimal Cost Index search: finds the CI (0–100, step 5) that minimizes
+// total trip DOC for the current stage, fuel price, payload, and scenario conditions.
+const OPT_CI_CACHE = new Map();
+function findOptimalCI(ac, stageNm, fuelGalPrice) {
+  const seats = Math.max(1, calcPax(ac));
+  const carriedPax = state.loadMode === 'fixed'
+    ? Math.min(seats, state.fixedPax)
+    : Math.max(1, Math.round(seats * (state.loadFactor / 100)));
+  const key = [ac.id, stageNm, fuelGalPrice.toFixed(2), carriedPax, state.headwindKt || 0, state.isaDeltaC || 0, state.reserveMin || 45, state.cruiseSpeed, state.cruiseAltOpt ? 0 : state.cruiseAltFt].join('|');
+  const hit = OPT_CI_CACHE.get(key);
+  if (hit !== undefined) return hit;
+  if (OPT_CI_CACHE.size > 10000) OPT_CI_CACHE.clear();
+
+  let bestCi = 50, bestTrip = Infinity;
+  for (const ci of [0, 20, 40, 60, 80, 100]) {
+    const t = calcEconomicsAtCI(ac, stageNm, fuelGalPrice, ci, true).totTrip;
+    if (t < bestTrip) { bestTrip = t; bestCi = ci; }
+  }
+  const center = bestCi;
+  for (const d of [-10, -5, 5, 10]) {
+    const ci = center + d;
+    if (ci < 0 || ci > 100) continue;
+    const t = calcEconomicsAtCI(ac, stageNm, fuelGalPrice, ci, true).totTrip;
+    if (t < bestTrip) { bestTrip = t; bestCi = ci; }
+  }
+  OPT_CI_CACHE.set(key, bestCi);
+  return bestCi;
+}
+
 function calcEconomics(ac, stageOverride, fuelOverride) {
   const stageNm = stageOverride || state.stageNm;
   const fuelGalPrice = fuelOverride || state.fuelPrice;
-  const { seats, carriedPax, spillPax, effLF, ec, tsfc, lrc, mCr, V, cd0, k, ldMax, zfw, totThrust, taxiFuel, estPriceM } = calcAeroBase(ac);
+  const effCI = state.costIndexOpt ? findOptimalCI(ac, stageNm, fuelGalPrice) : state.costIndex;
+  return calcEconomicsAtCI(ac, stageNm, fuelGalPrice, effCI, false);
+}
+
+function calcEconomicsAtCI(ac, stageNm, fuelGalPrice, effCI, skipRange) {
+  const { seats, carriedPax, spillPax, effLF, ec, tsfc, lrc, mCr, V, cd0, k, ldMax, zfw, totThrust, taxiFuel, estPriceM } = calcAeroBase(ac, effCI);
 
   let ldCruise, blockFuelLb, flightHr, cruiseTsfc = tsfc, cruiseAltFt = null, cruiseMach = null, missionProfile = null;
   if (ec.profile) {
@@ -660,12 +697,12 @@ function calcEconomics(ac, stageOverride, fuelOverride) {
       + (estPriceM * (ec.leaseRateAnnual ?? 0.085) * 1e6) / (ec.activeDayHours * ec.annualDays);
     // Reference $2.80/gal so the Cost Index slider alone controls the fuel-vs-time profile
     // while the Fuel Price slider only changes monetary costs (never physical burn or FL).
-    const timeLbPerHr = (hrCost / (2.80 / 6.70)) * (state.costIndex / 50);
+    const timeLbPerHr = (hrCost / (2.80 / 6.70)) * (effCI / 50);
     const mis = flyProfileMission(ac, {
       cd0, k, ldMax, zfw, tsfcRef: tsfc, mCr, lrc, stageNm, ec, timeLbPerHr,
       headwindKt: state.headwindKt, isaDeltaC: state.isaDeltaC, reserveMin: state.reserveMin,
       targetAltFt: state.cruiseAltOpt ? null : state.cruiseAltFt,
-      costIndex: state.costIndex
+      costIndex: effCI
     });
     ldCruise = mis.ld;
     cruiseTsfc = mis.tsfc;
@@ -712,7 +749,7 @@ function calcEconomics(ac, stageOverride, fuelOverride) {
   const stageSm = stageNm * 1.15078;
   const asm = seats * stageSm;
   const rpm = carriedPax * stageSm;
-  const maxRangeNm = calcRange(ac);
+  const maxRangeNm = skipRange ? 0 : calcRange(ac, effCI);
   return {
     seats,
     carriedPax,
@@ -725,6 +762,7 @@ function calcEconomics(ac, stageOverride, fuelOverride) {
     tsfc: cruiseTsfc,
     cruiseAltFt,
     cruiseMach,
+    costIndex: effCI,
     missionProfile,
     estPriceM,
     fuelCost,
