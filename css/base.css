@@ -424,6 +424,56 @@ tbody tr.selected-row { background: rgba(56, 189, 248, 0.16); }
 
 .ac-clickable { cursor: pointer; }
 .bay-hover { cursor: crosshair; }
+
+/* Side Profile Cabin Internals Cutaway (hover & Show Cabin toggle) */
+.ac-side-row .cabin-internals {
+  pointer-events: none;
+  transition: opacity 0.16s ease;
+}
+.ac-side-row .ext-windows,
+.ac-side-row .ext-livery,
+.ac-side-row .ext-details {
+  transition: opacity 0.16s ease;
+}
+.ac-side-row:hover .cabin-internals {
+  opacity: 1;
+}
+.ac-side-row:hover .ext-windows {
+  opacity: 0.14;
+}
+.ac-side-row:hover .ext-livery {
+  opacity: 0.12;
+}
+.ac-side-row:hover .ext-details {
+  opacity: 0.25;
+}
+.stage-cabin-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+  user-select: none;
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--text);
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 4px 10px;
+  transition: border-color 0.15s, color 0.15s;
+}
+.stage-cabin-toggle:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+.stage-cabin-toggle input {
+  accent-color: var(--accent);
+  cursor: pointer;
+}
+.stage-cabin-toggle.active {
+  border-color: var(--accent);
+  color: var(--accent);
+}
 .error-banner {
   display: none;
   background: #7f1d1d;

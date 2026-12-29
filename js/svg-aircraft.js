@@ -23,6 +23,8 @@ function drawWindow(cx, cy, styleKey, s, fillCol, strokeCol, attrs, noseProfile 
 function drawSideAircraft(ac, datumX, groundY, s, theme, opts = {}) {
   const isGhost = !!opts.isGhost;
   const ghostColor = opts.ghostColor || '#f59e0b';
+  const enableCabinCutaway = !isGhost && !!opts.enableCabinCutaway;
+  const showCab = enableCabinCutaway && !!state.layers.showCabin;
   const chainData = buildCabinChain(ac);
   const vr = getVerticalRatios(ac);
   const ws = WIN_SPECS[ac.winStyle] || WIN_SPECS.airliner_sm;
@@ -150,7 +152,7 @@ function drawSideAircraft(ac, datumX, groundY, s, theme, opts = {}) {
   if (!isGhost && state.layers.livery && theme.livery) {
     const cTop = crownY + H * vr.cheatTopRatio;
     const cH = H * (vr.cheatBotRatio - vr.cheatTopRatio);
-    out += `<g clip-path="url(#${clipId})">`;
+    out += `<g clip-path="url(#${clipId})"${enableCabinCutaway ? ` class="ext-livery" opacity="${showCab ? 0.12 : 1}"` : ''}>`;
     out += `<rect x="${ox.toFixed(1)}" y="${cTop.toFixed(1)}" width="${fusLPx.toFixed(1)}" height="${(cH * 0.62).toFixed(1)}" fill="${theme.cheat1}" opacity="0.9"/>`;
     out += `<rect x="${ox.toFixed(1)}" y="${(cTop + cH * 0.68).toFixed(1)}" width="${fusLPx.toFixed(1)}" height="${(cH * 0.32).toFixed(1)}" fill="${theme.cheat2}" opacity="0.85"/>`;
     out += `</g>`;
@@ -158,7 +160,17 @@ function drawSideAircraft(ac, datumX, groundY, s, theme, opts = {}) {
 
   // Distinct Cockpit Glazing & Nose/Tailcone Details (clipped strictly inside fuselage outline!)
   if (!isGhost) {
-    out += `<g clip-path="url(#${clipId})">${fuse.cockpit}${fuse.details}</g>`;
+    if (enableCabinCutaway) {
+      out += `<g clip-path="url(#${clipId})" class="ext-details" opacity="${showCab ? 0.25 : 1}">${fuse.details}</g>`;
+      const cabInt = buildSideCabinInternals(ac, ox, crownY, bellyY, s, theme, famCol, chainData, vr);
+      out += `<g clip-path="url(#${clipId})" class="cabin-internals" opacity="${showCab ? 1 : 0}">`;
+      out += `<path d="${fuse.d}" fill="${theme.surface}" fill-opacity="0.92"/>`;
+      out += cabInt.svg;
+      out += `</g>`;
+      out += `<g clip-path="url(#${clipId})">${fuse.cockpit}</g>`;
+    } else {
+      out += `<g clip-path="url(#${clipId})">${fuse.cockpit}${fuse.details}</g>`;
+    }
   }
 
   // 5. UNIFIED CHAIN DOORS, EXITS & AUTHENTIC FAMILY WINDOWS
@@ -168,6 +180,9 @@ function drawSideAircraft(ac, datumX, groundY, s, theme, opts = {}) {
   const wRootTopY = crownY + H * vr.wingRootTopRatio;
 
   if (!isGhost) {
+    if (enableCabinCutaway) {
+      out += `<g class="ext-windows" opacity="${showCab ? 0.14 : 1}">`;
+    }
     const doorTopY = crownY + H * vr.doorTopRatio;
     const doorH = H * (vr.doorBotRatio - vr.doorTopRatio);
     const exitTopY = crownY + H * vr.exitTopRatio;
@@ -230,6 +245,9 @@ function drawSideAircraft(ac, datumX, groundY, s, theme, opts = {}) {
           out += drawWindow(cxPx, uWinCY, uWinStyle, s, theme.winFill, strokeCol, hudAttrs);
         }
       }
+    }
+    if (enableCabinCutaway) {
+      out += `</g>`;
     }
   }
 
@@ -714,55 +732,44 @@ function drawTopAircraft(ac, datumX, centerY, s, theme, opts = {}) {
 }
 
 // =========================================================================
-// 8B. SIDE CABIN CUTAWAY RENDERER (1:1 SEAT PITCH COMPARISON)
+// 8B. SIDE CABIN CUTAWAY RENDERER (1:1 SEAT PITCH COMPARISON & HOVER X-RAY)
 // =========================================================================
-function drawSideCabin(ac, datumX, bellyY, s, theme, accentCol, ghostAc) {
-  const chainData = buildCabinChain(ac);
-  const vr = getVerticalRatios(ac);
-  const L = ac.len * s;
+function buildSideCabinInternals(ac, ox, crownY, bellyY, s, theme, accentCol, chainData, vr) {
   const fusLPx = calcFusLen(ac) * s;
   const H = ac.fusH * s;
-  const crownY = bellyY - H;
   const winCY = crownY + H * vr.winCYRatio;
   const floorY = crownY + H * vr.floorRatio;
   const cabHPx = Math.min((ac.cabH / 12) * s, floorY - crownY - Math.max(1.8, 0.30 * s));
   const ceilY = floorY - cabHPx;
-  const wingCenterPx = chainData.wingCenterFt * s;
-
-  let ox = datumX;
-  if (state.align === 'tail') ox = datumX - L;
-  else if (state.align === 'wing') ox = datumX - wingCenterPx;
-
-  const fuse = buildSideFuselageAndNose(ac, ox, crownY, s, theme, winCY);
-  const clipId = `clip-scab-${ac.id}-${Math.round(bellyY)}`;
   const fusLenFt = calcFusLen(ac);
   const aftBulkheadFt = fusLenFt - ac.tailLen * 0.52;
   const aftBulkheadX = ox + aftBulkheadFt * s;
   const cockpitWallX = ox + (ac.l1X - 1.3) * s;
 
-  let out = `<g class="ac-clickable" data-id="${ac.id}">`;
-  out += `<defs><clipPath id="${clipId}"><path d="${fuse.d}"/></clipPath></defs>`;
-
-  // Optional faint vertical fin silhouette outline behind tailcone for instant type recognition
-  const overallTailX = ox + L;
-  const finH = Math.min(ac.finAboveCrown * s * 0.42, 42);
-  const finRootPx = ac.finRoot * s;
-  const sweepDx = Math.tan((ac.finSweep * Math.PI) / 180) * finH;
-  const finTrailX = Math.min(ox + fusLPx - 1.2 * s, overallTailX - 1.8 * s);
-  const finLeadX = finTrailX - finRootPx;
-  out += `<path d="M ${finLeadX.toFixed(1)} ${(crownY + 2).toFixed(1)} L ${(finLeadX + sweepDx).toFixed(1)} ${(crownY - finH).toFixed(1)} L ${(finTrailX + sweepDx * 0.65).toFixed(1)} ${(crownY - finH).toFixed(1)} L ${finTrailX.toFixed(1)} ${(crownY + 4).toFixed(1)} Z" fill="none" stroke="${theme.muted}" stroke-width="0.9" stroke-dasharray="3,2" opacity="0.28"/>`;
-
-  // Base cutaway fuselage shell
-  out += `<path d="${fuse.d}" fill="${theme.surface}" fill-opacity="0.92" stroke="${accentCol}" stroke-width="1.65"/>`;
-
-  // Clipped interior cutaway details
-  out += `<g clip-path="url(#${clipId})">`;
+  let out = '';
 
   // Underfloor zone & wingbox carry-through
   const wingLEPx = ox + chainData.wingLE * s;
   const wingTEPx = ox + chainData.wingTE * s;
   out += `<rect x="${ox.toFixed(1)}" y="${floorY.toFixed(1)}" width="${fusLPx.toFixed(1)}" height="${(bellyY - floorY + 2).toFixed(1)}" fill="${theme.bg}" fill-opacity="0.55"/>`;
   out += `<rect x="${wingLEPx.toFixed(1)}" y="${(floorY + 1).toFixed(1)}" width="${Math.max(8, wingTEPx - wingLEPx).toFixed(1)}" height="${Math.max(4, bellyY - floorY - 1).toFixed(1)}" fill="${theme.wingFill}" stroke="${theme.muted}" stroke-width="0.8" opacity="0.7"/>`;
+  if (ac.cargoCuFt && (ac.cargoLoc === 'belly' || ac.cargoLoc === 'aft+belly') && (bellyY - floorY) >= 6) {
+    const bellyVol = ac.cargoLoc === 'aft+belly' ? (ac.cargoCuFt - (ac.aftCargoCuFt || 0)) : ac.cargoCuFt;
+    const bellyH = Math.max(4, bellyY - floorY - 2);
+    const fwdX1 = cockpitWallX + 2;
+    const fwdW = Math.max(0, wingLEPx - fwdX1 - 3);
+    const bTip = `Underfloor Cargo: ${fmtVol(bellyVol)}${ac.cargoLoc === 'aft+belly' ? ` (+ ${fmtVol(ac.aftCargoCuFt)} aft hold)` : ''}`;
+    if (fwdW > 14) {
+      out += `<rect class="bay-hover" data-hud-title="${ac.name} • Forward Underfloor Hold" data-hud-body="${bTip}" x="${fwdX1.toFixed(1)}" y="${(floorY + 1).toFixed(1)}" width="${fwdW.toFixed(1)}" height="${bellyH.toFixed(1)}" fill="#f59e0b" fill-opacity="0.14" stroke="#f59e0b" stroke-width="0.65" stroke-dasharray="2,2"/>`;
+    }
+    if (ac.cargoLoc === 'belly') {
+      const aftX1 = wingTEPx + 3;
+      const aftW = Math.max(0, aftBulkheadX - aftX1 - 4);
+      if (aftW > 14) {
+        out += `<rect class="bay-hover" data-hud-title="${ac.name} • Aft Underfloor Hold" data-hud-body="${bTip}" x="${aftX1.toFixed(1)}" y="${(floorY + 1).toFixed(1)}" width="${aftW.toFixed(1)}" height="${bellyH.toFixed(1)}" fill="#f59e0b" fill-opacity="0.14" stroke="#f59e0b" stroke-width="0.65" stroke-dasharray="2,2"/>`;
+      }
+    }
+  }
 
   // Overhead ceiling & luggage bin line
   const binBotY = ceilY + Math.min(1.25 * s, cabHPx * 0.22);
@@ -823,6 +830,11 @@ function drawSideCabin(ac, datumX, bellyY, s, theme, accentCol, ghostAc) {
 
   const cl = calcCabinLayout(ac);
   const pitchFt = state.seatPitch / 12;
+  const aftCargoFt = ac.aftCargoFt || 0;
+  const aftCargoStartFt = aftBulkheadFt - aftCargoFt;
+  const aftCargoStartX = ox + aftCargoStartFt * s;
+  const hasAftCons = /Aft Galley\/Lav/i.test(ac.exitsDesc || '');
+  const lavGalFt = ac.aftLavFt ?? (hasAftCons ? 6.5 : (ac.maxPax >= 100 ? 5.5 : (ac.maxPax >= 65 ? 4.8 : 4.2)));
   let premSeatFt = [];
   let ySeatFt = [];
   let dividerXFt = null;
@@ -831,18 +843,19 @@ function drawSideCabin(ac, datumX, bellyY, s, theme, accentCol, ghostAc) {
 
   if (ac.isVip) {
     const vipSpacing = 4.6;
-    const clubPairs = Math.max(2, Math.floor((aftBulkheadFt - cabinStartFt - 5.0) / (vipSpacing * 2)));
+    const vipLimitFt = aftCargoStartFt - 3.5;
+    const clubPairs = Math.max(2, Math.floor((vipLimitFt - cabinStartFt - 1.5) / (vipSpacing * 2)));
     for (let pIdx = 0; pIdx < clubPairs; pIdx++) {
       const x1 = cabinStartFt + pIdx * vipSpacing * 2 + 1.5;
       const x2 = x1 + vipSpacing;
-      if (x2 + 1.5 < aftBulkheadFt - 2.0) {
+      if (x2 + 1.5 < vipLimitFt) {
         out += drawSeat(ox + x1 * s, true, true);
         out += drawSeat(ox + x2 * s, false, true);
         seatPositionsFt.push(x1, x2);
       }
     }
   } else {
-    const seatLimitFt = aftDoorFt ? (aftDoorFt - ac.doorW * 0.65) : (aftBulkheadFt - 0.6);
+    const seatLimitFt = aftDoorFt ? (aftDoorFt - ac.doorW * 0.65) : (aftCargoStartFt - lavGalFt);
     const midDoorFt = midDoors.length ? midDoors[0] : null;
     const midGap = midDoorFt ? (ac.doorW + 0.7) : 0;
     const pPitchFt = cl.premPitchIn / 12;
@@ -900,23 +913,95 @@ function drawSideCabin(ac, datumX, bellyY, s, theme, accentCol, ghostAc) {
     out += `<rect x="${bX1.toFixed(1)}" y="${ceilY.toFixed(1)}" width="${Math.max(8, bX2 - bX1).toFixed(1)}" height="${(binBotY - ceilY).toFixed(1)}" rx="1.5" fill="${accentCol}" fill-opacity="0.12" stroke="${accentCol}" stroke-width="0.7" opacity="0.65"/>`;
   }
 
-  // Aft galley / lavatory block
+  // Aft galley / lavatory block & optional spare (exit/cert-capped) cabin zone
   if (seatPositionsFt.length > 0) {
-    const aftZoneStartFt = aftDoorFt ? (aftDoorFt + ac.doorW * 0.55) : (seatPositionsFt[seatPositionsFt.length - 1] + 1.4);
-    const aftZoneStart = ox + aftZoneStartFt * s;
-    const aftZoneW = aftBulkheadX - aftZoneStart - 1.5;
-    if (aftZoneW > 8) {
-      out += `<rect x="${aftZoneStart.toFixed(1)}" y="${(ceilY + 1).toFixed(1)}" width="${aftZoneW.toFixed(1)}" height="${(floorY - ceilY - 1).toFixed(1)}" fill="${theme.muted}" fill-opacity="0.14" stroke="${theme.muted}" stroke-width="0.75" stroke-dasharray="2,2"/>`;
-      if (aftZoneW > 26) {
-        out += `<text x="${(aftZoneStart + aftZoneW / 2).toFixed(1)}" y="${((ceilY + floorY) / 2 + 3).toFixed(1)}" fill="${theme.muted}" font-size="8" font-family="monospace" text-anchor="middle">LAV/GAL</text>`;
+    const lastSeatEndFt = seatPositionsFt[seatPositionsFt.length - 1] + 1.3;
+    const lavStartFt = aftDoorFt
+      ? (aftDoorFt + ac.doorW * 0.55)
+      : (ac.isVip ? Math.max(lastSeatEndFt, aftCargoStartFt - 4.0) : Math.max(lastSeatEndFt, aftCargoStartFt - lavGalFt));
+    const lavEndFt = aftCargoStartFt;
+
+    // Spare cabin space when layout hits maxPax (exit/cert limit) before filling usableCab
+    if (!ac.isVip && !aftDoorFt && (lavStartFt - lastSeatEndFt) >= 3.0) {
+      const spX = ox + lastSeatEndFt * s;
+      const spW = (lavStartFt - lastSeatEndFt) * s - 1;
+      const spFt = lavStartFt - lastSeatEndFt;
+      const spTip = `Length: ${fmtLen(spFt, 1)} unused ahead of aft lav/galley<br/>Hit ${ac.maxPax}-seat cap before filling cabin; try C/Y, F/Y, or wider pitch.`;
+      out += `<rect class="bay-hover" data-hud-title="${ac.name} • Spare Cabin (Exit/Cert Cap)" data-hud-body="${spTip}" x="${spX.toFixed(1)}" y="${(ceilY + 1).toFixed(1)}" width="${spW.toFixed(1)}" height="${(floorY - ceilY - 1).toFixed(1)}" fill="${accentCol}" fill-opacity="0.06" stroke="${accentCol}" stroke-width="0.7" stroke-dasharray="3,3"/>`;
+      if (spW > 42) {
+        out += `<text x="${(spX + spW / 2).toFixed(1)}" y="${((ceilY + floorY) / 2 + 3).toFixed(1)}" fill="${accentCol}" font-size="7.5" font-family="monospace" text-anchor="middle" opacity="0.8">EXIT CAP</text>`;
+      }
+    }
+
+    const lavX = ox + lavStartFt * s;
+    const lavW = (lavEndFt - lavStartFt) * s - 1.2;
+    if (lavW > 8) {
+      const lavTip = `Length: ${fmtLen(lavEndFt - lavStartFt, 1)}`;
+      out += `<rect class="bay-hover" data-hud-title="${ac.name} • Aft Lavatory / Galley" data-hud-body="${lavTip}" x="${lavX.toFixed(1)}" y="${(ceilY + 1).toFixed(1)}" width="${lavW.toFixed(1)}" height="${(floorY - ceilY - 1).toFixed(1)}" fill="${theme.muted}" fill-opacity="0.14" stroke="${theme.muted}" stroke-width="0.75" stroke-dasharray="2,2"/>`;
+      if (lavW > 26) {
+        out += `<text x="${(lavX + lavW / 2).toFixed(1)}" y="${((ceilY + floorY) / 2 + 3).toFixed(1)}" fill="${theme.muted}" font-size="8" font-family="monospace" text-anchor="middle">LAV/GAL</text>`;
       }
     }
   }
 
-  // Cabin floor deck line & flight deck windows
+  // Dedicated Aft Fuselage Cargo / Baggage Compartment (rear-engine RJs, high-wing D328J, VIP jets)
+  if (aftCargoFt > 0) {
+    const cgW = aftBulkheadX - aftCargoStartX - 1.2;
+    if (cgW > 8) {
+      const aftVol = ac.aftCargoCuFt || ac.cargoCuFt || 0;
+      const cgBody = `Length: ${fmtLen(aftCargoFt, 1)}` +
+        (aftVol ? `<br/>Aft Hold Volume: ${fmtVol(aftVol)}` : '') +
+        (ac.cargoLoc === 'aft+belly' && ac.cargoCuFt ? `<br/>Total Hold (w/ Belly): ${fmtVol(ac.cargoCuFt)}` : '');
+      out += `<line x1="${aftCargoStartX.toFixed(1)}" y1="${ceilY.toFixed(1)}" x2="${aftCargoStartX.toFixed(1)}" y2="${floorY.toFixed(1)}" stroke="#f59e0b" stroke-width="1.1" opacity="0.8"/>`;
+      out += `<rect class="bay-hover" data-hud-title="${ac.name} • Aft Fuselage Cargo" data-hud-body="${cgBody}" x="${aftCargoStartX.toFixed(1)}" y="${(ceilY + 1).toFixed(1)}" width="${cgW.toFixed(1)}" height="${(floorY - ceilY - 1).toFixed(1)}" fill="#f59e0b" fill-opacity="0.16" stroke="#f59e0b" stroke-width="0.85" stroke-dasharray="3,2"/>`;
+      if (cgW > 24) {
+        out += `<text x="${(aftCargoStartX + cgW / 2).toFixed(1)}" y="${((ceilY + floorY) / 2 + 3).toFixed(1)}" fill="#f59e0b" font-size="8" font-weight="600" font-family="monospace" text-anchor="middle">CARGO</text>`;
+      }
+    }
+  }
+
+  // Cabin floor deck line
   out += `<line x1="${(ox + ac.noseLen * 0.30 * s).toFixed(1)}" y1="${floorY.toFixed(1)}" x2="${aftBulkheadX.toFixed(1)}" y2="${floorY.toFixed(1)}" stroke="${theme.fuseStroke}" stroke-width="1.8" opacity="0.9"/>`;
-  out += fuse.cockpit;
-  out += `</g>`;
+
+  return { svg: out, cl, floorY, premSeatFt, ySeatFt, fusLenFt };
+}
+
+function drawSideCabin(ac, datumX, bellyY, s, theme, accentCol, ghostAc) {
+  const chainData = buildCabinChain(ac);
+  const vr = getVerticalRatios(ac);
+  const L = ac.len * s;
+  const fusLPx = calcFusLen(ac) * s;
+  const H = ac.fusH * s;
+  const crownY = bellyY - H;
+  const winCY = crownY + H * vr.winCYRatio;
+  const wingCenterPx = chainData.wingCenterFt * s;
+
+  let ox = datumX;
+  if (state.align === 'tail') ox = datumX - L;
+  else if (state.align === 'wing') ox = datumX - wingCenterPx;
+
+  const fuse = buildSideFuselageAndNose(ac, ox, crownY, s, theme, winCY);
+  const clipId = `clip-scab-${ac.id}-${Math.round(bellyY)}`;
+
+  let out = `<g class="ac-clickable" data-id="${ac.id}">`;
+  out += `<defs><clipPath id="${clipId}"><path d="${fuse.d}"/></clipPath></defs>`;
+
+  // Optional faint vertical fin silhouette outline behind tailcone for instant type recognition
+  const overallTailX = ox + L;
+  const finH = Math.min(ac.finAboveCrown * s * 0.42, 42);
+  const finRootPx = ac.finRoot * s;
+  const sweepDx = Math.tan((ac.finSweep * Math.PI) / 180) * finH;
+  const finTrailX = Math.min(ox + fusLPx - 1.2 * s, overallTailX - 1.8 * s);
+  const finLeadX = finTrailX - finRootPx;
+  out += `<path d="M ${finLeadX.toFixed(1)} ${(crownY + 2).toFixed(1)} L ${(finLeadX + sweepDx).toFixed(1)} ${(crownY - finH).toFixed(1)} L ${(finTrailX + sweepDx * 0.65).toFixed(1)} ${(crownY - finH).toFixed(1)} L ${finTrailX.toFixed(1)} ${(crownY + 4).toFixed(1)} Z" fill="none" stroke="${theme.muted}" stroke-width="0.9" stroke-dasharray="3,2" opacity="0.28"/>`;
+
+  // Base cutaway fuselage shell
+  out += `<path d="${fuse.d}" fill="${theme.surface}" fill-opacity="0.92" stroke="${accentCol}" stroke-width="1.65"/>`;
+
+  // Clipped interior cutaway details
+  const cab = buildSideCabinInternals(ac, ox, crownY, bellyY, s, theme, accentCol, chainData, vr);
+  const { cl, floorY, premSeatFt, ySeatFt, fusLenFt } = cab;
+  out += `<g clip-path="url(#${clipId})">${cab.svg}${fuse.cockpit}</g>`;
 
   // Optional dashed ghost fuselage outline
   let topBoundY = crownY;
@@ -965,8 +1050,11 @@ function drawSideCabin(ac, datumX, bellyY, s, theme, accentCol, ghostAc) {
       : (cl.premRows > 0
         ? `${premSeatFt.length} rows × ${cl.premLayout} = ${cl.premPax}${cl.code} (All-${cl.code} @ ${fmtIn(cl.premPitchIn)})`
         : `${ySeatFt.length} rows × ${ac.layout} = ${cl.total} pax @ ${fmtPitch()}`));
+  const cargoFoot = ac.aftCargoFt
+    ? ` • Aft Cargo ${fmtLen(ac.aftCargoFt)} (${fmtVol(ac.aftCargoCuFt || ac.cargoCuFt)})`
+    : (ac.cargoCuFt ? ` • Belly Cargo ${fmtVol(ac.cargoCuFt)}` : '');
   out += `<text x="${Math.max(18, ox).toFixed(1)}" y="${hdrY.toFixed(1)}" fill="${theme.text}" font-size="12.5" font-weight="700">${ac.name} <tspan fill="${accentCol}" font-size="10.5" font-weight="600" font-family="monospace">• ${paxSummary}</tspan></text>`;
-  out += `<text x="${Math.max(18, ox).toFixed(1)}" y="${(botBoundY + 15).toFixed(1)}" fill="${theme.muted}" font-size="9.5" font-family="monospace">Usable Cabin ${fmtLen(ac.usableCab)} • Headroom ${fmtIn(ac.cabH)} • Width ${fmtIn(ac.cabW)} • Fus ${fmtLen(fusLenFt)} (${fmtLen(ac.len)} OA)</text>`;
+  out += `<text x="${Math.max(18, ox).toFixed(1)}" y="${(botBoundY + 15).toFixed(1)}" fill="${theme.muted}" font-size="9.5" font-family="monospace">Usable Cabin ${fmtLen(ac.usableCab)} • Headroom ${fmtIn(ac.cabH)} • Width ${fmtIn(ac.cabW)}${cargoFoot} • Fus ${fmtLen(fusLenFt)} (${fmtLen(ac.len)} OA)</text>`;
 
   out += `</g>`;
   return out;

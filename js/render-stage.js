@@ -18,15 +18,31 @@ function renderStage() {
   const hdrHint = document.getElementById('headerHint');
   if (hdrHint) {
     hdrHint.textContent = state.view === 'side'
-      ? 'Hover windows or doors for station details; click any aircraft for specs.'
+      ? 'Hover an aircraft for cabin internals; hover windows or doors for station details; click for specs.'
       : 'Click any aircraft for specs.';
+  }
+
+  const stageSub = document.getElementById('stageSub');
+  if (stageSub && state.view !== 'side') {
+    stageSub.innerHTML = '';
   }
 
   if (state.view === 'side') {
     const activeP = QUICK_PRESETS.find(p => p.id === state.activePreset);
     document.getElementById('stageTitle').textContent = activeP ? `Side Profile — ${activeP.label}` : 'Side Profile';
     document.getElementById('stageCount').textContent = `${list.length} Aircraft`;
-    document.getElementById('stageSub').textContent = '';
+    if (stageSub) {
+      stageSub.innerHTML = `<label class="stage-cabin-toggle${state.layers.showCabin ? ' active' : ''}" title="Show cabin internals for all aircraft in Side Profile"><input type="checkbox" id="showCabinToggle"${state.layers.showCabin ? ' checked' : ''} /> Show Cabin</label>`;
+      const cb = document.getElementById('showCabinToggle');
+      if (cb) {
+        cb.onchange = () => {
+          state.layers.showCabin = cb.checked;
+          const layerInp = document.querySelector('#layersPopover input[data-layer="showCabin"]');
+          if (layerInp) layerInp.checked = cb.checked;
+          renderStage();
+        };
+      }
+    }
     if (!list.length) {
       stage.innerHTML = `<div style="padding:56px 24px;text-align:center;color:var(--text-muted);font-size:13px;">No aircraft selected. Click <strong>Show All</strong> or choose a preset in the sidebar.</div>`;
       return;
@@ -67,13 +83,15 @@ function renderStage() {
       if (isSel) {
         svg += `<rect x="8" y="${(rowTop + 4).toFixed(1)}" width="${svgW - 16}" height="${(hPx - 8).toFixed(1)}" rx="8" fill="${theme.accent}" fill-opacity="0.07" stroke="${theme.accent}" stroke-width="1" stroke-opacity="0.45"/>`;
       }
+      svg += `<g class="ac-side-row">`;
       svg += `<g class="ac-clickable" data-id="${ac.id}" transform="translate(18, ${(groundY - 58).toFixed(1)})">
         <rect x="0" y="-11" width="4" height="48" rx="2" fill="${famCol}"/>
         <text x="12" y="2" fill="${theme.text}" font-size="12.5" font-weight="700">${ac.name} <tspan fill="${theme.muted}" font-size="10" font-weight="500">(${ac.eis})</tspan></text>
         <text x="12" y="17" fill="${theme.muted}" font-size="10.5" font-family="monospace">${fmtLen(ac.len)} L × ${fmtLen(ac.span)} S • H ${fmtLen(calcTotalH(ac))}</text>
         <text x="12" y="31" fill="${theme.muted}" font-size="10" font-family="monospace">${calcPax(ac)} pax (${state.cabinClass === 'Y' || ac.isVip ? ac.layout : calcCabinLayout(ac).summary}) • ${fmtMassK(ac.mtow)} • ${calcRange(ac).toLocaleString()} nm</text>
       </g>`;
-      svg += drawSideAircraft(ac, datumX, groundY, s, theme).svg;
+      svg += drawSideAircraft(ac, datumX, groundY, s, theme, { enableCabinCutaway: true }).svg;
+      svg += `</g>`;
     });
 
     svg += `</svg>`;
@@ -726,11 +744,15 @@ function renderStage() {
   const hud = document.getElementById('hudTooltip');
   stage.querySelectorAll('.bay-hover').forEach(el => {
     el.addEventListener('mouseenter', (e) => {
-      hud.innerHTML = `
-        <div class="hud-title">${el.dataset.ac} — ${el.dataset.bay}</div>
-        <div>Station: <strong>${isMetric() ? `${(parseFloat(el.dataset.sta) * FT_TO_M).toFixed(1)} m` : `${el.dataset.sta} ft`}</strong></div>
-        <div>Clearance: L ${el.dataset.lp} / R ${el.dataset.rp}</div>
-      `;
+      if (el.dataset.hudTitle) {
+        hud.innerHTML = `<div class="hud-title">${el.dataset.hudTitle}</div><div>${el.dataset.hudBody || ''}</div>`;
+      } else {
+        hud.innerHTML = `
+          <div class="hud-title">${el.dataset.ac} — ${el.dataset.bay}</div>
+          <div>Station: <strong>${isMetric() ? `${(parseFloat(el.dataset.sta) * FT_TO_M).toFixed(1)} m` : `${el.dataset.sta} ft`}</strong></div>
+          <div>Clearance: L ${el.dataset.lp} / R ${el.dataset.rp}</div>
+        `;
+      }
       hud.style.display = 'block';
       moveHud(e);
     });

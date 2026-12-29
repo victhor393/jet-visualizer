@@ -76,7 +76,8 @@ const state = {
     stretchPlugs: false,
     tailstrike: false,
     dimensions: true,
-    livery: true
+    livery: true,
+    showCabin: false
   }
 };
 
@@ -830,6 +831,7 @@ function getUnderwingNacGeom(ac, spanFrac = 0.30) {
 const FT_TO_M = 0.3048;
 const IN_TO_CM = 2.54;
 const SQFT_TO_SQM = 0.09290304;
+const CUFT_TO_CUM = 0.0283168466;
 const LB_TO_KG = 0.45359237;
 const LBF_TO_KN = 0.0044482216;
 const LBFT2_TO_KGM2 = 4.88242764;
@@ -838,6 +840,7 @@ const fmtLen = (ft, dec = 1) => isMetric() ? `${(ft * FT_TO_M).toFixed(dec)} m` 
 const fmtLenD = (ft, dec = 1) => { const v = isMetric() ? ft * FT_TO_M : ft; return `${v >= 0 ? '+' : ''}${v.toFixed(dec)}${isMetric() ? ' m' : "'"}`; };
 const fmtIn = (ins, dec = 0) => isMetric() ? `${(ins * IN_TO_CM).toFixed(dec)} cm` : `${ins.toFixed(dec || (Number.isInteger(ins) ? 0 : 1))}"`;
 const fmtArea = (sqft) => isMetric() ? `${(sqft * SQFT_TO_SQM).toFixed(1)} m²` : `${sqft.toLocaleString()} ft²`;
+const fmtVol = (cuft) => isMetric() ? `${(cuft * CUFT_TO_CUM).toFixed(1)} m³` : `${Math.round(cuft).toLocaleString()} ft³`;
 const fmtMass = (lb) => isMetric() ? `${Math.round(lb * LB_TO_KG).toLocaleString()} kg` : `${lb.toLocaleString()} lb`;
 const fmtMassK = (lb) => isMetric() ? `${((lb * LB_TO_KG) / 1000).toFixed(1)} t` : `${(lb / 1000).toFixed(1)}k lb`;
 const fmtMassKD = (lb) => { const v = isMetric() ? (lb * LB_TO_KG) / 1000 : lb / 1000; return `${v >= 0 ? '+' : ''}${v.toFixed(1)}${isMetric() ? ' t' : 'k lb'}`; };
@@ -886,19 +889,23 @@ function calcSingleDeckLayout(layoutStr, usableCab, maxPax) {
   const yAbreast = parseLayoutBlocks(layoutStr).reduce((s, n) => s + n, 0);
   const yPitchFt = state.seatPitch / 12;
   if (state.cabinClass === 'Y') {
-    const rows = Math.min(Math.floor(usableCab / yPitchFt), Math.ceil(maxPax / yAbreast));
+    const rawRows = Math.floor(usableCab / yPitchFt);
+    const rows = Math.min(rawRows, Math.ceil(maxPax / yAbreast));
     const total = Math.min(rows * yAbreast, maxPax);
-    return { total, premPax: 0, yPax: total, premRows: 0, yRows: rows, premLayout: null, premPitchIn: 0, code: 'Y', summary: `${total}Y` };
+    const hitCap = rawRows * yAbreast > maxPax;
+    return { total, premPax: 0, yPax: total, premRows: 0, yRows: rows, premLayout: null, premPitchIn: 0, code: 'Y', hitCap, summary: `${total}Y` };
   }
   const ps = getPremSpec(layoutStr, state.cabinClass);
   const pAbreast = parseLayoutBlocks(ps.layout).reduce((s, n) => s + n, 0);
   const pPitchFt = ps.pitchIn / 12;
   if (state.cabinClass === 'C' || state.cabinClass === 'F') {
-    const premRows = Math.max(1, Math.min(Math.floor(usableCab / pPitchFt), Math.ceil(maxPax / pAbreast)));
+    const rawPrem = Math.floor(usableCab / pPitchFt);
+    const premRows = Math.max(1, Math.min(rawPrem, Math.ceil(maxPax / pAbreast)));
     const premPax = Math.min(premRows * pAbreast, maxPax);
+    const hitCap = rawPrem * pAbreast > maxPax;
     return {
       total: premPax, premPax, yPax: 0, premRows, yRows: 0,
-      premLayout: ps.layout, premPitchIn: ps.pitchIn, code: ps.code,
+      premLayout: ps.layout, premPitchIn: ps.pitchIn, code: ps.code, hitCap,
       summary: `${premPax}${ps.code}`
     };
   }
@@ -910,9 +917,10 @@ function calcSingleDeckLayout(layoutStr, usableCab, maxPax) {
   const yPax = Math.min(rawYRows * yAbreast, Math.max(0, maxPax - premPax));
   const yRows = Math.ceil(yPax / yAbreast);
   const total = premPax + yPax;
+  const hitCap = premPax + rawYRows * yAbreast > maxPax;
   return {
     total, premPax, yPax, premRows, yRows,
-    premLayout: ps.layout, premPitchIn: ps.pitchIn, code: ps.code,
+    premLayout: ps.layout, premPitchIn: ps.pitchIn, code: ps.code, hitCap,
     summary: `${premPax}${ps.code}+${yPax}Y`
   };
 }

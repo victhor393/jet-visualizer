@@ -220,10 +220,11 @@ function renderAnalytics() {
       <div class="dossier-box">
         <h3>Cabin &amp; Airframe</h3>
         <div class="kv-list">
-          <span class="kv-k">Cabin (W × H)</span><span class="kv-v">${fmtIn(ac.cabW)} × ${fmtIn(ac.cabH)} (${ac.layout})</span>
+          <span class="kv-k">Cabin (L × W × H)</span><span class="kv-v">${fmtLen(ac.usableCab)} × ${fmtIn(ac.cabW)} × ${fmtIn(ac.cabH)} (${ac.layout})</span>
           <span class="kv-k">Tail</span><span class="kv-v">${ac.tailType} (${fmtLen(ac.hStabSpan)} span)</span>
-          <span class="kv-k">Exits</span><span class="kv-v">${ac.exitsDesc}</span>
-          <span class="kv-k">Capacity / FAs</span><span class="kv-v">${(() => { const cl = calcCabinLayout(ac); if (state.cabinClass === 'Y' || ac.isVip) return `${cl.total} pax @ ${fmtPitch()} • ${calcFAs(ac)} FAs`; if (cl.yRows === 0) return `${cl.total} pax (All-${cl.code} ${cl.premLayout} @ ${fmtIn(cl.premPitchIn)}) • ${calcFAs(ac)} FAs`; return `${cl.total} pax (${cl.premPax}${cl.code} ${cl.premLayout}@${fmtIn(cl.premPitchIn)} + ${cl.yPax}Y ${ac.layout}@${fmtPitch()}) • ${calcFAs(ac)} FAs`; })()}</span>
+          <span class="kv-k">Exits / Cert Cap</span><span class="kv-v">${ac.exitsDesc} • max ${ac.upperDeck ? ac.maxPax + (ac.upperDeck.maxPax || 0) : ac.maxPax} pax</span>
+          <span class="kv-k">Capacity / FAs</span><span class="kv-v">${(() => { const cl = calcCabinLayout(ac); const capTag = !ac.isVip && cl.hitCap ? ' (cap)' : ''; if (state.cabinClass === 'Y' || ac.isVip) return `${cl.total} pax @ ${fmtPitch()}${capTag} • ${calcFAs(ac)} FAs`; if (cl.yRows === 0) return `${cl.total} pax (All-${cl.code} ${cl.premLayout} @ ${fmtIn(cl.premPitchIn)})${capTag} • ${calcFAs(ac)} FAs`; return `${cl.total} pax (${cl.premPax}${cl.code} ${cl.premLayout}@${fmtIn(cl.premPitchIn)} + ${cl.yPax}Y ${ac.layout}@${fmtPitch()})${capTag} • ${calcFAs(ac)} FAs`; })()}</span>
+          ${ac.cargoCuFt ? `<span class="kv-k">Cargo Hold</span><span class="kv-v">${ac.cargoLoc === 'aft+belly' ? `${fmtVol(ac.cargoCuFt)} (${fmtVol(ac.aftCargoCuFt)} aft ${fmtLen(ac.aftCargoFt)} + ${fmtVol(ac.cargoCuFt - ac.aftCargoCuFt)} belly)` : (ac.cargoLoc === 'aft' ? `${fmtVol(ac.cargoCuFt)} (aft fuselage, ${fmtLen(ac.aftCargoFt)})` : `${fmtVol(ac.cargoCuFt)} (underfloor belly)`)}</span>` : ''}
           <span class="kv-k">Range</span><span class="kv-v">${calcRange(ac).toLocaleString()} nm</span>
           <span class="kv-k">LRC / HSC / Mmo</span><span class="kv-v">${fmtSpeeds(ac)}</span>
         </div>
