@@ -248,6 +248,7 @@ function renderAnalytics() {
         </div>
       </div>`;
       })()}
+      ${renderPayloadRangeBox(ac)}
     </div>`;
   }
 
@@ -256,6 +257,157 @@ function renderAnalytics() {
   }
 
   wireFlightPathHovers(body);
+  wirePayloadRangeHovers(body);
+}
+
+function niceAxisStep(maxVal, targetTicks) {
+  const raw = maxVal / Math.max(1, targetTicks);
+  const mag = Math.pow(10, Math.floor(Math.log10(Math.max(1, raw))));
+  const n = raw / mag;
+  if (n <= 1) return mag;
+  if (n <= 2) return 2 * mag;
+  if (n <= 2.5) return 2.5 * mag;
+  if (n <= 5) return 5 * mag;
+  return 10 * mag;
+}
+
+function renderPayloadRangeBox(ac) {
+  const pr = calcPayloadRange(ac);
+  const theme = getActiveTheme();
+  const metric = isMetric();
+  const W = 620, H = 205;
+  const padL = 56, padR = 20, padT = 18, padB = 34;
+  const plotW = W - padL - padR;
+  const plotH = H - padT - padB;
+
+  const rawMaxX = Math.max(pr.ptD.rangeNm, pr.cur.rangeNm, 500) * 1.08;
+  const xStep = niceAxisStep(rawMaxX, 5);
+  const maxX = Math.ceil(rawMaxX / xStep) * xStep;
+
+  const rawMaxY = Math.max(pr.maxPay, pr.cur.payLb, 1000) * 1.18;
+  const yDispMax = metric ? rawMaxY * LB_TO_KG : rawMaxY;
+  const yDispStep = niceAxisStep(yDispMax, 4);
+  const maxYDisp = Math.ceil(yDispMax / yDispStep) * yDispStep;
+  const maxY = metric ? maxYDisp / LB_TO_KG : maxYDisp;
+
+  const sx = (nm) => padL + (nm / maxX) * plotW;
+  const sy = (lb) => padT + plotH - (lb / maxY) * plotH;
+
+  let grid = '';
+  for (let x = 0; x <= maxX + 1; x += xStep) {
+    const gx = sx(x).toFixed(1);
+    grid += `<line x1="${gx}" y1="${padT}" x2="${gx}" y2="${padT + plotH}" stroke="${theme.grid}" stroke-width="1" opacity="0.65"/>`;
+    grid += `<text x="${gx}" y="${padT + plotH + 14}" fill="${theme.muted}" font-size="9.5" text-anchor="middle" font-family="monospace">${Math.round(x).toLocaleString()}</text>`;
+  }
+  for (let yd = 0; yd <= maxYDisp + 0.001; yd += yDispStep) {
+    const lb = metric ? yd / LB_TO_KG : yd;
+    const gy = sy(lb).toFixed(1);
+    grid += `<line x1="${padL}" y1="${gy}" x2="${padL + plotW}" y2="${gy}" stroke="${theme.grid}" stroke-width="1" opacity="0.65"/>`;
+    const lbl = metric ? (yd >= 1000 ? `${(yd / 1000).toFixed(yd % 1000 === 0 ? 0 : 1)}t` : `${Math.round(yd)}`) : (yd >= 1000 ? `${(yd / 1000).toFixed(yd % 1000 === 0 ? 0 : 1)}k` : `${Math.round(yd)}`);
+    grid += `<text x="${padL - 7}" y="${(+gy + 3).toFixed(1)}" fill="${theme.muted}" font-size="9.5" text-anchor="end" font-family="monospace">${lbl}</text>`;
+  }
+
+  const linePts = pr.pts.map(p => `${sx(p.rangeNm).toFixed(1)},${sy(p.payLb).toFixed(1)}`).join(' ');
+  const areaPts = `${sx(0).toFixed(1)},${sy(0).toFixed(1)} ${linePts} ${sx(pr.ptD.rangeNm).toFixed(1)},${sy(0).toFixed(1)}`;
+
+  const cornerMarkers = [
+    { key: 'B', pt: pr.ptB, color: theme.accent, label: `B (${pr.ptB.rangeNm.toLocaleString()} nm)`, dx: 0, dy: -9, anchor: 'middle' },
+    ...(pr.hasMtowSlope ? [{ key: 'C', pt: pr.ptC, color: '#38bdf8', label: `C (${pr.ptC.rangeNm.toLocaleString()} nm)`, dx: 6, dy: -6, anchor: 'start' }] : []),
+    { key: 'D', pt: pr.ptD, color: theme.accent2, label: `D (${pr.ptD.rangeNm.toLocaleString()} nm)`, dx: -4, dy: -9, anchor: 'end' }
+  ];
+
+  const curCol = pr.cur.inEnvelope ? '#22c55e' : '#f59e0b';
+  const curX = sx(pr.cur.rangeNm).toFixed(1);
+  const curY = sy(pr.cur.payLb).toFixed(1);
+
+  const markerTipAttr = (title, payLb, rangeNm, extra) => {
+    const eqPax = Math.round(payLb / 215);
+    return `data-title="${title}" data-pay="${fmtMass(payLb)} (~${eqPax} pax)" data-range="${rangeNm.toLocaleString()} nm" data-extra="${extra}"`;
+  };
+
+  const dotsSvg = cornerMarkers.map(m => {
+    const mx = sx(m.pt.rangeNm).toFixed(1);
+    const my = sy(m.pt.payLb).toFixed(1);
+    const extra = `Fuel ${fmtFuelMass(m.pt.fuelLb)} • TOW ${fmtMassK(m.pt.towLb)}`;
+    return `<g class="pr-hover" style="cursor:help;" ${markerTipAttr(`${ac.name} — ${m.pt.tag}`, m.pt.payLb, m.pt.rangeNm, extra)}>
+      <circle cx="${mx}" cy="${my}" r="8" fill="transparent"/>
+      <circle cx="${mx}" cy="${my}" r="4" fill="${m.color}" stroke="${theme.bg}" stroke-width="1.5"/>
+      <text x="${(+mx + m.dx).toFixed(1)}" y="${Math.max(11, +my + m.dy).toFixed(1)}" fill="${theme.text}" font-size="9" text-anchor="${m.anchor}" font-family="monospace" font-weight="600">${m.label}</text>
+    </g>`;
+  }).join('');
+
+  const curTip = markerTipAttr(
+    `${ac.name} — Active Mission`,
+    pr.cur.payLb,
+    pr.cur.rangeNm,
+    pr.cur.inEnvelope
+      ? `Inside envelope (margin +${(pr.cur.maxRangeAtPay - pr.cur.rangeNm).toLocaleString()} nm)`
+      : `Outside envelope (over by ${(pr.cur.rangeNm - pr.cur.maxRangeAtPay).toLocaleString()} nm)`
+  );
+
+  const scNote = fmtScenarioConstraints();
+  const modeTag = state.cruiseAltOpt ? 'Opt Alt' : `FL${Math.round(state.cruiseAltFt / 100)}`;
+  const spdTag = state.cruiseSpeed === 'lrc' ? 'LRC' : (state.cruiseSpeed === 'max' ? 'HSC' : `CI ${state.costIndex}`);
+
+  return `<div class="dossier-box" style="grid-column:1 / -1;">
+    <h3>Payload–Range Envelope (${modeTag} • ${spdTag}${scNote ? ` • ${scNote}` : ''})</h3>
+    <div style="display:flex;flex-wrap:wrap;gap:16px;align-items:center;">
+      <svg viewBox="0 0 ${W} ${H}" style="flex:1 1 520px;max-width:${W}px;width:100%;height:auto;display:block;">
+        ${grid}
+        <polygon points="${areaPts}" fill="${theme.accent}" fill-opacity="0.14"/>
+        <polyline points="${linePts}" fill="none" stroke="${theme.accent}" stroke-width="2.2" stroke-linejoin="round"/>
+        <line x1="${padL}" y1="${sy(pr.maxPay).toFixed(1)}" x2="${padL + plotW}" y2="${sy(pr.maxPay).toFixed(1)}" stroke="${theme.muted}" stroke-width="1" stroke-dasharray="3,4" opacity="0.35"/>
+        <line x1="${padL}" y1="${padT}" x2="${padL}" y2="${padT + plotH}" stroke="${theme.muted}" stroke-width="1.2"/>
+        <line x1="${padL}" y1="${padT + plotH}" x2="${padL + plotW}" y2="${padT + plotH}" stroke="${theme.muted}" stroke-width="1.2"/>
+        <text x="${padL + plotW / 2}" y="${H - 4}" fill="${theme.muted}" font-size="10" text-anchor="middle" font-family="monospace">Range (nm)</text>
+        <text x="14" y="${padT + plotH / 2}" fill="${theme.muted}" font-size="10" text-anchor="middle" font-family="monospace" transform="rotate(-90 14 ${padT + plotH / 2})">Payload (${metric ? (maxYDisp >= 1000 ? 't' : 'kg') : 'lb'})</text>
+        ${dotsSvg}
+        <g class="pr-hover" style="cursor:help;" ${curTip}>
+          <circle cx="${curX}" cy="${curY}" r="9" fill="${curCol}" fill-opacity="0.18"/>
+          <circle cx="${curX}" cy="${curY}" r="4.5" fill="${curCol}" stroke="${theme.bg}" stroke-width="1.5"/>
+        </g>
+      </svg>
+      <div style="flex:1 1 230px;min-width:220px;">
+        <div class="kv-list">
+          <span class="kv-k">Full Cabin (B)</span><span class="kv-v">${pr.ptB.rangeNm.toLocaleString()} nm @ ${pr.seats} pax</span>
+          <span class="kv-k">Payload @ Full</span><span class="kv-v">${fmtMassK(pr.maxPay)}</span>
+          ${pr.hasMtowSlope
+            ? `<span class="kv-k">Max Fuel MTOW (C)</span><span class="kv-v">${pr.ptC.rangeNm.toLocaleString()} nm @ ${fmtMassK(pr.payMaxFuel)}</span>`
+            : `<span class="kv-k">Fuel Limit</span><span class="kv-v">Tank-limited @ full pax</span>`}
+          <span class="kv-k">Ferry Range (D)</span><span class="kv-v">${pr.ptD.rangeNm.toLocaleString()} nm @ 0 pax</span>
+          ${pr.maxTankLb ? `<span class="kv-k">Usable Fuel Cap</span><span class="kv-v">${fmtFuelMass(pr.maxTankLb)}</span>` : ''}
+          <span class="kv-k" style="border-top:1px solid var(--border);padding-top:4px;margin-top:2px;">Active Mission</span>
+          <span class="kv-v" style="border-top:1px solid var(--border);padding-top:4px;margin-top:2px;color:${curCol};">${pr.cur.rangeNm.toLocaleString()} nm @ ${pr.cur.pax} pax ${pr.cur.inEnvelope ? '✓' : '⚠'}</span>
+        </div>
+        <div style="font-size:10.5px;color:var(--text-muted);margin-top:8px;line-height:1.4;">
+          Assumes 215 lb/pax incl. bags. ${pr.hasMtowSlope ? 'Segment B→C trades payload for fuel at MTOW; ' : ''}C→D flies at max fuel down to ferry weight. Hover dots for details.
+        </div>
+      </div>
+    </div>
+  </div>`;
+}
+
+function wirePayloadRangeHovers(root) {
+  const hud = document.getElementById('hudTooltip');
+  if (!hud || !root) return;
+  const movePrHud = (e) => {
+    hud.style.left = Math.min(window.innerWidth - 280, Math.max(8, e.clientX + 14)) + 'px';
+    hud.style.top = Math.min(window.innerHeight - 110, Math.max(8, e.clientY + 14)) + 'px';
+  };
+  root.querySelectorAll('.pr-hover').forEach(el => {
+    el.addEventListener('mouseenter', (e) => {
+      hud.innerHTML = `
+        <div class="hud-title">${el.dataset.title}</div>
+        <div>Range: <strong>${el.dataset.range}</strong></div>
+        <div>Payload: <strong>${el.dataset.pay}</strong></div>
+        <div style="color:#9bc2e6;font-size:10.5px;margin-top:2px;">${el.dataset.extra}</div>
+      `;
+      hud.style.display = 'block';
+      movePrHud(e);
+    });
+    el.addEventListener('mousemove', movePrHud);
+    el.addEventListener('mouseleave', () => { hud.style.display = 'none'; });
+  });
 }
 
 function renderFlightPathTooltipHtml(ac, ec) {

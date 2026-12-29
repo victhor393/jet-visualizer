@@ -558,6 +558,90 @@ function calcRange(ac) {
   return Math.max(0, Math.round(airDist * (vGnd / V) - ec.airDistPadNm));
 }
 
+function calcPayloadRange(ac) {
+  const b = calcAeroBase(ac);
+  const { ec, tsfc, lrc, mCr, V, cd0, k, ldMax, taxiFuel } = b;
+  const maxTankTakeoff = ac.maxFuelLb ? Math.max(0, ac.maxFuelLb - taxiFuel) : Infinity;
+  const maxPay = Math.min(Math.max(0, ac.mtow - ac.oew), b.seats * 215);
+  const payMaxFuel = Math.max(0, Math.min(maxPay, ac.mtow - ac.oew - maxTankTakeoff));
+
+  const rangeAt = (payLb) => {
+    const zfw = ac.oew + payLb;
+    if (ec.profile) {
+      return flyProfileRange(ac, {
+        cd0, k, ldMax, zfw, tsfcRef: tsfc, mCr, lrc, ec, taxiFuel,
+        headwindKt: state.headwindKt, isaDeltaC: state.isaDeltaC, reserveMin: state.reserveMin,
+        targetAltFt: state.cruiseAltOpt ? null : state.cruiseAltFt,
+        costIndex: state.costIndex
+      });
+    }
+    const wlZfw = zfw / ac.wArea;
+    const wlEff = wlZfw < 65 ? 0.87 : (wlZfw < 82 ? 0.90 : 0.925);
+    const ldCruise = ldMax * wlEff;
+    const resHr = (state.reserveMin || 45) / 60;
+    const resFuel = resHr * tsfc * (zfw / ldCruise);
+    const landW = zfw + resFuel;
+    const W0 = zfw + Math.min(Math.max(0, ac.mtow - zfw), maxTankTakeoff);
+    const climbOverhead = ec.climbCoeff * landW * (tsfc / 0.60);
+    const wCruiseStart = W0 - climbOverhead;
+    if (wCruiseStart <= landW) return 0;
+    const airDist = 25 + ((V * ldCruise) / tsfc) * Math.log(wCruiseStart / landW);
+    const vGnd = Math.max(200, V - (state.headwindKt || 0));
+    return Math.max(0, Math.round(airDist * (vGnd / V) - ec.airDistPadNm));
+  };
+
+  const makePt = (payLb, tag) => {
+    const fuelLb = Math.min(Math.max(0, ac.mtow - ac.oew - payLb), maxTankTakeoff);
+    return {
+      payLb: Math.round(payLb),
+      rangeNm: rangeAt(payLb),
+      fuelLb: Math.round(fuelLb + taxiFuel),
+      towLb: Math.round(ac.oew + payLb + fuelLb),
+      tag: tag || null
+    };
+  };
+
+  const pts = [{ payLb: Math.round(maxPay), rangeNm: 0, fuelLb: 0, towLb: Math.round(ac.oew + maxPay), tag: 'Max Payload' }];
+  const ptB = makePt(maxPay, 'Full Pax');
+  pts.push(ptB);
+
+  const hasMtowSlope = payMaxFuel < maxPay - 50;
+  let ptC = ptB;
+  if (hasMtowSlope) {
+    for (const f of [0.25, 0.5, 0.75]) {
+      pts.push(makePt(maxPay - (maxPay - payMaxFuel) * f));
+    }
+    ptC = makePt(payMaxFuel, 'Max Fuel (MTOW)');
+    pts.push(ptC);
+  }
+  if (payMaxFuel > 50) {
+    for (const f of [0.25, 0.5, 0.75]) {
+      pts.push(makePt(payMaxFuel * (1 - f)));
+    }
+  }
+  const ptD = makePt(0, 'Ferry Range');
+  pts.push(ptD);
+
+  const curPay = Math.round(b.carriedPax * 215);
+  const curMaxRange = rangeAt(curPay);
+  return {
+    pts,
+    seats: b.seats,
+    hasMtowSlope,
+    maxPay: Math.round(maxPay),
+    payMaxFuel: Math.round(payMaxFuel),
+    ptB, ptC, ptD,
+    maxTankLb: Number.isFinite(maxTankTakeoff) ? Math.round(maxTankTakeoff + taxiFuel) : null,
+    cur: {
+      payLb: curPay,
+      pax: b.carriedPax,
+      rangeNm: state.stageNm,
+      maxRangeAtPay: curMaxRange,
+      inEnvelope: state.stageNm <= curMaxRange
+    }
+  };
+}
+
 function calcEconomics(ac, stageOverride, fuelOverride) {
   const stageNm = stageOverride || state.stageNm;
   const fuelGalPrice = fuelOverride || state.fuelPrice;
