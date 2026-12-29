@@ -37,8 +37,6 @@ function renderStage() {
       if (cb) {
         cb.onchange = () => {
           state.layers.showCabin = cb.checked;
-          const layerInp = document.querySelector('#layersPopover input[data-layer="showCabin"]');
-          if (layerInp) layerInp.checked = cb.checked;
           renderStage();
         };
       }
