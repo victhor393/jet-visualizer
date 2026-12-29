@@ -53,7 +53,7 @@ const FLEET = [
     nacX: 74.0, nacOD: 9.2, ventralCanoe: false, tailSkid: false, stretchPlugs: null,
     cabW: 218, cabH: 95, usableCab: 112.0, layout: '2+5+2', maxPax: 380,
     exitsDesc: '4× Type A (L1–L4) • No #2 Tail Engine',
-    mtow: 475000, oew: 248000, range: 4400, ceilingFt: 42000, aeroEis: 1972, mach: 0.82,
+    mtow: 475000, oew: 248000, maxFuelLb: 245550, range: 4400, ceilingFt: 42000, aeroEis: 1972, mach: 0.82,
     engines: '2× GE CF6-80C2B6F (61.5k)', engCount: 2, thrustEa: 61500,
     note: 'Twinjet study deleting the DC-10-30 tail-mounted #2 engine and uprating the underwing pair to CF6-80C2s. Cuts empty weight and fuel burn by ~11% on regional-long-haul routes, at the cost of payload-range and early ETOPS limits.'
   },
@@ -69,7 +69,7 @@ const FLEET = [
     nacX: 73.0, nacOD: 9.1, ventralCanoe: false, tailSkid: false, stretchPlugs: null,
     cabW: 217, cabH: 94, usableCab: 108.0, layout: '2+5+2', maxPax: 360,
     exitsDesc: '4× Type A (L1–L4) • S-Duct Deleted',
-    mtow: 440000, oew: 229500, range: 4350, ceilingFt: 43000, aeroEis: 1979, mach: 0.82,
+    mtow: 440000, oew: 229500, maxFuelLb: 212000, range: 4350, ceilingFt: 43000, aeroEis: 1979, mach: 0.82,
     engines: '2× RR RB211-524G (58.0k)', engCount: 2, thrustEa: 58000,
     note: 'Lockheed TriStar twinjet derivative inspired by the proposed L-1011-400 "Bi-Star". Removing the heavy S-duct #2 engine and pairing the long-span -500 wing with RB211-524Gs turns it into a direct A300-600R / 767-300ER rival.'
   },
@@ -86,7 +86,7 @@ const FLEET = [
     stretchPlugs: [{ x: 45, w: 9.5, lbl: '+9.5\' FWD' }, { x: 112, w: 9.2, lbl: '+9.2\' AFT' }],
     cabW: 218, cabH: 95, usableCab: 130.5, layout: '3+3+3', maxPax: 410,
     exitsDesc: '4× Type A (L1–L4) • No #2 Tail Engine',
-    mtow: 560000, oew: 266000, range: 6250, ceilingFt: 43000, aeroEis: 1990, mach: 0.83,
+    mtow: 560000, oew: 266000, maxFuelLb: 258720, range: 6250, ceilingFt: 43000, aeroEis: 1990, mach: 0.83,
     engines: '2× RR Trent 892 (91.5k)', engCount: 2, thrustEa: 91500,
     note: 'Re-engined MD-11 deleting the fin-mounted banjo #2 engine and substituting twin 90k-class Trent 892s. Eliminates center-engine maintenance and saves ~19,000 lb OEW to challenge the 777-200ER and A330-300.'
   },
@@ -105,7 +105,7 @@ const FLEET = [
     stretchPlugs: [{ x: 46, w: 17.5, lbl: '+17.5\' FWD' }, { x: 140, w: 15.7, lbl: '+15.7\' AFT' }],
     cabW: 231, cabH: 97, usableCab: 162.0, layout: '3+4+3', maxPax: 550,
     exitsDesc: '5× Type A (L1–L5) • S-Duct #2 Tail Engine',
-    mtow: 750000, oew: 368000, range: 7600, ceilingFt: 43000, aeroEis: 1995, mach: 0.84,
+    mtow: 750000, oew: 368000, maxFuelLb: 302974, range: 7600, ceilingFt: 43000, aeroEis: 1995, mach: 0.84,
     engines: '3× RR Trent 877 (76.0k)', engCount: 3, thrustEa: 76000,
     note: 'What-if 1990s trijet 777-300 built with an L-1011-style dorsal S-duct #2 engine so Boeing could offer ultra-long-haul range and polar routing before ETOPS-180+ matured. Trades higher fuel burn and engine count for redundancy and hot-and-high climb.'
   },
@@ -129,7 +129,7 @@ const FLEET = [
     stretchPlugs: [{ x: 42, w: 12.0, lbl: '+12\' FWD' }, { x: 146, w: 6.4, lbl: '+6.4\' AFT' }],
     cabW: 240, cabH: 98, usableCab: 158.0, layout: '3+4+3', maxPax: 530,
     exitsDesc: '5× Type A Main + 2× Upper Deck',
-    mtow: 1038000, oew: 432000, range: 8700, ceilingFt: 45000, mach: 0.85,
+    mtow: 1038000, oew: 432000, maxFuelLb: 505000, range: 8700, ceilingFt: 45000, mach: 0.85,
     engines: '4× GP7172 (72.0k)', engCount: 4, thrustEa: 72000,
     note: 'Boeing\'s mid-1990s ultra-long-range 747-500X study pairing a 747-8-length fuselage with an all-new 251 ft super-wing and 72k-class turbofans—shelved when airlines resisted the massive development bill and airport gate limits.'
   },
@@ -153,7 +153,7 @@ const FLEET = [
     stretchPlugs: [{ x: 42, w: 26.0, lbl: '+26\' FWD' }, { x: 154, w: 21.2, lbl: '+21.2\' AFT' }],
     cabW: 240, cabH: 98, usableCab: 185.0, layout: '3+4+3', maxPax: 680,
     exitsDesc: '5× Type A Main + 2× Upper Deck',
-    mtow: 1180000, oew: 472000, range: 7750, ceilingFt: 45000, mach: 0.85,
+    mtow: 1180000, oew: 472000, maxFuelLb: 505000, range: 7750, ceilingFt: 45000, mach: 0.85,
     engines: '4× GP7176 (76.0k)', engCount: 4, thrustEa: 76000,
     note: 'Maximum-stretch 747-600X concept built to beat the A3XX/A380 on trunk routes: 279 ft long (longest airliner ever proposed), 251 ft wing, and extended upper deck carrying up to ~680 passengers on a single-main-deck widebody.'
   },
@@ -172,7 +172,7 @@ const FLEET = [
     stretchPlugs: [{ x: 42, w: 18.5, lbl: '+18.5\' FWD' }, { x: 140, w: 19.8, lbl: '+19.8\' AFT' }],
     cabW: 208, cabH: 94, usableCab: 168.0, layout: '2+4+2', maxPax: 475,
     exitsDesc: '4× Type A + 1× Type C (L3)',
-    mtow: 855000, oew: 396000, range: 8650, ceilingFt: 41000, aeroEis: 2002, mach: 0.83,
+    mtow: 855000, oew: 396000, maxFuelLb: 346700, range: 8650, ceilingFt: 41000, aeroEis: 2002, mach: 0.83,
     engines: '4× PW UltraFan-340 GTF (54.0k)', engCount: 4, thrustEa: 54000,
     note: 'Re-engined A340-600 fitted with four large ultra-high-bypass geared turbofans and composite sharklets. Drops fuel burn dramatically versus Trent 556s while retaining the classic low-drag 2+4+2 fuselage and 4-engine flexibility.'
   },
@@ -195,7 +195,7 @@ const FLEET = [
     stretchPlugs: [{ x: 48, w: 11.0, lbl: '+11\' FWD' }, { x: 164, w: 10.8, lbl: '+10.8\' AFT' }],
     cabW: 259, cabH: 91, usableCab: 175.0, layout: '3+4+3', maxPax: 580,
     exitsDesc: '5× Type A Main + 3× Type A Upper',
-    mtow: 1300000, oew: 635000, range: 7650, ceilingFt: 43000, aeroEis: 2007, mach: 0.85,
+    mtow: 1300000, oew: 635000, maxFuelLb: 566385, range: 7650, ceilingFt: 43000, aeroEis: 2007, mach: 0.85,
     engines: '4× RR Trent 980-84 (80.0k)', engCount: 4, thrustEa: 80000,
     note: 'Planned +21.8 ft double-deck stretch of the A380-800 offering the lowest seat-mile cost ever designed for slot-constrained hubs—carrying up to ~960 in all-economy or ~650+ in 3-class layout.'
   },
@@ -217,7 +217,7 @@ const FLEET = [
     nacX: 93.0, nacOD: 10.6, ventralCanoe: false, tailSkid: false, stretchPlugs: null,
     cabW: 259, cabH: 91, usableCab: 156.0, layout: '3+4+3', maxPax: 538,
     exitsDesc: '5× Type A Main + 3× Type A Upper',
-    mtow: 1285000, oew: 602000, range: 8850, ceilingFt: 43000, aeroEis: 2007, mach: 0.85,
+    mtow: 1285000, oew: 602000, maxFuelLb: 566385, range: 8850, ceilingFt: 43000, aeroEis: 2007, mach: 0.85,
     engines: '4× RR Trent XWB-84 (84.2k)', engCount: 4, thrustEa: 84200,
     note: 'Re-engined A380-800 proposed with next-generation Trent XWB/Advance turbofans and A380plus split sharklets, targeting a ~13% block-fuel cut per seat and ultra-long-haul range.'
   },
@@ -235,7 +235,7 @@ const FLEET = [
     nacX: 72.0, nacOD: 8.7, ventralCanoe: false, tailSkid: false, stretchPlugs: null,
     cabW: 208, cabH: 94, usableCab: 112.0, layout: '2+4+2', maxPax: 361,
     exitsDesc: '3× Type A + 1× Type I (L3)',
-    mtow: 378500, oew: 195300, range: 4050, ceilingFt: 41000, mach: 0.78,
+    mtow: 378500, oew: 195300, maxFuelLb: 120620, range: 4050, ceilingFt: 41000, mach: 0.78,
     engines: '2× GE CF6-80C2A5 (61.5k)', engCount: 2, thrustEa: 61500,
     note: 'The original widebody twinjet evolved with a two-crew EFIS cockpit and extended-range center tank—benchmark for DC-10 and L-1011 twin conversions.'
   },
@@ -251,7 +251,7 @@ const FLEET = [
     nacX: 73.0, nacOD: 8.5, ventralCanoe: false, tailSkid: false, stretchPlugs: null,
     cabW: 186, cabH: 87, usableCab: 118.0, layout: '2+3+2', maxPax: 351,
     exitsDesc: '2× Type A + 2× Type III + Aft-L3',
-    mtow: 412000, oew: 198440, range: 5980, ceilingFt: 43000, aeroEis: 1982, mach: 0.80,
+    mtow: 412000, oew: 198440, maxFuelLb: 161740, range: 5980, ceilingFt: 43000, aeroEis: 1982, mach: 0.80,
     engines: '2× PW4060 (60.0k)', engCount: 2, thrustEa: 60000,
     note: 'The ETOPS transatlantic pioneer whose narrow 2+3+2 widebody cross-section reshaped long-haul economics and ended the trijet era.'
   },
@@ -267,7 +267,7 @@ const FLEET = [
     nacX: 74.0, nacOD: 8.9, ventralCanoe: false, tailSkid: false, stretchPlugs: null,
     cabW: 218, cabH: 95, usableCab: 112.0, layout: '2+5+2', maxPax: 380,
     exitsDesc: '4× Type A (L1–L4) + #2 Straight-Through',
-    mtow: 572000, oew: 266190, range: 5730, ceilingFt: 42000, mach: 0.82,
+    mtow: 572000, oew: 266190, maxFuelLb: 245550, range: 5730, ceilingFt: 42000, mach: 0.82,
     engines: '3× GE CF6-50C2 (52.5k)', engCount: 3, thrustEa: 52500,
     note: 'Intercontinental trijet fitted with a centerline main gear bogie and Douglas\'s signature straight-through banjo #2 tail engine.'
   },
@@ -283,7 +283,7 @@ const FLEET = [
     nacX: 73.0, nacOD: 8.5, ventralCanoe: false, tailSkid: false, stretchPlugs: null,
     cabW: 217, cabH: 94, usableCab: 108.0, layout: '2+5+2', maxPax: 360,
     exitsDesc: '4× Type A (L1–L4) + #2 S-Duct',
-    mtow: 496000, oew: 249700, range: 5200, ceilingFt: 43000, aeroEis: 1972, mach: 0.82,
+    mtow: 496000, oew: 249700, maxFuelLb: 212000, range: 5200, ceilingFt: 43000, aeroEis: 1972, mach: 0.82,
     engines: '3× RR RB211-524B (50.0k)', engCount: 3, thrustEa: 50000,
     note: 'Extended-range standard-length TriStar featuring Lockheed\'s low-drag dorsal S-duct #2 engine, full-authority Autoland, and DLC spoilers.'
   },
@@ -299,7 +299,7 @@ const FLEET = [
     nacX: 66.5, nacOD: 8.5, ventralCanoe: false, tailSkid: false, stretchPlugs: null,
     cabW: 217, cabH: 94, usableCab: 95.0, layout: '2+5+2', maxPax: 315,
     exitsDesc: '4× Type A (L1–L4) + #2 S-Duct',
-    mtow: 510000, oew: 245400, range: 5345, ceilingFt: 43000, mach: 0.83,
+    mtow: 510000, oew: 245400, maxFuelLb: 212000, range: 5345, ceilingFt: 43000, mach: 0.83,
     engines: '3× RR RB211-524B4 (50.0k)', engCount: 3, thrustEa: 50000,
     note: 'Short-fuselage, long-wing ultra-long-haul variant of the TriStar—donor of the active-control extended span wing.'
   },
@@ -316,7 +316,7 @@ const FLEET = [
     stretchPlugs: [{ x: 45, w: 9.5, lbl: '+9.5\' FWD' }, { x: 112, w: 9.2, lbl: '+9.2\' AFT' }],
     cabW: 218, cabH: 95, usableCab: 130.5, layout: '3+3+3', maxPax: 410,
     exitsDesc: '4× Type A (L1–L4) + #2 Straight-Through',
-    mtow: 602500, oew: 283975, range: 6840, ceilingFt: 43000, mach: 0.83,
+    mtow: 602500, oew: 283975, maxFuelLb: 258720, range: 6840, ceilingFt: 43000, mach: 0.83,
     engines: '3× GE CF6-80C2D1F (61.5k)', engCount: 3, thrustEa: 61500,
     note: 'Stretched, wingletted evolution of the DC-10 with a two-crew glass cockpit and smaller horizontal tail—last Western passenger trijet.'
   },
@@ -332,7 +332,7 @@ const FLEET = [
     nacX: 83.5, nacOD: 8.9, ventralCanoe: false, tailSkid: false, stretchPlugs: null,
     cabW: 208, cabH: 94, usableCab: 136.0, layout: '2+4+2', maxPax: 440,
     exitsDesc: '3× Type A + 1× Type C (L3)',
-    mtow: 533500, oew: 274500, range: 6350, ceilingFt: 41000, mach: 0.82,
+    mtow: 533500, oew: 274500, maxFuelLb: 172625, range: 6350, ceilingFt: 41000, mach: 0.82,
     engines: '2× RR Trent 772B (71.1k)', engCount: 2, thrustEa: 71100,
     note: 'High-efficiency twin-engine sister to the A340 sharing the same 2+4+2 fuselage cross-section and wing architecture.'
   },
@@ -349,7 +349,7 @@ const FLEET = [
     stretchPlugs: [{ x: 42, w: 18.5, lbl: '+18.5\' FWD' }, { x: 140, w: 19.8, lbl: '+19.8\' AFT' }],
     cabW: 208, cabH: 94, usableCab: 168.0, layout: '2+4+2', maxPax: 475,
     exitsDesc: '4× Type A + 1× Type C (L3)',
-    mtow: 837750, oew: 392000, range: 7800, ceilingFt: 41000, mach: 0.83,
+    mtow: 837750, oew: 392000, maxFuelLb: 346700, range: 7800, ceilingFt: 41000, mach: 0.83,
     engines: '4× RR Trent 556 (56.0k)', engCount: 4, thrustEa: 56000,
     note: 'Airbus\'s long-bodied 4-engine competitor to the 747-400—real-world baseline for the A340-600neo GTF concept.'
   },
@@ -365,7 +365,7 @@ const FLEET = [
     nacX: 83.0, nacOD: 11.2, ventralCanoe: false, tailSkid: false, stretchPlugs: null,
     cabW: 231, cabH: 97, usableCab: 130.0, layout: '3+3+3', maxPax: 440,
     exitsDesc: '4× Type A (L1–L4) • 6-Wheel Bogies',
-    mtow: 656000, oew: 304500, range: 7065, ceilingFt: 43000, aeroEis: 1995, mach: 0.84,
+    mtow: 656000, oew: 304500, maxFuelLb: 302974, range: 7065, ceilingFt: 43000, aeroEis: 1995, mach: 0.84,
     engines: '2× GE GE90-94B (93.7k)', engCount: 2, thrustEa: 93700,
     note: 'The ETOPS-180 twin that displaced the DC-10, L-1011, and MD-11 on intercontinental trunk routes.'
   },
@@ -382,7 +382,7 @@ const FLEET = [
     stretchPlugs: [{ x: 46, w: 17.5, lbl: '+17.5\' FWD' }, { x: 140, w: 15.7, lbl: '+15.7\' AFT' }],
     cabW: 231, cabH: 97, usableCab: 162.0, layout: '3+4+3', maxPax: 550,
     exitsDesc: '5× Type A (L1–L5) • Tail Skid',
-    mtow: 775000, oew: 370000, range: 7370, ceilingFt: 43000, mach: 0.84,
+    mtow: 775000, oew: 370000, maxFuelLb: 320863, range: 7370, ceilingFt: 43000, mach: 0.84,
     engines: '2× GE GE90-115B (115.3k)', engCount: 2, thrustEa: 115300,
     note: 'Flagship twinjet powered by the massive 115,300 lbf GE90-115B—gold-standard benchmark against the 777 Trijet, A340-600neo GTF, and 747-400.'
   },
@@ -405,7 +405,7 @@ const FLEET = [
     nacX: 88.5, nacOD: 8.6, ventralCanoe: false, tailSkid: false, stretchPlugs: null,
     cabW: 240, cabH: 98, usableCab: 142.0, layout: '3+4+3', maxPax: 560,
     exitsDesc: '5× Type A Main + Upper Deck Door',
-    mtow: 875000, oew: 394088, range: 7260, ceilingFt: 45000, mach: 0.85,
+    mtow: 875000, oew: 394088, maxFuelLb: 383810, range: 7260, ceilingFt: 45000, mach: 0.85,
     engines: '4× GE CF6-80C2B1F (58.0k)', engCount: 4, thrustEa: 58000,
     note: 'The iconic Queen of the Skies long-haul quadjet with a stretched upper deck and winglets—donor baseline for the 747-500X/600X proposals.'
   },
@@ -429,7 +429,7 @@ const FLEET = [
     stretchPlugs: [{ x: 42, w: 12.0, lbl: '+12\' FWD' }, { x: 146, w: 6.4, lbl: '+6.4\' AFT' }],
     cabW: 240, cabH: 98, usableCab: 158.0, layout: '3+4+3', maxPax: 530,
     exitsDesc: '5× Type A Main + 2× Upper Deck',
-    mtow: 987000, oew: 485300, range: 7730, ceilingFt: 45000, mach: 0.855,
+    mtow: 987000, oew: 485300, maxFuelLb: 422330, range: 7730, ceilingFt: 45000, mach: 0.855,
     engines: '4× GE GEnx-2B67 (66.5k)', engCount: 4, thrustEa: 66500,
     note: 'Final production 747 featuring GEnx-2B engines, raked wingtips, and the same 250.2 ft length as the earlier 747-500X study.'
   },
@@ -451,7 +451,7 @@ const FLEET = [
     nacX: 93.0, nacOD: 9.8, ventralCanoe: false, tailSkid: false, stretchPlugs: null,
     cabW: 259, cabH: 91, usableCab: 156.0, layout: '3+4+3', maxPax: 538,
     exitsDesc: '5× Type A Main + 3× Type A Upper',
-    mtow: 1268000, oew: 610000, range: 8000, ceilingFt: 43000, mach: 0.85,
+    mtow: 1268000, oew: 610000, maxFuelLb: 566385, range: 8000, ceilingFt: 43000, mach: 0.85,
     engines: '4× RR Trent 970-84 (75.2k)', engCount: 4, thrustEa: 75200,
     note: 'The world\'s largest passenger airliner—full double-deck donor for the A380-900 stretch and A380neo re-engine concepts.'
   }

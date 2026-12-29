@@ -97,7 +97,7 @@ function renderAnalytics() {
           const ec = calcEconomics(ac);
           const costVal = isDemandView() ? ec.crpm : ec.casm;
           const isWarn = ec.overRange || ec.spillPax > 0;
-          const orStyle = isWarn ? ' style="opacity:0.55;" title="' + (ec.overRange ? 'Stage exceeds full-pax IFR range' : `Spills ${ec.spillPax} pax (cap ${ec.seats})`) + '"' : '';
+          const orStyle = isWarn ? ' style="opacity:0.55;" title="' + (ec.overRange ? 'Stage exceeds calculated range for current scenario' : `Spills ${ec.spillPax} pax (cap ${ec.seats})`) + '"' : '';
           const orTag = (ec.overRange ? ' <span style="color:#f59e0b;font-size:10px;">&gt;R</span>' : '') + (ec.spillPax > 0 ? ` <span style="color:#f59e0b;font-size:10px;">−${ec.spillPax}p</span>` : '');
           return `<tr data-id="${ac.id}" class="${ac.id === state.selectedId ? 'selected-row' : ''}">
           <td style="font-weight:700;"><span class="fleet-dot" style="display:inline-block;margin-right:7px;background:${FAMILY_COLORS[ac.family]};"></span>${ac.name}</td>
@@ -110,7 +110,7 @@ function renderAnalytics() {
           <td class="mono">${fmtMassCol(ac.mtow)}</td>
           <td class="mono">${fmtWLNum(calcWL(ac))}</td>
           <td class="mono">${calcTW(ac).toFixed(3)}</td>
-          <td class="mono">${ac.range.toLocaleString()} nm</td>
+          <td class="mono">${ec.maxRangeNm.toLocaleString()} nm</td>
           <td class="mono${ec.missionProfile ? ' flight-path-hover' : ''}" data-id="${ac.id}"${ec.overRange ? ' style="opacity:0.55;cursor:help;"' : (ec.missionProfile ? ' style="cursor:help;"' : '')}>${fmtFuelMass(ec.blockFuelLb)}${ec.overRange ? ' <span style="color:#f59e0b;font-size:10px;">&gt;R</span>' : ''}</td>
           <td class="mono"${orStyle}>${costVal.toFixed(2)}¢${orTag}</td>
           <td class="mono">${fmtSpeeds(ac)}</td>
@@ -155,9 +155,9 @@ function renderAnalytics() {
       { k: 'casm', l: `${unitLbl} — Total DOC @ ${state.stageNm} nm, ${fmtLoadTag()} (${unitSfx})`, fn: a => { const ec = calcEconomics(a); return isDemandView() ? ec.crpm : ec.casm; }, fmt: (v, ac) => `${v.toFixed(2)} ${unitSfx}${demandNote(ac)}` },
       { k: 'cashCasm', l: `Cash ${unitLbl} — Ex-Lease @ ${state.stageNm} nm, ${fmtLoadTag()} (${unitSfx})`, fn: a => { const ec = calcEconomics(a); return isDemandView() ? ec.cashCrpm : ec.cashCasm; }, fmt: (v, ac) => `${v.toFixed(2)} ${unitSfx}${demandNote(ac)}` },
       { k: 'fuelPerPax', l: `Fuel per Carried Pax @ ${state.stageNm} nm, ${fmtLoadTag()} (${isMetric() ? 'kg' : 'lb'}/pax)`, fn: a => calcEconomics(a).fuelPerPaxLb, fmt: (v, ac) => `${isMetric() ? (v * LB_TO_KG).toFixed(1) + ' kg' : v.toFixed(1) + ' lb'}/pax${demandNote(ac)}` },
-      { k: 'blockFuel', l: `Block Fuel @ ${state.stageNm} nm, ${fmtLoadTag()} (${isMetric() ? 'kg' : 'lb'})`, fn: a => calcEconomics(a).blockFuelLb, fmt: (v, ac) => `${fmtFuelMass(v)}${ac && state.stageNm > ac.range ? ' (>R)' : ''}` },
+      { k: 'blockFuel', l: `Block Fuel @ ${state.stageNm} nm, ${fmtLoadTag()} (${isMetric() ? 'kg' : 'lb'})`, fn: a => calcEconomics(a).blockFuelLb, fmt: (v, ac) => `${fmtFuelMass(v)}${ac && state.stageNm > calcRange(ac) ? ' (>R)' : ''}` },
       { k: 'tripCost', l: `Total Trip Cost @ ${state.stageNm} nm, ${fmtLoadTag()} ($)`, fn: a => calcEconomics(a).totTrip, fmt: (v, ac) => `$${Math.round(v).toLocaleString()}${demandNote(ac)}` },
-      { k: 'range', l: 'Range (nm)', fn: a => a.range, fmt: v => `${v.toLocaleString()} nm` },
+      { k: 'range', l: `Range @ ${fmtLoadTag()} (nm)`, fn: a => calcRange(a), fmt: v => `${v.toLocaleString()} nm` },
       { k: 'oew', l: isMetric() ? 'OEW (kg)' : 'OEW (lb)', fn: a => a.oew, fmt: v => fmtMass(v) },
       { k: 'mtow', l: isMetric() ? 'MTOW (kg)' : 'MTOW (lb)', fn: a => a.mtow, fmt: v => fmtMass(v) },
       { k: 'wl', l: isMetric() ? 'Wing Loading (kg/m²)' : 'Wing Loading (lb/ft²)', fn: a => calcWL(a), fmt: v => fmtWL(v) },
@@ -170,13 +170,13 @@ function renderAnalytics() {
     const m = metrics.find(x => x.k === state.rankMetric) || metrics[0];
     const lowerBetter = LOWER_BETTER_KEYS.has(m.k);
     const list = sortFleetByKey(getAnalyticsFleet(), m.k, lowerBetter);
-    const airlinerPool = lowerBetter ? list.filter(a => !a.isVip && state.stageNm <= a.range && (state.loadMode !== 'fixed' || calcPax(a) >= state.fixedPax)) : [];
+    const airlinerPool = lowerBetter ? list.filter(a => !a.isVip && state.stageNm <= calcRange(a) && (state.loadMode !== 'fixed' || calcPax(a) >= state.fixedPax)) : [];
     const refPool = airlinerPool.length ? airlinerPool : list;
     const maxVal = Math.max(...refPool.map(m.fn), 1);
 
     body.innerHTML = `<div class="rankings-wrap">${list.length ? list.map(ac => {
       const val = m.fn(ac);
-      const over = lowerBetter && (state.stageNm > ac.range || (state.loadMode === 'fixed' && calcPax(ac) < state.fixedPax));
+      const over = lowerBetter && (state.stageNm > calcRange(ac) || (state.loadMode === 'fixed' && calcPax(ac) < state.fixedPax));
       const pct = Math.min(100, (val / maxVal) * 100).toFixed(1);
       return `<div class="rank-row" data-id="${ac.id}" style="${over ? 'opacity:0.52;' : ''}">
         <div style="font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${ac.name}</div>
@@ -224,7 +224,7 @@ function renderAnalytics() {
           <span class="kv-k">Tail</span><span class="kv-v">${ac.tailType} (${fmtLen(ac.hStabSpan)} span)</span>
           <span class="kv-k">Exits</span><span class="kv-v">${ac.exitsDesc}</span>
           <span class="kv-k">Capacity / FAs</span><span class="kv-v">${(() => { const cl = calcCabinLayout(ac); if (state.cabinClass === 'Y' || ac.isVip) return `${cl.total} pax @ ${fmtPitch()} • ${calcFAs(ac)} FAs`; if (cl.yRows === 0) return `${cl.total} pax (All-${cl.code} ${cl.premLayout} @ ${fmtIn(cl.premPitchIn)}) • ${calcFAs(ac)} FAs`; return `${cl.total} pax (${cl.premPax}${cl.code} ${cl.premLayout}@${fmtIn(cl.premPitchIn)} + ${cl.yPax}Y ${ac.layout}@${fmtPitch()}) • ${calcFAs(ac)} FAs`; })()}</span>
-          <span class="kv-k">Range</span><span class="kv-v">${ac.range.toLocaleString()} nm</span>
+          <span class="kv-k">Range</span><span class="kv-v">${calcRange(ac).toLocaleString()} nm</span>
           <span class="kv-k">LRC / HSC / Mmo</span><span class="kv-v">${fmtSpeeds(ac)}</span>
         </div>
         <p style="font-size:11.5px;line-height:1.5;color:var(--text-muted);margin-top:10px;padding-top:8px;border-top:1px solid var(--border);">${ac.note}</p>

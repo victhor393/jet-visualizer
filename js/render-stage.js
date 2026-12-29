@@ -71,7 +71,7 @@ function renderStage() {
         <rect x="0" y="-11" width="4" height="48" rx="2" fill="${famCol}"/>
         <text x="12" y="2" fill="${theme.text}" font-size="12.5" font-weight="700">${ac.name} <tspan fill="${theme.muted}" font-size="10" font-weight="500">(${ac.eis})</tspan></text>
         <text x="12" y="17" fill="${theme.muted}" font-size="10.5" font-family="monospace">${fmtLen(ac.len)} L × ${fmtLen(ac.span)} S • H ${fmtLen(calcTotalH(ac))}</text>
-        <text x="12" y="31" fill="${theme.muted}" font-size="10" font-family="monospace">${calcPax(ac)} pax (${state.cabinClass === 'Y' || ac.isVip ? ac.layout : calcCabinLayout(ac).summary}) • ${fmtMassK(ac.mtow)} • ${ac.range.toLocaleString()} nm</text>
+        <text x="12" y="31" fill="${theme.muted}" font-size="10" font-family="monospace">${calcPax(ac)} pax (${state.cabinClass === 'Y' || ac.isVip ? ac.layout : calcCabinLayout(ac).summary}) • ${fmtMassK(ac.mtow)} • ${calcRange(ac).toLocaleString()} nm</text>
       </g>`;
       svg += drawSideAircraft(ac, datumX, groundY, s, theme).svg;
     });
@@ -227,7 +227,7 @@ function renderStage() {
       { lbl: 'Span Δ', val: fmtLenD(acA.span - acB.span, 1), sub: `${fmtLen(acA.span)} vs ${fmtLen(acB.span)}` },
       { lbl: 'OEW Δ', val: fmtMassKD(acA.oew - acB.oew), sub: `${fmtMassCol(acA.oew)} vs ${fmtMassCol(acB.oew)}` },
       { lbl: 'MTOW Δ', val: fmtMassKD(acA.mtow - acB.mtow), sub: `${fmtMassCol(acA.mtow)} vs ${fmtMassCol(acB.mtow)}` },
-      { lbl: 'Range Δ', val: fmtD(acA.range - acB.range, ' nm', 0), sub: `${acA.range} vs ${acB.range} nm` },
+      { lbl: 'Range Δ', val: fmtD(ecA.maxRangeNm - ecB.maxRangeNm, ' nm', 0), sub: `${ecA.maxRangeNm.toLocaleString()} vs ${ecB.maxRangeNm.toLocaleString()} nm` },
       { lbl: 'Capacity Δ', val: fmtD(calcPax(acA) - calcPax(acB), ' pax', 0), sub: state.cabinClass === 'Y' ? `${calcPax(acA)} vs ${calcPax(acB)} @ ${fmtPitch()}` : `${calcPax(acA)} (${calcCabinLayout(acA).summary}) vs ${calcPax(acB)} (${calcCabinLayout(acB).summary})` },
       { lbl: `Fuel Δ (${state.stageNm}nm)`, val: `${fmtFuelMassD(ecA.blockFuelLb - ecB.blockFuelLb)} (${fmtD(fuelPct, '%', 1)})`, sub: `${fmtFuelMass(ecA.blockFuelLb)}${ecA.overRange ? ' ⚠' : ''} vs ${fmtFuelMass(ecB.blockFuelLb)}${ecB.overRange ? ' ⚠' : ''}` },
       { lbl: `${fmtCostUnitLbl()} Δ (${fmtLoadTag()})`, val: fmtD(unitA - unitB, '¢', 2), sub: `${unitA.toFixed(2)}¢${warnA} vs ${unitB.toFixed(2)}¢${warnB}` }
