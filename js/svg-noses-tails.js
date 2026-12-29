@@ -34,31 +34,42 @@ function buildSideFuselageAndNose(ac, ox, crownY, s, theme, winCY) {
   let roundBullet = !ac.isUnderwing && !isFalconTri;
 
   if (isFalconTri) {
-    apuFrac = 0.42; apuHalfFrac = 0.115; upperDropStart = 0.42; bellyExtMult = 0.38; boatFullness = 0.17;
+    // Falcon 900/7X/8X (`falcon_8x_1.jpg`, `falcon_900ex_1.jpg`): thick cylindrical #2 center-engine banjo tailpipe at rear!
+    apuFrac = 0.44; apuHalfFrac = 0.155; upperDropStart = 0.36; bellyExtMult = 0.42; boatFullness = 0.16;
   } else if (isFalconTwin) {
     apuFrac = 0.38; apuHalfFrac = 0.044; upperDropStart = 0.36; bellyExtMult = 0.40; boatFullness = 0.16;
+  } else if (p === 'gulf_g280') {
+    apuFrac = 0.355; apuHalfFrac = 0.050; upperDropStart = 0.34; bellyExtMult = 0.44; boatFullness = 0.14;
+  } else if (p === 'gulf_g7' || p === 'gulf_g8') {
+    apuFrac = 0.395; apuHalfFrac = 0.032; upperDropStart = 0.32; bellyExtMult = 0.48; boatFullness = 0.125;
   } else if (p.startsWith('gulf_')) {
     apuFrac = 0.390; apuHalfFrac = 0.036; upperDropStart = 0.32; bellyExtMult = 0.46; boatFullness = 0.13;
   } else if (p === 'falcon_10x') {
     apuFrac = 0.375; apuHalfFrac = 0.038; upperDropStart = 0.32; bellyExtMult = 0.42; boatFullness = 0.14;
   } else if (p === 'crj') {
-    apuFrac = 0.36; apuHalfFrac = 0.056; upperDropStart = 0.36; bellyExtMult = 0.36; boatFullness = 0.15; roundBullet = false;
-  } else if (p === 'erj145' || p === 'praetor') {
-    apuFrac = 0.37; apuHalfFrac = 0.040; upperDropStart = 0.34; bellyExtMult = 0.38; boatFullness = 0.15;
-  } else if (p === 'douglas_dc9_717' || p === 'fokker_70_100') {
-    apuFrac = 0.34; apuHalfFrac = 0.056; upperDropStart = 0.36; bellyExtMult = 0.34; boatFullness = 0.16;
+    apuFrac = 0.36; apuHalfFrac = 0.056; upperDropStart = 0.38; bellyExtMult = 0.44; boatFullness = 0.10; roundBullet = false;
+  } else if (p === 'erj145') {
+    apuFrac = 0.34; apuHalfFrac = 0.054; upperDropStart = 0.40; bellyExtMult = 0.48; boatFullness = 0.095; roundBullet = false;
+  } else if (p === 'praetor') {
+    apuFrac = 0.365; apuHalfFrac = 0.042; upperDropStart = 0.36; bellyExtMult = 0.44; boatFullness = 0.13; roundBullet = true;
+  } else if (p === 'douglas_dc9_717') {
+    apuFrac = 0.345; apuHalfFrac = 0.068; upperDropStart = 0.38; bellyExtMult = 0.38; boatFullness = 0.13; roundBullet = false;
+  } else if (p === 'fokker_70_100') {
+    // Fokker 70 / 100 (`fokker_100.jpeg`): wide blunt vertical clamshell tailcone speedbrake!
+    apuFrac = 0.315; apuHalfFrac = 0.118; upperDropStart = 0.46; bellyExtMult = 0.46; boatFullness = 0.11; roundBullet = false;
   } else if (p === 'bae_146') {
-    apuFrac = 0.28; apuHalfFrac = 0.092; upperDropStart = 0.50; bellyExtMult = 0.32; boatFullness = 0.17; roundBullet = false;
+    apuFrac = 0.29; apuHalfFrac = 0.096; upperDropStart = 0.50; bellyExtMult = 0.36; boatFullness = 0.13; roundBullet = false;
   } else if (p === 'dornier_328') {
-    apuFrac = 0.32; apuHalfFrac = 0.040; upperDropStart = 0.44; bellyExtMult = 0.32; boatFullness = 0.16; roundBullet = true;
+    // Dornier 328JET (`do328jet_1.jpg`, `do328jet_2.jpg`): long slender pointed tailcone bullet protruding well past rudder!
+    apuFrac = 0.35; apuHalfFrac = 0.032; upperDropStart = 0.40; bellyExtMult = 0.42; boatFullness = 0.12; roundBullet = true;
   } else if (p === 'boeing_737') {
-    apuFrac = 0.185; apuHalfFrac = 0.035; upperDropStart = 0.72; bellyExtMult = 0.36; boatFullness = 0.15;
+    apuFrac = 0.195; apuHalfFrac = 0.035; upperDropStart = 0.70; bellyExtMult = 0.50; boatFullness = 0.085;
   } else if (p === 'airbus_a320') {
-    apuFrac = 0.195; apuHalfFrac = 0.044; upperDropStart = 0.70; bellyExtMult = 0.36; boatFullness = 0.16;
+    apuFrac = 0.215; apuHalfFrac = 0.044; upperDropStart = 0.70; bellyExtMult = 0.50; boatFullness = 0.085;
   } else if (p === 'ejet' || p === 'e195_e2' || p === 'a220') {
-    apuFrac = 0.20; apuHalfFrac = 0.036; upperDropStart = 0.68; bellyExtMult = 0.36; boatFullness = 0.16;
+    apuFrac = 0.205; apuHalfFrac = 0.036; upperDropStart = 0.68; bellyExtMult = 0.50; boatFullness = 0.090;
   } else if (isWidebody) {
-    apuFrac = 0.21; apuHalfFrac = 0.040; upperDropStart = 0.72; bellyExtMult = 0.28; boatFullness = 0.16;
+    apuFrac = 0.21; apuHalfFrac = 0.040; upperDropStart = 0.72; bellyExtMult = 0.38; boatFullness = 0.11;
   }
 
   const apuMidY = crownY + H * apuFrac;
@@ -197,183 +208,208 @@ function buildSideFuselageAndNose(ac, ox, crownY, s, theme, winCY) {
   }
 
   else if (p === 'gulf_g280') {
-    const sn = buildVisorNose(0.715, 0.050, 0.35, 0.385, 0.58, 0.115, 0.88, 0.44, 0.36, 0.044);
+    // Gulfstream G280 / G2800 (pixel-matched to N28GL `g280_1.jpg` & N45KK `g280_2.jpg`):
+    // Low-apex sleek pointed nose + long horizontal 2-pane cockpit window ending close ahead of L1!
+    const sn = buildVisorNose(0.745, 0.050, 0.37, 0.405, 0.60, 0.122, 0.90, 0.44, 0.36, 0.048);
     noseUpper = sn.upper;
-    noseLower = buildChin(sn.tipY, 0.054, 0.63, 0.46);
-    cockpit = buildFlushCockpit(0.35, 0.385, 0.58, 0.115, 0.158, 0.328, 0.71, 0.014, [
-      { t: 0.55, b: 0.48 }
-    ]);
-    details = radomeSeam(0.20, 0.51, 0.88);
+    noseLower = buildChin(sn.tipY, 0.052, 0.63, 0.46);
+    cockpit = buildFlushCockpit(0.37, 0.405, 0.60, 0.122, 0.182, 0.378, 0.80, 0, [
+      { t: 0.58, b: 0.51 }
+    ], f, mull, (xBotF, xTopF, xEnd, yTop, ySill) => {
+      const xK = ox + nl * 0.50;
+      const yFwdB = ySill - H * 0.024;
+      return `M ${(xBotF + nl * 0.015).toFixed(1)} ${yFwdB.toFixed(1)} ` +
+        `L ${xTopF.toFixed(1)} ${yTop.toFixed(1)} ` +
+        `L ${(xEnd - nl * 0.010).toFixed(1)} ${(yTop + H * 0.005).toFixed(1)} ` +
+        `L ${xEnd.toFixed(1)} ${(ySill - H * 0.006).toFixed(1)} ` +
+        `L ${xK.toFixed(1)} ${ySill.toFixed(1)} Z`;
+    });
+    details = radomeSeam(0.21, 0.53, 0.89);
   }
 
   else if (p === 'gulf_g7' || p === 'gulf_g8') {
-    // Modern Gulfstream G500/G600/G650/G700/G800: taut conical radome + smooth ~29° Symmetry windshield + panoramic 2-pane glass
-    const sn = buildVisorNose(0.725, 0.050, 0.36, 0.37, 0.61, 0.105, 0.92, 0.44, 0.36, 0.055);
+    // Modern Gulfstream G500/G600/G650/G700/G800 (pixel-matched to OO-WEG `g700_1.jpg` & N5456W `g600_1.jpg`):
+    // Ultra-smooth continuous radome-to-windshield transition + signature Gulfstream "hawk-eye" swept-teardrop 2-pane cockpit glass!
+    const sn = buildVisorNose(0.74, 0.050, 0.37, 0.382, 0.62, 0.108, 0.92, 0.44, 0.35, 0.068);
     noseUpper = sn.upper;
-    noseLower = buildChin(sn.tipY, 0.054, 0.64, 0.46);
-    cockpit = buildFlushCockpit(0.36, 0.37, 0.61, 0.105, 0.152, 0.322, 0.74, 0, [
-      { t: 0.57, b: 0.50 }
+    noseLower = buildChin(sn.tipY, 0.052, 0.62, 0.46);
+    cockpit = buildFlushCockpit(0.37, 0.382, 0.62, 0.108, 0.168, 0.362, 0.78, 0, [
+      { t: 0.56, b: 0.49 }
     ], f, mull, (xBotF, xTopF, xEnd, yTop, ySill) =>
       `M ${xBotF.toFixed(1)} ${ySill.toFixed(1)} ` +
       `L ${xTopF.toFixed(1)} ${yTop.toFixed(1)} ` +
-      `L ${(xEnd - nl * 0.048).toFixed(1)} ${yTop.toFixed(1)} ` +
-      `Q ${(xEnd + nl * 0.008).toFixed(1)} ${(yTop + H * 0.02).toFixed(1)}, ${xEnd.toFixed(1)} ${(ySill - H * 0.035).toFixed(1)} ` +
-      `Q ${(xEnd - nl * 0.015).toFixed(1)} ${ySill.toFixed(1)}, ${(xEnd - nl * 0.06).toFixed(1)} ${ySill.toFixed(1)} Z`
+      `L ${(xEnd - nl * 0.055).toFixed(1)} ${yTop.toFixed(1)} ` +
+      `Q ${(xEnd + nl * 0.012).toFixed(1)} ${(yTop + H * 0.015).toFixed(1)}, ${xEnd.toFixed(1)} ${(yTop + H * 0.048).toFixed(1)} ` +
+      `Q ${(ox + nl * 0.70).toFixed(1)} ${(ySill - H * 0.015).toFixed(1)}, ${(ox + nl * 0.58).toFixed(1)} ${ySill.toFixed(1)} Z`
     );
-    details = radomeSeam(0.21, 0.50, 0.88);
+    details = radomeSeam(0.21, 0.52, 0.89);
   }
 
   else if (p === 'falcon_8x') {
-    const sn = buildVisorNose(0.71, 0.048, 0.38, 0.38, 0.59, 0.115, 0.88, 0.44, 0.36, 0.038);
+    // Dassault Falcon 900 / 2000 / 7X / 8X (`falcon_8x_1.jpg` VN-A489 & `falcon_900ex_1.jpg` N943MR):
+    // Taut conical radome + signature 3-pane horizontal wraparound flight-deck strip ending ~2.4 ft ahead of L1!
+    const sn = buildVisorNose(0.715, 0.046, 0.38, 0.382, 0.60, 0.115, 0.88, 0.44, 0.36, 0.042);
     noseUpper = sn.upper;
-    noseLower = buildChin(sn.tipY, 0.052, 0.64, 0.46);
-    cockpit = buildFlushCockpit(0.38, 0.38, 0.59, 0.115, 0.155, 0.325, 0.73, 0.012, [
-      { t: 0.56, b: 0.51 },
-      { t: 0.65, b: 0.64 }
+    noseLower = buildChin(sn.tipY, 0.050, 0.63, 0.46);
+    cockpit = buildFlushCockpit(0.38, 0.382, 0.60, 0.115, 0.158, 0.332, 0.83, 0.010, [
+      { t: 0.58, b: 0.53 },
+      { t: 0.70, b: 0.69 }
     ]);
     details = radomeSeam(0.23, 0.51, 0.89);
   }
 
   else if (p === 'falcon_6x') {
-    const sn = buildVisorNose(0.70, 0.048, 0.37, 0.37, 0.59, 0.110, 0.88, 0.44, 0.36, 0.044);
+    // Dassault Falcon 6X / 60X / 75X (`falcon_6x.jpeg` & `df9808` Falcon 60X)
+    const sn = buildVisorNose(0.705, 0.048, 0.37, 0.372, 0.59, 0.110, 0.88, 0.44, 0.36, 0.046);
     noseUpper = sn.upper;
-    noseLower = buildChin(sn.tipY, 0.052, 0.64, 0.46);
-    cockpit = buildFlushCockpit(0.37, 0.37, 0.59, 0.110, 0.150, 0.320, 0.73, 0.018, [
-      { t: 0.56, b: 0.51 },
-      { t: 0.65, b: 0.64 }
+    noseLower = buildChin(sn.tipY, 0.052, 0.63, 0.46);
+    cockpit = buildFlushCockpit(0.37, 0.372, 0.59, 0.110, 0.152, 0.326, 0.82, 0.016, [
+      { t: 0.57, b: 0.52 },
+      { t: 0.69, b: 0.68 }
     ]);
-    details = radomeSeam(0.22, 0.50, 0.89) +
-      `<line x1="${(ox + nl * 0.90).toFixed(1)}" y1="${(crownY + 1.0).toFixed(1)}" x2="${(ox + nl * 1.04).toFixed(1)}" y2="${(crownY + 1.0).toFixed(1)}" stroke="${theme.accent}" stroke-width="1.5" opacity="0.78"/>`;
+    details = radomeSeam(0.22, 0.50, 0.89);
   }
 
   else if (p === 'falcon_10x') {
-    const sn = buildVisorNose(0.70, 0.046, 0.39, 0.36, 0.61, 0.105, 0.90, 0.44, 0.36, 0.046);
+    // Dassault Falcon 10X / 100X / 130X (`falcon_10x.png` & `df9808` Falcon 100X)
+    const sn = buildVisorNose(0.705, 0.046, 0.38, 0.362, 0.61, 0.105, 0.90, 0.44, 0.36, 0.048);
     noseUpper = sn.upper;
     noseLower = buildChin(sn.tipY, 0.050, 0.64, 0.46);
     const glassCol = isLightSurface ? f : '#030917';
-    cockpit = buildFlushCockpit(0.39, 0.36, 0.61, 0.105, 0.148, 0.312, 0.74, 0.032, [
-      { t: 0.58, b: 0.53 },
-      { t: 0.67, b: 0.65 }
+    cockpit = buildFlushCockpit(0.38, 0.362, 0.61, 0.105, 0.150, 0.318, 0.81, 0.028, [
+      { t: 0.59, b: 0.54 },
+      { t: 0.70, b: 0.68 }
     ], glassCol, mull);
     details = radomeSeam(0.23, 0.49, 0.89);
   }
 
   else if (p === 'praetor') {
-    const sn = buildVisorNose(0.72, 0.048, 0.38, 0.38, 0.59, 0.115, 0.88, 0.44, 0.36, 0.040);
+    // Embraer Praetor 600 / ERJ-550 (`emb550_1.jpg` F-HJLP & `emb550_2.jpg` N645EE):
+    // Sleek pointed nose + 2-pane cockpit window with upward-swept aft sill ending close ahead of L1!
+    const sn = buildVisorNose(0.725, 0.048, 0.38, 0.390, 0.60, 0.118, 0.88, 0.44, 0.36, 0.044);
     noseUpper = sn.upper;
     noseLower = buildChin(sn.tipY, 0.050, 0.63, 0.46);
-    cockpit = buildFlushCockpit(0.38, 0.38, 0.59, 0.115, 0.155, 0.325, 0.73, 0.032, [
-      { t: 0.56, b: 0.51 },
-      { t: 0.65, b: 0.64 }
+    cockpit = buildFlushCockpit(0.38, 0.390, 0.60, 0.118, 0.160, 0.338, 0.79, 0.042, [
+      { t: 0.58, b: 0.52 }
     ]);
     details = radomeSeam(0.22, 0.52, 0.89);
   }
 
   else if (p === 'erj145') {
-    const sn = buildVisorNose(0.74, 0.046, 0.40, 0.39, 0.60, 0.120, 0.86, 0.44, 0.36, 0.036);
+    // Embraer ERJ-135 / 140 / 145 (`embraer_erj_135_145.png`): long pointed conical radome + crisp 3-pane regional flight deck!
+    const sn = buildVisorNose(0.74, 0.044, 0.42, 0.425, 0.62, 0.135, 0.88, 0.44, 0.36, 0.036);
     noseUpper = sn.upper;
-    noseLower = buildChin(sn.tipY, 0.048, 0.63, 0.46);
-    cockpit = buildFlushCockpit(0.40, 0.39, 0.60, 0.120, 0.160, 0.330, 0.73, 0.016, [
-      { t: 0.57, b: 0.52 },
-      { t: 0.66, b: 0.66 }
+    noseLower = buildChin(sn.tipY, 0.046, 0.62, 0.46);
+    cockpit = buildFlushCockpit(0.42, 0.425, 0.62, 0.135, 0.178, 0.352, 0.77, 0.018, [
+      { t: 0.60, b: 0.55 },
+      { t: 0.69, b: 0.69 }
     ]);
-    details = radomeSeam(0.23, 0.54, 0.90);
+    details = radomeSeam(0.24, 0.55, 0.90);
   }
 
   else if (p === 'crj') {
-    const sn = buildVisorNose(0.69, 0.054, 0.34, 0.385, 0.54, 0.115, 0.80, 0.42, 0.34, 0.034);
+    // Bombardier CRJ100-1000 (`bombardier_crj700.gif`)
+    const sn = buildVisorNose(0.69, 0.054, 0.34, 0.385, 0.54, 0.115, 0.82, 0.42, 0.34, 0.036);
     noseUpper = sn.upper;
-    noseLower = buildChin(sn.tipY, 0.058, 0.62, 0.44);
-    cockpit = buildFlushCockpit(0.34, 0.385, 0.54, 0.115, 0.155, 0.325, 0.71, 0.008, [
-      { t: 0.52, b: 0.47 },
-      { t: 0.62, b: 0.62 }
+    noseLower = buildChin(sn.tipY, 0.058, 0.56, 0.44);
+    cockpit = buildFlushCockpit(0.34, 0.385, 0.54, 0.115, 0.158, 0.328, 0.74, 0.010, [
+      { t: 0.53, b: 0.48 },
+      { t: 0.63, b: 0.63 }
     ]);
     details = radomeSeam(0.20, 0.50, 0.89);
   }
 
   else if (p === 'boeing_737') {
-    const sn = buildVisorNose(0.68, 0.052, 0.35, 0.365, 0.55, 0.112, 0.82, 0.42, 0.34, 0.032);
+    // Boeing 737-600 (pixel-matched directly to `boeing_737_600.png` & `df9808` 737-600):
+    // Pointed Boeing radome + raked windshield + signature downward-notched V-sill 6-pane Boeing flight-deck windows!
+    const sn = buildVisorNose(0.665, 0.052, 0.35, 0.432, 0.56, 0.158, 0.89, 0.42, 0.35, 0.038);
     noseUpper = sn.upper;
-    noseLower = buildChin(sn.tipY, 0.058, 0.65, 0.44);
-    cockpit = buildFlushCockpit(0.35, 0.365, 0.55, 0.112, 0.155, 0.305, 0.72, 0, [
-      { t: 0.53, b: 0.49, yB: 0.305 },
-      { t: 0.63, b: 0.62, yB: 0.335 }
+    noseLower = buildChin(sn.tipY, 0.060, 0.68, 0.44);
+    cockpit = buildFlushCockpit(0.35, 0.432, 0.56, 0.158, 0.208, 0.368, 0.73, 0, [
+      { t: 0.54, b: 0.50, yB: 0.368 },
+      { t: 0.63, b: 0.61, yB: 0.408 }
     ], f, mull, (xBotF, xTopF, xEnd, yTop, ySill) => {
-      const xDrop = ox + nl * 0.51;
-      const xDeep = ox + nl * 0.62;
-      const yDeep = ySill + H * 0.030;
-      const yAftB = ySill + H * 0.008;
+      const xDrop = ox + nl * 0.50;
+      const xDeep = ox + nl * 0.61;
+      const yDeep = ySill + H * 0.040;
+      const yAftB = ySill + H * 0.010;
       return `M ${xBotF.toFixed(1)} ${ySill.toFixed(1)} L ${xTopF.toFixed(1)} ${yTop.toFixed(1)} ` +
-        `L ${(xEnd - nl * 0.015).toFixed(1)} ${(yTop + H * 0.008).toFixed(1)} L ${xEnd.toFixed(1)} ${yAftB.toFixed(1)} ` +
+        `L ${(xEnd - nl * 0.015).toFixed(1)} ${(yTop + H * 0.010).toFixed(1)} L ${xEnd.toFixed(1)} ${yAftB.toFixed(1)} ` +
         `L ${xDeep.toFixed(1)} ${yDeep.toFixed(1)} L ${xDrop.toFixed(1)} ${ySill.toFixed(1)} Z`;
     });
-    details = radomeSeam(0.21, 0.48, 0.89);
+    details = radomeSeam(0.21, 0.50, 0.89);
   }
 
   else if (p === 'airbus_a320') {
-    const sn = buildVisorNose(0.66, 0.088, 0.31, 0.365, 0.51, 0.110, 0.78, 0.42, 0.28, 0.040);
+    // Airbus A318 (`airbus_a318.png`): iconic rounded Airbus radome + 6-pane flight-deck glass with chamfered aft bottom corner!
+    const sn = buildVisorNose(0.645, 0.092, 0.30, 0.390, 0.51, 0.128, 0.84, 0.42, 0.28, 0.044);
     noseUpper = sn.upper;
-    noseLower = buildChin(sn.tipY, 0.090, 0.65, 0.42);
-    cockpit = buildFlushCockpit(0.31, 0.365, 0.51, 0.110, 0.155, 0.312, 0.71, 0.044, [
+    noseLower = buildChin(sn.tipY, 0.092, 0.68, 0.42);
+    cockpit = buildFlushCockpit(0.30, 0.390, 0.51, 0.128, 0.180, 0.342, 0.72, 0.048, [
       { t: 0.49, b: 0.45 },
       { t: 0.60, b: 0.60 }
     ]);
-    details = radomeSeam(0.18, 0.46, 0.89);
+    details = radomeSeam(0.18, 0.47, 0.89);
   }
 
   else if (p === 'douglas_dc9_717') {
-    const sn = buildVisorNose(0.69, 0.056, 0.36, 0.365, 0.56, 0.112, 0.84, 0.42, 0.34, 0.038);
+    // Boeing 717-200 / Comac C909 (`boeing_717_200.png`): classic Douglas double-curve nose & multi-pane eyebrow flight deck!
+    const sn = buildVisorNose(0.69, 0.056, 0.36, 0.415, 0.56, 0.145, 0.86, 0.42, 0.35, 0.040);
     noseUpper = sn.upper;
-    noseLower = buildChin(sn.tipY, 0.060, 0.65, 0.44);
-    cockpit = buildFlushCockpit(0.36, 0.365, 0.56, 0.112, 0.155, 0.315, 0.72, 0.010, [
+    noseLower = buildChin(sn.tipY, 0.060, 0.64, 0.44);
+    cockpit = buildFlushCockpit(0.36, 0.415, 0.56, 0.145, 0.195, 0.345, 0.74, 0.012, [
       { t: 0.54, b: 0.50 },
-      { t: 0.63, b: 0.63 }
+      { t: 0.64, b: 0.64 }
     ]);
-    details = radomeSeam(0.22, 0.48, 0.89);
+    details = radomeSeam(0.22, 0.50, 0.89);
   }
 
   else if (p === 'fokker_70_100') {
-    const sn = buildVisorNose(0.69, 0.054, 0.36, 0.355, 0.56, 0.110, 0.84, 0.42, 0.34, 0.038);
+    // Fokker 70 / 100 (`fokker_100.jpeg`)
+    const sn = buildVisorNose(0.69, 0.056, 0.35, 0.400, 0.56, 0.135, 0.86, 0.42, 0.34, 0.040);
     noseUpper = sn.upper;
-    noseLower = buildChin(sn.tipY, 0.058, 0.65, 0.44);
-    cockpit = buildFlushCockpit(0.36, 0.355, 0.56, 0.110, 0.150, 0.312, 0.72, 0.012, [
+    noseLower = buildChin(sn.tipY, 0.058, 0.64, 0.44);
+    cockpit = buildFlushCockpit(0.35, 0.400, 0.56, 0.135, 0.185, 0.338, 0.74, 0.014, [
       { t: 0.54, b: 0.50 },
-      { t: 0.63, b: 0.63 }
+      { t: 0.64, b: 0.64 }
     ]);
-    details = radomeSeam(0.21, 0.48, 0.89);
+    details = radomeSeam(0.21, 0.49, 0.89);
   }
 
   else if (p === 'bae_146') {
-    const sn = buildVisorNose(0.70, 0.054, 0.34, 0.385, 0.56, 0.118, 0.84, 0.42, 0.34, 0.044);
+    // BAe 146 / Avro RJ (`bae_146_200.png`): snub high-visibility STOL nose & flight deck!
+    const sn = buildVisorNose(0.71, 0.054, 0.35, 0.435, 0.58, 0.152, 0.86, 0.42, 0.35, 0.044);
     noseUpper = sn.upper;
-    noseLower = buildChin(sn.tipY, 0.056, 0.64, 0.44);
-    cockpit = buildFlushCockpit(0.34, 0.385, 0.56, 0.118, 0.165, 0.325, 0.72, 0.020, [
-      { t: 0.53, b: 0.49 },
-      { t: 0.63, b: 0.63 }
+    noseLower = buildChin(sn.tipY, 0.056, 0.63, 0.44);
+    cockpit = buildFlushCockpit(0.35, 0.435, 0.58, 0.152, 0.205, 0.365, 0.75, 0.022, [
+      { t: 0.54, b: 0.50 },
+      { t: 0.65, b: 0.65 }
     ]);
-    details = radomeSeam(0.20, 0.50, 0.89);
+    details = radomeSeam(0.20, 0.52, 0.89);
   }
 
   else if (p === 'dornier_328') {
-    const sn = buildVisorNose(0.74, 0.050, 0.35, 0.385, 0.55, 0.115, 0.82, 0.42, 0.34, 0.036);
+    // Dornier 328JET (`do328jet_1.jpg` G-CJAB & `do328jet_2.jpg` OY-NCM)
+    const sn = buildVisorNose(0.74, 0.050, 0.36, 0.395, 0.57, 0.120, 0.84, 0.42, 0.34, 0.038);
     noseUpper = sn.upper;
-    noseLower = buildChin(sn.tipY, 0.052, 0.64, 0.44);
-    cockpit = buildFlushCockpit(0.35, 0.385, 0.55, 0.115, 0.155, 0.328, 0.72, 0.022, [
-      { t: 0.53, b: 0.49 },
-      { t: 0.62, b: 0.62 }
+    noseLower = buildChin(sn.tipY, 0.052, 0.63, 0.44);
+    cockpit = buildFlushCockpit(0.36, 0.395, 0.57, 0.120, 0.165, 0.338, 0.79, 0.024, [
+      { t: 0.56, b: 0.51 },
+      { t: 0.68, b: 0.67 }
     ]);
     details = radomeSeam(0.20, 0.53, 0.90);
   }
 
   else if (p === 'ejet' || p === 'e195_e2') {
-    const sn = buildVisorNose(0.68, 0.054, 0.35, 0.355, 0.57, 0.105, 0.86, 0.42, 0.34, 0.048);
+    // Embraer E170-E195-E2 (`embraer_erj_170.gif`): sleek double-bubble pointed nose + 4-pane cockpit with upward-angled aft sill!
+    const sn = buildVisorNose(0.68, 0.052, 0.36, 0.370, 0.58, 0.112, 0.88, 0.42, 0.35, 0.048);
     noseUpper = sn.upper;
-    noseLower = buildChin(sn.tipY, 0.058, 0.65, 0.44);
-    cockpit = buildFlushCockpit(0.35, 0.355, 0.57, 0.105, 0.150, 0.312, 0.72, 0.040, [
-      { t: 0.54, b: 0.50 },
-      { t: 0.63, b: 0.63 }
+    noseLower = buildChin(sn.tipY, 0.056, 0.68, 0.44);
+    cockpit = buildFlushCockpit(0.36, 0.370, 0.58, 0.112, 0.162, 0.328, 0.74, 0.042, [
+      { t: 0.55, b: 0.51 },
+      { t: 0.64, b: 0.64 }
     ]);
-    details = radomeSeam(0.21, 0.47, 0.89);
+    details = radomeSeam(0.21, 0.48, 0.89);
   }
 
   // =========================================================================
@@ -489,21 +525,28 @@ function buildSideFuselageAndNose(ac, ox, crownY, s, theme, winCY) {
   }
 
   else {
-    // Airbus A220-100 / A220-300: streamlined dolphin nose + dark bandit-mask visor
-    const sn = buildVisorNose(0.66, 0.060, 0.33, 0.35, 0.55, 0.105, 0.86, 0.42, 0.32, 0.055);
+    // Airbus A220-100 / A220-300 (`a220_100_1.jpg` N138DU, `a220_300_1.jpg` YL-ABP):
+    // Streamlined dolphin nose + curved 4-pane wraparound bandit-mask visor!
+    const sn = buildVisorNose(0.66, 0.062, 0.33, 0.365, 0.56, 0.112, 0.88, 0.42, 0.32, 0.060);
     noseUpper = sn.upper;
-    noseLower = buildChin(sn.tipY, 0.064, 0.65, 0.44);
+    noseLower = buildChin(sn.tipY, 0.064, 0.68, 0.44);
     const glassCol = isLightSurface ? f : '#030917';
-    cockpit = buildFlushCockpit(0.33, 0.35, 0.55, 0.105, 0.155, 0.312, 0.72, 0.036, [
-      { t: 0.52, b: 0.48 },
-      { t: 0.62, b: 0.62 }
-    ], glassCol, mull);
-    details = radomeSeam(0.19, 0.45, 0.89);
+    cockpit = buildFlushCockpit(0.33, 0.365, 0.56, 0.112, 0.168, 0.338, 0.74, 0, [
+      { t: 0.54, b: 0.49 }
+    ], glassCol, mull, (xBotF, xTopF, xEnd, yTop, ySill) =>
+      `M ${xBotF.toFixed(1)} ${ySill.toFixed(1)} ` +
+      `L ${xTopF.toFixed(1)} ${yTop.toFixed(1)} ` +
+      `L ${(xEnd - nl * 0.055).toFixed(1)} ${yTop.toFixed(1)} ` +
+      `Q ${(xEnd + nl * 0.008).toFixed(1)} ${(yTop + H * 0.012).toFixed(1)}, ${xEnd.toFixed(1)} ${(ySill - H * 0.048).toFixed(1)} ` +
+      `Q ${(xEnd - nl * 0.018).toFixed(1)} ${ySill.toFixed(1)}, ${(ox + nl * 0.61).toFixed(1)} ${ySill.toFixed(1)} Z`
+    );
+    details = radomeSeam(0.19, 0.46, 0.89);
   }
 
-  if (p === 'bae_146') {
-    const abX = fusTipX - tl * 0.34;
-    details += `<line x1="${abX.toFixed(1)}" y1="${(crownY + H * 0.10).toFixed(1)}" x2="${abX.toFixed(1)}" y2="${(bellyY - H * 0.30).toFixed(1)}" stroke="${st}" stroke-width="0.72" opacity="0.48"/>`;
+  if (p === 'bae_146' || p === 'fokker_70_100') {
+    // Clamshell tailcone speedbrake seam lines (`bae_146_200.png`, `fokker_100.jpeg`)
+    const abX = fusTipX - tl * (p === 'fokker_70_100' ? 0.24 : 0.32);
+    details += `<line x1="${abX.toFixed(1)}" y1="${(crownY + H * 0.12).toFixed(1)}" x2="${abX.toFixed(1)}" y2="${(bellyY - H * 0.32).toFixed(1)}" stroke="${st}" stroke-width="0.72" opacity="0.48"/>`;
     details += `<line x1="${abX.toFixed(1)}" y1="${apuMidY.toFixed(1)}" x2="${fusTipX.toFixed(1)}" y2="${apuMidY.toFixed(1)}" stroke="${st}" stroke-width="0.68" opacity="0.52"/>`;
   } else if (p === 'douglas_dc9_717') {
     details += `<line x1="${(fusTipX - tl * 0.20).toFixed(1)}" y1="${apuMidY.toFixed(1)}" x2="${fusTipX.toFixed(1)}" y2="${apuMidY.toFixed(1)}" stroke="${st}" stroke-width="0.72" opacity="0.50"/>`;
@@ -542,16 +585,18 @@ function buildSideEmpennage(ctx) {
 
   let dorsalExtFt = 7.5;
   if (is737) dorsalExtFt = 14.0;
-  else if (isGulf) dorsalExtFt = 9.0;
+  else if (p === 'fokker_70_100') dorsalExtFt = 11.2;
   else if (isERJ145) dorsalExtFt = 10.5;
-  else if (isBAe) dorsalExtFt = 9.5;
+  else if (p === 'dornier_328') dorsalExtFt = 9.5;
+  else if (isGulf) dorsalExtFt = 9.0;
+  else if (isBAe) dorsalExtFt = 8.5;
   else if (isFalcon && !isFalconTri) dorsalExtFt = 8.5;
   else if (p === 'airbus_a320' || p === 'a220' || p === 'ejet' || p === 'e195_e2') dorsalExtFt = 7.5;
   else if (isCRJ) dorsalExtFt = 7.8;
-  else if (isDC9 || p === 'fokker_70_100') dorsalExtFt = 7.2;
+  else if (isDC9) dorsalExtFt = 7.2;
 
-  const rLeadX = isBAe ? (finRootLeadX - 2.0 * s) : finRootLeadX;
-  const tLeadX = isBAe ? (finTipLeadX - 1.4 * s) : finTipLeadX;
+  const rLeadX = finRootLeadX;
+  const tLeadX = finTipLeadX;
   const tTrailX = finTipTrailX;
   const rTrailX = finRootTrailX;
   const effTipPx = tTrailX - tLeadX;
@@ -561,15 +606,16 @@ function buildSideEmpennage(ctx) {
   const rootBaseY = isGhost ? (crownY + H * 0.04) : (crownY + H * 0.34);
   const trailSeatY = isGhost ? (crownY + H * 0.18) : Math.min(crownY + H * 0.44, fuse.tailTipY + H * 0.02);
 
-  // Integrated forward-rounded T-tail bullet forehead cap (matched directly to g550_1.jpg, G5700 ref, Falcon 10X & CRJ700!)
-  const capH = (isERJ145 || p === 'praetor' ? 1.55 : 2.15) * s;
+  // Integrated forward-rounded T-tail bullet forehead cap (matched directly to g700_1, g600_1, g280_1, emb550_1, g550_1, Falcon 10X & CRJ700!)
+  const isModernGulfOr280 = p === 'gulf_g7' || p === 'gulf_g8' || p === 'gulf_g280' || p === 'praetor';
+  const capH = (isERJ145 ? 1.45 : (isModernGulfOr280 ? 2.30 : 2.15)) * s;
   const capBaseY = finTopY + capH;
   const capBaseX = rLeadX + effSweepDx * ((crownY - capBaseY) / Math.max(1, finH));
-  const bulletFwd = (isGulf || p === 'falcon_10x' || isCRJ ? 0.52 : 0.20) * s;
+  const bulletFwd = (isModernGulfOr280 ? 0.82 : (isGulf || p === 'falcon_10x' || isCRJ ? 0.55 : 0.22)) * s;
   const tCapSeg = ac.tailType === 't-tail'
     ? `L ${capBaseX.toFixed(1)} ${capBaseY.toFixed(1)} ` +
-      `C ${(capBaseX - bulletFwd).toFixed(1)} ${(finTopY + capH * 0.28).toFixed(1)}, ${(capBaseX - bulletFwd * 0.30).toFixed(1)} ${finTopY.toFixed(1)}, ${(tLeadX + 1.15 * s).toFixed(1)} ${finTopY.toFixed(1)} ` +
-      `L ${(tTrailX + 0.35 * s).toFixed(1)} ${(finTopY + 0.48 * s).toFixed(1)}`
+      `C ${(capBaseX - bulletFwd).toFixed(1)} ${(finTopY + capH * 0.26).toFixed(1)}, ${(capBaseX - bulletFwd * 0.35).toFixed(1)} ${finTopY.toFixed(1)}, ${(tLeadX + 1.15 * s).toFixed(1)} ${finTopY.toFixed(1)} ` +
+      `L ${(tTrailX + (p === 'gulf_g280' ? 1.15 : 0.35) * s).toFixed(1)} ${(finTopY + 0.48 * s).toFixed(1)}`
     : `L ${tLeadX.toFixed(1)} ${finTopY.toFixed(1)} L ${tTrailX.toFixed(1)} ${(finTopY + 0.35 * s).toFixed(1)}`;
 
   let finBehind = '';
@@ -585,15 +631,19 @@ function buildSideEmpennage(ctx) {
       `L ${rTrailX.toFixed(1)} ${trailSeatY.toFixed(1)} ` +
       `L ${dorsalX.toFixed(1)} ${rootBaseY.toFixed(1)} Z`;
   } else if (isFalconTri) {
-    const sdTopY = crownY - Math.min(H * 0.35, 2.85 * s);
-    const finJoinX = rLeadX + effSweepDx * ((crownY - sdTopY) / finH) - 2.0 * s;
-    finPath = `M ${(finJoinX - 2.0 * s).toFixed(1)} ${(sdTopY + 0.4).toFixed(1)} ` +
-      `Q ${(finJoinX + 1.2 * s).toFixed(1)} ${(sdTopY - 0.3 * s).toFixed(1)}, ${(rLeadX + effSweepDx * 0.36).toFixed(1)} ${(crownY - finH * 0.36).toFixed(1)} ` +
-      `L ${(tLeadX - 0.2 * s).toFixed(1)} ${(finTopY + 0.4 * s).toFixed(1)} ` +
-      `Q ${tLeadX.toFixed(1)} ${finTopY.toFixed(1)}, ${(tLeadX + effTipPx * 0.30).toFixed(1)} ${finTopY.toFixed(1)} ` +
-      `L ${tTrailX.toFixed(1)} ${(finTopY + 0.6 * s).toFixed(1)} ` +
+    // Falcon 900/7X/8X (`falcon_8x_1.jpg` VN-A489 & `falcon_8x_2.jpg` N988H):
+    // Smooth concave dorsal fillet above #2 S-duct + signature forward-projecting Dassault fin-tip bullet pod!
+    const sdTopY = crownY - Math.min(H * 0.38, 3.0 * s);
+    const finJoinX = rLeadX + effSweepDx * ((crownY - sdTopY) / finH);
+    const podBotY = finTopY + 0.95 * s;
+    const podBaseX = rLeadX + effSweepDx * ((crownY - podBotY) / finH);
+    finPath = `M ${(finJoinX - 3.2 * s).toFixed(1)} ${(sdTopY + 0.3).toFixed(1)} ` +
+      `C ${(finJoinX - 0.8 * s).toFixed(1)} ${(sdTopY + 0.1).toFixed(1)}, ${(finJoinX + 0.4 * s).toFixed(1)} ${(sdTopY - 0.3 * s).toFixed(1)}, ${(rLeadX + effSweepDx * 0.40).toFixed(1)} ${(crownY - finH * 0.40).toFixed(1)} ` +
+      `L ${podBaseX.toFixed(1)} ${podBotY.toFixed(1)} ` +
+      `C ${(podBaseX - 1.25 * s).toFixed(1)} ${(podBotY - 0.10 * s).toFixed(1)}, ${(podBaseX - 1.25 * s).toFixed(1)} ${finTopY.toFixed(1)}, ${(tLeadX + 0.4 * s).toFixed(1)} ${finTopY.toFixed(1)} ` +
+      `L ${tTrailX.toFixed(1)} ${(finTopY + 0.35 * s).toFixed(1)} ` +
       `L ${rTrailX.toFixed(1)} ${trailSeatY.toFixed(1)} ` +
-      `L ${(finJoinX - 2.0 * s).toFixed(1)} ${rootBaseY.toFixed(1)} Z`;
+      `L ${(finJoinX - 3.2 * s).toFixed(1)} ${rootBaseY.toFixed(1)} Z`;
   } else if (isCRJ) {
     const shelfH = H * 0.11;
     const shelfEndX = rLeadX - 1.0 * s;
@@ -604,6 +654,17 @@ function buildSideEmpennage(ctx) {
       `${tCapSeg} ` +
       `L ${rTrailX.toFixed(1)} ${trailSeatY.toFixed(1)} ` +
       `L ${dorsalX.toFixed(1)} ${rootBaseY.toFixed(1)} Z`;
+  } else if (p === 'gulf_g280' || p === 'praetor') {
+    // Gulfstream G280 & Embraer Praetor 600 / ERJ-550 signature horizontal dorsal ram-air intake pod (`g280_1.jpg`, `emb550_1.jpg`)!
+    const scoopH = H * (p === 'gulf_g280' ? 0.175 : 0.135);
+    const scoopX = rLeadX - (p === 'gulf_g280' ? 2.85 : 2.25) * s;
+    finPath = `M ${scoopX.toFixed(1)} ${(crownY + 0.5).toFixed(1)} ` +
+      `L ${scoopX.toFixed(1)} ${(crownY - scoopH * 0.85).toFixed(1)} ` +
+      `Q ${scoopX.toFixed(1)} ${(crownY - scoopH).toFixed(1)}, ${(scoopX + 0.4 * s).toFixed(1)} ${(crownY - scoopH).toFixed(1)} ` +
+      `L ${(rLeadX + effSweepDx * 0.11).toFixed(1)} ${(crownY - scoopH * 1.08).toFixed(1)} ` +
+      `${tCapSeg} ` +
+      `L ${rTrailX.toFixed(1)} ${trailSeatY.toFixed(1)} ` +
+      `L ${scoopX.toFixed(1)} ${rootBaseY.toFixed(1)} Z`;
   } else if (isGulf) {
     // Gulfstream: subtle low dorsal spine + tight crisp fillet into a taut, straight swept fin leading edge!
     const spH = H * 0.055;
@@ -615,11 +676,15 @@ function buildSideEmpennage(ctx) {
       `L ${rTrailX.toFixed(1)} ${trailSeatY.toFixed(1)} ` +
       `L ${dorsalX.toFixed(1)} ${rootBaseY.toFixed(1)} Z`;
   } else if (isFalcon && ac.tailType !== 't-tail') {
+    // Falcon 2000EX / 4000 / 6X / 60X / 75X (`falcon_6x.jpeg`, `falcon_2000ex.jpg`, `df9808` Falcon 60X):
+    // Concave dorsal fin fillet + crisp Dassault fin-tip fairing cap!
+    const podBotY = finTopY + 0.85 * s;
+    const podBaseX = rLeadX + effSweepDx * ((crownY - podBotY) / finH);
     finPath = `M ${dorsalX.toFixed(1)} ${(crownY + 0.5).toFixed(1)} ` +
       `C ${(dorsalX + (rLeadX - dorsalX) * 0.65).toFixed(1)} ${(crownY - 0.1 * s).toFixed(1)}, ${(rLeadX - 0.4 * s).toFixed(1)} ${(crownY - finH * 0.04).toFixed(1)}, ${(rLeadX + effSweepDx * 0.18).toFixed(1)} ${(crownY - finH * 0.18).toFixed(1)} ` +
-      `L ${(tLeadX - 0.3 * s).toFixed(1)} ${(finTopY + 0.6 * s).toFixed(1)} ` +
-      `Q ${tLeadX.toFixed(1)} ${finTopY.toFixed(1)}, ${(tLeadX + effTipPx * 0.32).toFixed(1)} ${finTopY.toFixed(1)} ` +
-      `L ${tTrailX.toFixed(1)} ${(finTopY + 0.7 * s).toFixed(1)} ` +
+      `L ${podBaseX.toFixed(1)} ${podBotY.toFixed(1)} ` +
+      `C ${(podBaseX - 0.75 * s).toFixed(1)} ${(podBotY - 0.10 * s).toFixed(1)}, ${(podBaseX - 0.65 * s).toFixed(1)} ${finTopY.toFixed(1)}, ${(tLeadX + 0.5 * s).toFixed(1)} ${finTopY.toFixed(1)} ` +
+      `L ${tTrailX.toFixed(1)} ${(finTopY + 0.42 * s).toFixed(1)} ` +
       `L ${rTrailX.toFixed(1)} ${trailSeatY.toFixed(1)} ` +
       `L ${dorsalX.toFixed(1)} ${rootBaseY.toFixed(1)} Z`;
   } else {
@@ -639,33 +704,37 @@ function buildSideEmpennage(ctx) {
     // Fin tip cap seam & rudder hinge line
     if (ac.tailType === 't-tail') {
       finBehind += `<line x1="${(capBaseX + 0.1 * s).toFixed(1)}" y1="${(finTopY + 1.45 * s).toFixed(1)}" x2="${(tTrailX - 0.1 * s).toFixed(1)}" y2="${(finTopY + 1.55 * s).toFixed(1)}" stroke="${strokeCol}" stroke-width="0.60" opacity="0.38"/>`;
+    } else if (isFalconTri || (isFalcon && ac.tailType === 'cruciform')) {
+      finBehind += `<line x1="${(tLeadX - 0.35 * s).toFixed(1)}" y1="${(finTopY + 0.90 * s).toFixed(1)}" x2="${(tTrailX - 0.15 * s).toFixed(1)}" y2="${(finTopY + 0.95 * s).toFixed(1)}" stroke="${strokeCol}" stroke-width="0.58" opacity="0.40"/>`;
     }
-    const rudTopY = ac.tailType === 't-tail' ? (finTopY + 1.55 * s) : (finTopY + 1.4);
+    const rudTopY = ac.tailType === 't-tail' ? (finTopY + 1.55 * s) : (finTopY + 1.15 * s);
     const rudTopX = tTrailX - effTipPx * 0.30;
     const rudBotX = rTrailX - (rTrailX - rLeadX) * 0.25;
     finBehind += `<line x1="${rudTopX.toFixed(1)}" y1="${rudTopY.toFixed(1)}" x2="${rudBotX.toFixed(1)}" y2="${(crownY + H * 0.12).toFixed(1)}" stroke="${strokeCol}" stroke-width="0.72" opacity="0.55"/>`;
   }
 
-  // 2. Tri-jet Dorsal #2 S-Duct
+  // 2. Tri-jet Dorsal #2 S-Duct (sculpted to VN-A489 `falcon_8x_1.jpg` & N943MR `falcon_900ex_1.jpg`)
   const isWingTrijet = ac.engLayout === 'wing-trijet';
   const isWideSDuct = isWingTrijet && ac.centerEngMount === 's-duct';
   if (isFalconTri) {
-    const sdH = Math.min(H * 0.35, 2.85 * s);
+    const sdH = Math.min(H * 0.38, 3.0 * s);
     const sdTopY = crownY - sdH;
     const nacLeadX = ox + ac.nacX * s;
-    const sdLeadX = Math.min(rLeadX - 5.2 * s, nacLeadX - 4.0 * s);
-    const sdRearTopX = Math.max(rLeadX + effSweepDx * 0.28, fusTipX - 3.0 * s);
-    const nozR = Math.min(H * 0.14, 1.12 * s);
-    const ductD = `M ${(sdLeadX + 0.5 * s).toFixed(1)} ${sdTopY.toFixed(1)} ` +
-      `L ${sdRearTopX.toFixed(1)} ${sdTopY.toFixed(1)} ` +
-      `L ${fusTipX.toFixed(1)} ${(fuse.tailTipY - nozR).toFixed(1)} ` +
+    const sdLeadX = Math.min(rLeadX - 3.6 * s, nacLeadX - 1.5 * s);
+    const finJoinX = rLeadX + effSweepDx * ((crownY - sdTopY) / finH);
+    const nozR = H * 0.155;
+    // Rounded aerodynamic S-duct intake barrel flowing cleanly into fin base & rear #2 center tailpipe!
+    const ductD = `M ${(sdLeadX + 0.65 * s).toFixed(1)} ${sdTopY.toFixed(1)} ` +
+      `L ${(finJoinX - 2.2 * s).toFixed(1)} ${sdTopY.toFixed(1)} ` +
+      `C ${(finJoinX + 1.2 * s).toFixed(1)} ${sdTopY.toFixed(1)}, ${(rTrailX - 1.6 * s).toFixed(1)} ${(fuse.tailTipY - nozR).toFixed(1)}, ${fusTipX.toFixed(1)} ${(fuse.tailTipY - nozR).toFixed(1)} ` +
       `L ${fusTipX.toFixed(1)} ${(fuse.tailTipY + nozR).toFixed(1)} ` +
-      `L ${sdLeadX.toFixed(1)} ${(crownY + H * 0.22).toFixed(1)} ` +
-      `L ${sdLeadX.toFixed(1)} ${(sdTopY + 0.35 * s).toFixed(1)} ` +
-      `Q ${sdLeadX.toFixed(1)} ${sdTopY.toFixed(1)}, ${(sdLeadX + 0.5 * s).toFixed(1)} ${sdTopY.toFixed(1)} Z`;
+      `L ${sdLeadX.toFixed(1)} ${(crownY + H * 0.14).toFixed(1)} ` +
+      `C ${(sdLeadX - 0.18 * s).toFixed(1)} ${(crownY - sdH * 0.25).toFixed(1)}, ${(sdLeadX - 0.18 * s).toFixed(1)} ${(sdTopY + sdH * 0.22).toFixed(1)}, ${(sdLeadX + 0.65 * s).toFixed(1)} ${sdTopY.toFixed(1)} Z`;
     finBehind += `<path d="${ductD}" fill="${fillCol}" stroke="${strokeCol}" stroke-width="1.12" ${isGhost ? 'stroke-dasharray="4,2"' : ''}/>`;
     if (!isGhost) {
-      finBehind += `<line x1="${(sdLeadX + 0.8 * s).toFixed(1)}" y1="${(sdTopY + 0.4).toFixed(1)}" x2="${(sdLeadX + 0.8 * s).toFixed(1)}" y2="${(crownY - 0.2).toFixed(1)}" stroke="${strokeCol}" stroke-width="0.82" opacity="0.72"/>`;
+      // Metallic intake lip ring seam & subtle S-duct lower fairing crease onto cabin crown
+      finBehind += `<line x1="${(sdLeadX + 0.62 * s).toFixed(1)}" y1="${(sdTopY + 0.3).toFixed(1)}" x2="${(sdLeadX + 0.62 * s).toFixed(1)}" y2="${(crownY - 0.1).toFixed(1)}" stroke="${strokeCol}" stroke-width="0.80" opacity="0.72"/>`;
+      finBehind += `<path d="M ${(sdLeadX + 0.2 * s).toFixed(1)} ${crownY.toFixed(1)} Q ${(sdLeadX + 3.2 * s).toFixed(1)} ${(crownY + H * 0.045).toFixed(1)}, ${(rLeadX + 1.5 * s).toFixed(1)} ${(crownY + H * 0.07).toFixed(1)}" fill="none" stroke="${strokeCol}" stroke-width="0.58" opacity="0.42"/>`;
     }
   } else if (isWideSDuct) {
     const intakeH = ac.nacOD * 0.86 * s;
@@ -709,14 +778,14 @@ function buildSideEmpennage(ctx) {
     const fTrail = rTrailX + (tTrailX - rTrailX) * frac;
     hStabFront += drawAirfoilStab(hY, fLead - 2.2 * s, Math.max(overallTailX, fTrail + 2.4 * s), 0.92, 1.15 * s);
   } else {
-    const stabY = crownY + H * 0.30;
-    hStabFront += drawAirfoilStab(stabY, fusTipX - tl * 0.46, overallTailX, 1.05, -1.25 * s);
+    const stabY = crownY + H * 0.275;
+    hStabFront += drawAirfoilStab(stabY, fusTipX - tl * 0.56, overallTailX, 1.05, -1.45 * s);
   }
 
   if (!isGhost && isFalconTri) {
-    const nozR = Math.min(H * 0.125, 1.02 * s);
-    const nozL = 0.9 * s;
-    hStabFront += `<path d="M ${fusTipX.toFixed(1)} ${(fuse.tailTipY - nozR).toFixed(1)} L ${(fusTipX + nozL).toFixed(1)} ${(fuse.tailTipY - nozR * 0.82).toFixed(1)} L ${(fusTipX + nozL).toFixed(1)} ${(fuse.tailTipY + nozR * 0.82).toFixed(1)} L ${fusTipX.toFixed(1)} ${(fuse.tailTipY + nozR).toFixed(1)} Z" fill="${fillCol}" stroke="${strokeCol}" stroke-width="0.85"/>`;
+    const nozR = H * 0.145;
+    const nozL = 0.85 * s;
+    hStabFront += `<path d="M ${(fusTipX - 0.3).toFixed(1)} ${(fuse.tailTipY - nozR).toFixed(1)} L ${(fusTipX + nozL).toFixed(1)} ${(fuse.tailTipY - nozR * 0.86).toFixed(1)} L ${(fusTipX + nozL).toFixed(1)} ${(fuse.tailTipY + nozR * 0.86).toFixed(1)} L ${(fusTipX - 0.3).toFixed(1)} ${(fuse.tailTipY + nozR).toFixed(1)} Z" fill="${theme.surface2}" stroke="${strokeCol}" stroke-width="0.85"/>`;
   }
 
   return { finBehind, hStabFront };

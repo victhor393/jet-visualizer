@@ -66,25 +66,28 @@ function drawSideAircraft(ac, datumX, groundY, s, theme, opts = {}) {
 
   let finTipTrailX, finTipLeadX, finRootLeadX, finRootTrailX, sweepDx;
   if (ac.tailType === 't-tail') {
-    const aftTailOffset = (p === 'bae_146' ? 3.2 : (p === 'douglas_dc9_717' ? 2.4 : (p.startsWith('gulf_') ? 1.15 : (p === 'crj' || p === 'fokker_70_100' || p === 'dornier_328' ? 1.8 : 1.3)))) * s;
-    const teDeg = p === 'crj' ? 32 : (p === 'douglas_dc9_717' || p === 'fokker_70_100' ? 29 : (p === 'dornier_328' ? 21 : (p.startsWith('gulf_') ? 23.5 : 25)));
-    const leDeg = p === 'crj' || p === 'douglas_dc9_717' ? 43 : (p === 'dornier_328' ? 36 : (p.startsWith('gulf_') ? 40.5 : 41.5));
+    const aftTailOffset = (p === 'dornier_328' ? 3.2 : (p === 'douglas_dc9_717' ? 3.0 : (p === 'fokker_70_100' ? 2.2 : (p === 'bae_146' ? 1.6 : (p === 'gulf_g7' || p === 'gulf_g8' ? 0.58 : (p === 'gulf_g280' ? 0.95 : (p.startsWith('gulf_') ? 1.15 : (p === 'crj' ? 1.8 : 1.3)))))))) * s;
+    const teDeg = p === 'crj' ? 32 : (p === 'douglas_dc9_717' ? 31 : (p === 'fokker_70_100' ? 27 : (p === 'bae_146' ? 26 : (p === 'dornier_328' || p === 'erj145' ? 21 : (p.startsWith('gulf_') ? 23.5 : 25)))));
+    const leDeg = p === 'crj' ? 43 : (p === 'douglas_dc9_717' ? 41 : (p === 'fokker_70_100' ? 40 : (p === 'bae_146' ? 39 : (p === 'erj145' ? 38 : (p === 'dornier_328' ? 36 : (p.startsWith('gulf_') ? 40.5 : 41.5))))));
     finRootTrailX = fusTipX - aftTailOffset;
     finTipTrailX = finRootTrailX + Math.tan((teDeg * Math.PI) / 180) * finH;
     finTipLeadX = finTipTrailX - finTipPx;
     sweepDx = Math.tan((leDeg * Math.PI) / 180) * finH;
     finRootLeadX = finTipLeadX - sweepDx;
   } else if (ac.tailType === 'cruciform' || ac.tailType === 'trijet-cruciform') {
-    finRootTrailX = fusTipX - 1.2 * s;
-    finTipTrailX = finRootTrailX + Math.tan((17 * Math.PI) / 180) * finH;
+    // On Falcon trijets (`falcon_8x_1.jpg` VN-A489), the cylindrical #2 center-engine tailpipe protrudes ~2.5 ft aft of the rudder base!
+    finRootTrailX = fusTipX - (ac.tailType === 'trijet-cruciform' ? 2.5 : 1.3) * s;
+    finTipTrailX = finRootTrailX + Math.tan((17.5 * Math.PI) / 180) * finH;
     finTipLeadX = finTipTrailX - finTipPx;
-    sweepDx = Math.tan((43 * Math.PI) / 180) * finH;
+    sweepDx = Math.tan((42.5 * Math.PI) / 180) * finH;
     finRootLeadX = finTipLeadX - sweepDx;
   } else {
-    finRootTrailX = fusTipX - 2.0 * s;
+    // Conventional-tail airliners (`737-600`, `A318`, `E170`, `A220`, widebodies): APU tailcone extends ~5.0–7.5 ft aft of the rudder base!
+    const convOffset = (p === 'ejet' || p === 'e195_e2' ? 5.0 : (p === 'boeing_737' ? 6.0 : (p === 'airbus_a320' || p === 'a220' ? 6.4 : 7.5))) * s;
+    finRootTrailX = fusTipX - convOffset;
     finTipTrailX = finRootTrailX + Math.tan((16.5 * Math.PI) / 180) * finH;
     finTipLeadX = finTipTrailX - finTipPx;
-    sweepDx = Math.tan((40.5 * Math.PI) / 180) * finH;
+    sweepDx = Math.tan((40.0 * Math.PI) / 180) * finH;
     finRootLeadX = finTipLeadX - sweepDx;
   }
 
@@ -117,6 +120,20 @@ function drawSideAircraft(ac, datumX, groundY, s, theme, opts = {}) {
     const cX1 = ox + (chainData.wingLE - 3.5) * s;
     const cX2 = ox + (chainData.wingTE + 5.0) * s;
     out += `<path d="M ${cX1.toFixed(1)} ${bellyY.toFixed(1)} Q ${(cX1 + (cX2 - cX1) * 0.5).toFixed(1)} ${(bellyY + 1.25 * s).toFixed(1)}, ${cX2.toFixed(1)} ${bellyY.toFixed(1)} Z" fill="${theme.wingFill}" stroke="${strokeCol}" stroke-width="0.95"/>`;
+  }
+
+  // Dornier 328JET signature ventral tailcone stabilizing strake (`do328jet_1.jpg` G-CJAB & `do328jet_2.jpg` OY-NCM)!
+  if (!isGhost && p === 'dornier_328' && fuse.bellyBez) {
+    const bz = fuse.bellyBez;
+    const evalBez = (u) => {
+      const m = 1 - u;
+      return {
+        x: m * m * m * bz.x0 + 3 * m * m * u * bz.x1 + 3 * m * u * u * bz.x2 + u * u * u * bz.x3,
+        y: m * m * m * bz.y0 + 3 * m * m * u * bz.y1 + 3 * m * u * u * bz.y2 + u * u * u * bz.y3
+      };
+    };
+    const vFwd = evalBez(0.66), vMid = evalBez(0.45), vAft = evalBez(0.24);
+    out += `<path d="M ${vFwd.x.toFixed(1)} ${(vFwd.y - 0.3).toFixed(1)} L ${(vFwd.x + 2.0 * s).toFixed(1)} ${(vMid.y + 1.05 * s).toFixed(1)} L ${(vAft.x - 0.6 * s).toFixed(1)} ${(vAft.y + 0.85 * s).toFixed(1)} L ${vAft.x.toFixed(1)} ${(vAft.y - 0.3).toFixed(1)} Z" fill="${fillCol}" stroke="${strokeCol}" stroke-width="0.90"/>`;
   }
 
   // Tail Skid (G9000, G9500, Falcon 80X, Falcon 130X-ER) — evaluated directly on lower tailcone cubic Bezier so it sits 100% flush!
@@ -253,8 +270,8 @@ function drawSideAircraft(ac, datumX, groundY, s, theme, opts = {}) {
 
   // 6. Crisp CAD Landing Gear (forward-raked `/` nose oleo right under aft cockpit window + triangulated aft drag strut!)
   if (!isGhost) {
-    const ngX = ox + nl * 0.65;
-    const mgX = wingX + (ac.isUnderwing ? 2.6 : 2.8) * s;
+    const ngX = ox + nl * (p === 'crj' ? 0.58 : (ac.isUnderwing && !ac.isHighWing ? 0.71 : 0.65));
+    const mgX = wingX + (ac.isUnderwing ? (ac.isHighWing ? 1.4 : 2.4) : 2.8) * s;
     const wheelR = getWheelRadiusFt(ac) * s * 0.84;
     const ngR = wheelR * 0.74;
     const ngTopY = bellyY - H * 0.02;
@@ -323,17 +340,25 @@ function drawSideAircraft(ac, datumX, groundY, s, theme, opts = {}) {
       const wt = ac.wingtips || 'none';
       if (wt === 'none') return '';
       if (wt === 'raked') {
-        if (!isFalcon10) return '';
-        const uH = 1.7 * s;
-        return `<path d="M ${tx.toFixed(1)} ${ty.toFixed(1)} Q ${(tx + tipC * 0.45).toFixed(1)} ${(ty - uH * 0.4).toFixed(1)}, ${(tx + tipC * 0.95).toFixed(1)} ${(ty - uH).toFixed(1)} L ${(tx + tipC * 1.15).toFixed(1)} ${(ty - uH * 0.85).toFixed(1)} Q ${(tx + tipC * 0.85).toFixed(1)} ${(ty - uH * 0.15).toFixed(1)}, ${(tx + tipC).toFixed(1)} ${(ty + H * 0.02).toFixed(1)} Z" fill="${fillCol}" stroke="${strokeCol}" stroke-width="0.88"/>`;
+        if (isFalcon10) {
+          // Falcon 10X / 100X / 130X high-aspect swept curved blended winglet (`falcon_10x.png` & `df9808` Falcon 100X)
+          const wlH = 4.4 * s;
+          return `<path d="M ${(tx - tipC * 0.12).toFixed(1)} ${(ty + H * 0.005).toFixed(1)} Q ${(tx + tipC * 0.50).toFixed(1)} ${(ty - wlH * 0.18).toFixed(1)}, ${(tx + tipC * 1.56).toFixed(1)} ${(ty - wlH).toFixed(1)} L ${(tx + tipC * 1.82).toFixed(1)} ${(ty - wlH).toFixed(1)} Q ${(tx + tipC * 1.22).toFixed(1)} ${(ty - wlH * 0.18).toFixed(1)}, ${(tx + tipC * 0.88).toFixed(1)} ${(ty + H * 0.035).toFixed(1)} Z" fill="${fillCol}" stroke="${strokeCol}" stroke-width="0.90"/>`;
+        }
+        // Embraer E2 / widebody high-aspect raked wingtip subtle upward dihedral sweep
+        const uH = 1.6 * s;
+        return `<path d="M ${tx.toFixed(1)} ${ty.toFixed(1)} Q ${(tx + tipC * 0.45).toFixed(1)} ${(ty - uH * 0.35).toFixed(1)}, ${(tx + tipC * 1.15).toFixed(1)} ${(ty - uH).toFixed(1)} L ${(tx + tipC * 1.35).toFixed(1)} ${(ty - uH * 0.85).toFixed(1)} Q ${(tx + tipC * 0.95).toFixed(1)} ${(ty - uH * 0.15).toFixed(1)}, ${(tx + tipC * 0.88).toFixed(1)} ${(ty + H * 0.03).toFixed(1)} Z" fill="${fillCol}" stroke="${strokeCol}" stroke-width="0.85"/>`;
       }
       if (wt === 'fence') {
         const fUp = 2.1 * s, fDn = 1.1 * s;
         return `<path d="M ${tx.toFixed(1)} ${ty.toFixed(1)} L ${(tx + tipC * 0.40).toFixed(1)} ${(ty - fUp).toFixed(1)} L ${(tx + tipC * 0.78).toFixed(1)} ${(ty - fUp * 0.85).toFixed(1)} L ${(tx + tipC * 0.92).toFixed(1)} ${(ty + fDn).toFixed(1)} L ${(tx + tipC * 0.35).toFixed(1)} ${(ty + fDn * 0.85).toFixed(1)} Z" fill="${fillCol}" stroke="${strokeCol}" stroke-width="0.85"/>`;
       }
       if (wt === 'blended' || wt === 'sharklet') {
-        const wlH = Math.min(5.8, Math.max(4.0, ac.span * 0.056)) * s;
-        return `<path d="M ${(tx - tipC * 0.12).toFixed(1)} ${(ty + H * 0.005).toFixed(1)} Q ${(tx + tipC * 0.38).toFixed(1)} ${(ty - wlH * 0.22).toFixed(1)}, ${(tx + tipC * 1.04).toFixed(1)} ${(ty - wlH).toFixed(1)} L ${(tx + tipC * 1.30).toFixed(1)} ${(ty - wlH).toFixed(1)} Q ${(tx + tipC * 1.06).toFixed(1)} ${(ty - wlH * 0.20).toFixed(1)}, ${(tx + tipC * 0.88).toFixed(1)} ${(ty + H * 0.035).toFixed(1)} Z" fill="${fillCol}" stroke="${strokeCol}" stroke-width="0.90"/>`;
+        const isSweptBiz = isGulf || p.startsWith('falcon_') || p === 'praetor';
+        const wlH = (isSweptBiz ? Math.min(4.8, Math.max(3.6, ac.span * 0.048)) : Math.min(5.8, Math.max(4.0, ac.span * 0.056))) * s;
+        const rake = isSweptBiz ? 1.62 : 1.04;
+        const tipW = isSweptBiz ? 0.26 : 0.26;
+        return `<path d="M ${(tx - tipC * 0.12).toFixed(1)} ${(ty + H * 0.005).toFixed(1)} Q ${(tx + tipC * (isSweptBiz ? 0.52 : 0.38)).toFixed(1)} ${(ty - wlH * 0.18).toFixed(1)}, ${(tx + tipC * rake).toFixed(1)} ${(ty - wlH).toFixed(1)} L ${(tx + tipC * (rake + tipW)).toFixed(1)} ${(ty - wlH).toFixed(1)} Q ${(tx + tipC * (isSweptBiz ? 1.24 : 1.06)).toFixed(1)} ${(ty - wlH * 0.18).toFixed(1)}, ${(tx + tipC * 0.88).toFixed(1)} ${(ty + H * 0.035).toFixed(1)} Z" fill="${fillCol}" stroke="${strokeCol}" stroke-width="0.90"/>`;
       }
       // Smoothly radiused canted winglet (Gulfstream G-IV/G550/G280, CRJ, E170/190) — curved root fillet instead of sharp corner!
       const wlH = Math.min(5.5, Math.max(3.8, ac.span * 0.055)) * s;
@@ -367,9 +392,10 @@ function drawSideAircraft(ac, datumX, groundY, s, theme, opts = {}) {
       out += `<path d="M ${fLE.toFixed(1)} ${(bellyY - 0.2).toFixed(1)} C ${(fLE + (fairEnd - fLE) * 0.26).toFixed(1)} ${(bellyY + canoeDip).toFixed(1)}, ${(visWLE + wChord * 0.62).toFixed(1)} ${(bellyY + canoeDip * 0.80).toFixed(1)}, ${fairEnd.toFixed(1)} ${(bellyY - H * 0.03).toFixed(1)}" fill="none" stroke="${strokeCol}" stroke-width="1.25"/>`;
 
       // Airfoil-rounded wing root nose (`C`-curve at visWLE instead of sharp polygon spike!) tapering outboard
-      const dihedDeg = ac.isUnderwing ? 2.6 : 1.2;
-      const rootY = bellyY - H * (ac.isUnderwing ? 0.09 : 0.055);
-      const rootHalfT = H * (ac.isUnderwing ? 0.042 : 0.046);
+      // Underwing airliners have ~5.6° true wing dihedral (`boeing_737_600.png`, `airbus_a318.png`, `embraer_erj_170.gif`, `a220_300_1.jpg`)!
+      const dihedDeg = ac.isUnderwing ? 5.6 : 1.2;
+      const rootY = bellyY - H * (ac.isUnderwing ? 0.16 : 0.055);
+      const rootHalfT = H * (ac.isUnderwing ? 0.045 : 0.046);
       const tipY = rootY - Math.tan((dihedDeg * Math.PI) / 180) * halfOutFt * s;
       let wingSvg = `<path d="M ${(visWLE + 1.4 * s).toFixed(1)} ${(rootY - rootHalfT).toFixed(1)} ` +
         `C ${(visWLE - 0.5 * s).toFixed(1)} ${(rootY - rootHalfT * 0.8).toFixed(1)}, ${(visWLE - 0.5 * s).toFixed(1)} ${(rootY + rootHalfT * 0.9).toFixed(1)}, ${(visWLE + 1.6 * s).toFixed(1)} ${(rootY + rootHalfT).toFixed(1)} ` +
@@ -392,9 +418,9 @@ function drawSideAircraft(ac, datumX, groundY, s, theme, opts = {}) {
 
   // 7. Sculpted Barrel Engine Nacelles (proud crown placement on rear bizjets, rounded intake lip & compact exhaust ring!)
   const isRearGTF = !ac.isUnderwing && ac.nacOD >= 7.0;
-  const nacFill = isGhost ? 'none' : (isRearGTF ? '#f59e0b' : fillCol);
-  const nacFillOp = isGhost ? 1 : (isRearGTF ? 0.22 : 1);
-  const nacStroke = isGhost ? ghostColor : (isRearGTF ? '#f59e0b' : strokeCol);
+  const nacFill = isGhost ? 'none' : fillCol;
+  const nacFillOp = 1;
+  const nacStroke = isGhost ? ghostColor : strokeCol;
   const isLongRear = !ac.isUnderwing && !isRearGTF;
   const isUnderwingHB = ac.isUnderwing && !ac.isHighWing;
   const nacAspect = isRearGTF ? 2.05 : (isLongRear ? (p.startsWith('gulf_') || p === 'erj145' || p === 'douglas_dc9_717' ? 2.72 : 2.55) : (ac.isHighWing ? 2.05 : 1.75));
@@ -421,7 +447,7 @@ function drawSideAircraft(ac, datumX, groundY, s, theme, opts = {}) {
       const nTop1 = py + pH * 0.29, nBot1 = py + pH * 0.71;
       podInner += `<path d="M ${(px + pL - 0.5).toFixed(1)} ${nTop0.toFixed(1)} L ${(px + pL + nozL).toFixed(1)} ${nTop1.toFixed(1)} L ${(px + pL + nozL).toFixed(1)} ${nBot1.toFixed(1)} L ${(px + pL - 0.5).toFixed(1)} ${nBot0.toFixed(1)} Z" fill="${theme.surface2}" stroke="${nacStroke}" stroke-width="0.82"/>`;
     }
-    podInner += `<path d="${cowlingD}" fill="${nacFill}" fill-opacity="${nacFillOp}" stroke="${nacStroke}" stroke-width="${isRearGTF ? 1.35 : 1.12}" ${isGhost ? 'stroke-dasharray="4,2"' : ''}/>`;
+    podInner += `<path d="${cowlingD}" fill="${nacFill}" fill-opacity="${nacFillOp}" stroke="${nacStroke}" stroke-width="1.12" ${isGhost ? 'stroke-dasharray="4,2"' : ''}/>`;
     if (!isGhost) {
       podInner += `<line x1="${lipX.toFixed(1)}" y1="${(py + pH * 0.04).toFixed(1)}" x2="${lipX.toFixed(1)}" y2="${(py + pH * 0.96).toFixed(1)}" stroke="${nacStroke}" stroke-width="0.72" opacity="0.68"/>`;
       if (isUnderwingHB || ac.isHighWing) {
@@ -450,12 +476,13 @@ function drawSideAircraft(ac, datumX, groundY, s, theme, opts = {}) {
       const hwRootY = crownY + H * 0.01;
       const halfOutIn = Math.max(0, dIn - ac.fusW * 0.5);
       const halfOutOut = Math.max(0, dOut - ac.fusW * 0.5);
-      const wingYIn = hwRootY + Math.tan((2.0 * Math.PI) / 180) * halfOutIn * s;
-      const wingYOut = hwRootY + Math.tan((2.0 * Math.PI) / 180) * halfOutOut * s;
-      const nyIn = wingYIn + H * 0.14;
-      const nyOut = wingYOut + H * 0.15;
+      const wingYIn = hwRootY + Math.tan((2.5 * Math.PI) / 180) * halfOutIn * s;
+      const wingYOut = hwRootY + Math.tan((2.5 * Math.PI) / 180) * halfOutOut * s;
+      // BAe 146 / Avro RJ (`bae_146_200.png`): 4 ALF502 pods hang on underwing pylons well below the anhedral high wing!
+      const nyIn = wingYIn + H * 0.28;
+      const nyOut = wingYOut + H * 0.30;
       const mkHwPyl = (px, py, wy, wStart) => isGhost ? '' :
-        `<path d="M ${(px + nacLBase * 0.24).toFixed(1)} ${(py + nacH * 0.06).toFixed(1)} L ${wStart.toFixed(1)} ${(wy + H * 0.02).toFixed(1)} L ${(wStart + wChord * 0.34).toFixed(1)} ${(wy + H * 0.04).toFixed(1)} L ${(px + nacLBase * 0.86).toFixed(1)} ${(py + nacH * 0.14).toFixed(1)} Z" fill="${fillCol}" stroke="${strokeCol}" stroke-width="0.78"/>`;
+        `<path d="M ${(px + nacLBase * 0.22).toFixed(1)} ${(py + nacH * 0.06).toFixed(1)} L ${wStart.toFixed(1)} ${(wy + H * 0.02).toFixed(1)} L ${(wStart + wChord * 0.38).toFixed(1)} ${(wy + H * 0.04).toFixed(1)} L ${(px + nacLBase * 0.88).toFixed(1)} ${(py + nacH * 0.14).toFixed(1)} Z" fill="${fillCol}" stroke="${strokeCol}" stroke-width="0.78"/>`;
       const wStartIn = wLE + Math.tan((ac.wingSweep * Math.PI) / 180) * halfOutIn * s;
       const wStartOut = wLE + Math.tan((ac.wingSweep * Math.PI) / 180) * halfOutOut * s;
       out += drawSideNacPod(nxIn, nyIn, nacH, nacLBase, mkHwPyl(nxIn, nyIn, wingYIn, wStartIn));
@@ -481,14 +508,18 @@ function drawSideAircraft(ac, datumX, groundY, s, theme, opts = {}) {
     const nacH = (uwGeom ? uwGeom.nacVertFt : ac.nacOD) * s;
     const nx = ox + ac.nacX * s;
     const isFalconFam = p.startsWith('falcon_');
-    // Photo & reference calibrated (`g550_1.jpg`, G5700 ref): Gulfstream/bizjet rear nacelles sit PROUD of crownY (-0.09*H),
-    // placing their lower cowling right along the fuselage midline (~0.52*H, level with lower cabin window edge)!
+    const isFalconTriSide = ac.tailType === 'trijet-cruciform';
+    const isFlushCrownRear = p === 'gulf_g280' || p === 'praetor' || p === 'crj';
+    // Photo & reference calibrated:
+    // - G550/G600/G700 sit proud of crownY (-0.09*H); G280/Praetor/CRJ sit flush at crownY (-0.01*H, clearing dorsal scoops/shelves!);
+    // - ERJ-145 mounts nacelles at +0.02*H (`embraer_erj_135_145.png`);
+    // - Falcon trijets (`falcon_8x_1.jpg` VN-A489) mount #1/#3 nacelles at +0.08*H; Falcon twinjets at +0.03*H!
     const rearNy = ac.fusH <= 9.2
-      ? (crownY + (isRearGTF ? -nacH * 0.16 : (isFalconFam ? -H * 0.02 : -H * 0.09)))
-      : (crownY + H * 0.09 - (isRearGTF ? nacH * 0.14 : 0));
+      ? (crownY + (isRearGTF ? -nacH * 0.10 : (isFalconTriSide ? H * 0.08 : (isFalconFam ? H * 0.03 : (p === 'erj145' ? H * 0.02 : (isFlushCrownRear ? -H * 0.01 : -H * 0.09))))))
+      : (crownY + H * 0.09 - (isRearGTF ? nacH * 0.10 : 0));
     const ny = !ac.isUnderwing
       ? rearNy
-      : (ac.isHighWing ? (crownY + H * 0.18) : (bellyY - uwGeom.nacTopAboveBellyFt * s));
+      : (ac.isHighWing ? (crownY + H * 0.15) : (bellyY - uwGeom.nacTopAboveBellyFt * s));
     let pyl = '';
     if (!isGhost) {
       if (ac.isHighWing) {
@@ -650,7 +681,7 @@ function drawTopAircraft(ac, datumX, centerY, s, theme, opts = {}) {
   const isRearGTFTop = !ac.isUnderwing && ac.nacOD >= 7.0;
   const topNacAspect = isRearGTFTop ? 2.05 : (!ac.isUnderwing ? 2.65 : (ac.isHighWing ? 2.18 : 1.82));
   const nacL = nacW * topNacAspect;
-  const nacStroke = isGhost ? ghostColor : (isRearGTFTop ? '#f59e0b' : strokeCol);
+  const nacStroke = isGhost ? ghostColor : strokeCol;
   const drawTopNac = (nx, nyCenter) => {
     const y0 = nyCenter - nacW / 2;
     const nozL = nacL * 0.16;
@@ -1213,14 +1244,19 @@ function drawSideCabin(ac, datumX, bellyY, s, theme, accentCol, ghostAc) {
   let out = `<g class="ac-clickable" data-id="${ac.id}">`;
   out += `<defs><clipPath id="${clipId}"><path d="${fuse.d}"/></clipPath></defs>`;
 
-  // Optional faint vertical fin silhouette outline behind tailcone for instant type recognition
+  // Optional faint vertical fin silhouette outline behind tailcone for instant type recognition (seated cleanly into sloped tailcone spine)
   const overallTailX = ox + L;
   const finH = Math.min(ac.finAboveCrown * s * 0.42, 42);
   const finRootPx = ac.finRoot * s;
   const sweepDx = Math.tan((ac.finSweep * Math.PI) / 180) * finH;
-  const finTrailX = Math.min(ox + fusLPx - 1.2 * s, overallTailX - 1.8 * s);
+  const pCab = ac.noseProfile;
+  const cabFinOff = ac.tailType === 'conventional'
+    ? (pCab === 'ejet' || pCab === 'e195_e2' ? 5.0 : (pCab === 'boeing_737' ? 6.0 : (pCab === 'airbus_a320' || pCab === 'a220' ? 6.4 : 7.5))) * s
+    : (ac.tailType === 'trijet-cruciform' ? 2.5 * s : (pCab === 'dornier_328' ? 3.2 * s : (pCab === 'douglas_dc9_717' ? 3.0 * s : 1.2 * s)));
+  const finTrailX = Math.min(ox + fusLPx - cabFinOff, overallTailX - 1.5 * s);
   const finLeadX = finTrailX - finRootPx;
-  out += `<path d="M ${finLeadX.toFixed(1)} ${(crownY + 2).toFixed(1)} L ${(finLeadX + sweepDx).toFixed(1)} ${(crownY - finH).toFixed(1)} L ${(finTrailX + sweepDx * 0.65).toFixed(1)} ${(crownY - finH).toFixed(1)} L ${finTrailX.toFixed(1)} ${(crownY + 4).toFixed(1)} Z" fill="none" stroke="${theme.muted}" stroke-width="0.9" stroke-dasharray="3,2" opacity="0.28"/>`;
+  const finSeatY = ac.tailType === 'conventional' ? (crownY + H * 0.04) : Math.max(crownY + 1, fuse.tailTipY - H * 0.05);
+  out += `<path d="M ${finLeadX.toFixed(1)} ${(crownY + 0.5).toFixed(1)} L ${(finLeadX + sweepDx).toFixed(1)} ${(crownY - finH).toFixed(1)} L ${(finTrailX + sweepDx * 0.55).toFixed(1)} ${(crownY - finH).toFixed(1)} L ${finTrailX.toFixed(1)} ${finSeatY.toFixed(1)}" fill="none" stroke="${theme.muted}" stroke-width="0.9" stroke-dasharray="3,2" opacity="0.28"/>`;
 
   // Base cutaway fuselage shell
   out += `<path d="${fuse.d}" fill="${theme.surface}" fill-opacity="0.92" stroke="${accentCol}" stroke-width="1.65"/>`;

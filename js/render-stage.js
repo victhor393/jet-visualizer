@@ -373,7 +373,7 @@ function renderStage() {
 
         // 6. Engines (intake lip, fan blades ring, spinner & pylons)
         const isRearGTF = !ac.isUnderwing && ac.nacOD >= 7.0;
-        const nacStroke = isRearGTF ? '#f59e0b' : theme.fuseStroke;
+        const nacStroke = theme.fuseStroke;
         const drawNac = (nx, ny) => {
           if (ac.id === 'B736') {
             // Flattened-bottom CFM56-7B "hamster-pouch" fan cowl
@@ -383,7 +383,7 @@ function renderStage() {
               `<ellipse cx="${nx.toFixed(1)}" cy="${(ny - ry * 0.03).toFixed(1)}" rx="${(rx * 0.77).toFixed(1)}" ry="${(ry * 0.76).toFixed(1)}" fill="${theme.winFill}"/>` +
               `<circle cx="${nx.toFixed(1)}" cy="${(ny - ry * 0.03).toFixed(1)}" r="${(ry * 0.22).toFixed(1)}" fill="${theme.muted}"/>`;
           }
-          return `<circle cx="${nx.toFixed(1)}" cy="${ny.toFixed(1)}" r="${nacR.toFixed(1)}" fill="${theme.surface2}" stroke="${nacStroke}" stroke-width="${isRearGTF ? 1.45 : 1.15}"/>` +
+          return `<circle cx="${nx.toFixed(1)}" cy="${ny.toFixed(1)}" r="${nacR.toFixed(1)}" fill="${theme.surface2}" stroke="${nacStroke}" stroke-width="1.15"/>` +
             `<circle cx="${nx.toFixed(1)}" cy="${ny.toFixed(1)}" r="${(nacR * 0.78).toFixed(1)}" fill="${theme.winFill}"/>` +
             `<circle cx="${nx.toFixed(1)}" cy="${ny.toFixed(1)}" r="${(nacR * 0.22).toFixed(1)}" fill="${theme.muted}"/>`;
         };

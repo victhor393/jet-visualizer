@@ -1006,13 +1006,14 @@ function getVerticalRatios(ac) {
     };
   }
   if (ac.isUnderwing) {
+    const hiWin = ac.noseProfile === 'boeing_737' || ac.noseProfile === 'ejet';
     return {
-      winCYRatio: ac.winCYRatio ?? 0.39,
+      winCYRatio: ac.winCYRatio ?? (hiWin ? 0.355 : 0.385),
       floorRatio: 0.62,
-      doorTopRatio: 0.18,
-      doorBotRatio: 0.62,
-      exitTopRatio: 0.23,
-      exitBotRatio: 0.59,
+      doorTopRatio: hiWin ? 0.16 : 0.18,
+      doorBotRatio: hiWin ? 0.60 : 0.62,
+      exitTopRatio: hiWin ? 0.21 : 0.23,
+      exitBotRatio: hiWin ? 0.57 : 0.59,
       wingRootTopRatio: 0.68,
       cheatTopRatio: 0.56,
       cheatBotRatio: 0.65
