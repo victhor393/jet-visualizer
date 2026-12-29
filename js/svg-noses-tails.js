@@ -33,7 +33,8 @@ function buildSideFuselageAndNose(ac, ox, crownY, s, theme, winCY) {
   } else if (isFalconTwin) {
     apuFrac = 0.35; apuHalfFrac = 0.052; upperDropHold = 0.46; bellyExtMult = 0.56; bellyLiftCtrl = 0.07;
   } else if (p.startsWith('gulf_')) {
-    apuFrac = 0.24; apuHalfFrac = 0.038; upperDropHold = 0.44; bellyExtMult = 0.66; bellyLiftCtrl = 0.06;
+    // Gulfstream: upper spine stays nearly level into rudder base; lower belly sweeps up in a clean continuous convex curve
+    apuFrac = 0.15; apuHalfFrac = 0.032; upperDropHold = 0.62; bellyExtMult = 0.68; bellyLiftCtrl = 0.14;
   } else if (p === 'falcon_10x') {
     apuFrac = 0.24; apuHalfFrac = 0.040; upperDropHold = 0.44; bellyExtMult = 0.60; bellyLiftCtrl = 0.06;
   } else if (p === 'crj') {
@@ -168,13 +169,13 @@ function buildSideFuselageAndNose(ac, ox, crownY, s, theme, winCY) {
   // REGIONAL & BUSINESS JET NOSE PROFILES (17 FAMILIES — OVERLAY CALIBRATED)
   // =========================================================================
   if (p === 'gulf_classic') {
-    const sn = buildVisorNose(0.71, 0.056, 0.36, 0.36, 0.56, 0.105, 0.75, 0.36, 0.22, 0.042);
+    const sn = buildVisorNose(0.60, 0.048, 0.34, 0.35, 0.54, 0.100, 0.74, 0.34, 0.18, 0.038);
     noseUpper = sn.upper;
-    noseLower = buildChin(sn.tipY, 0.058, 0.96, 0.44);
-    cockpit = buildFlushCockpit(0.36, 0.36, 0.56, 0.105, 0.155, 0.315, 0.70, 0.012, [
-      { t: 0.56, b: 0.52 }
+    noseLower = buildChin(sn.tipY, 0.052, 0.94, 0.42);
+    cockpit = buildFlushCockpit(0.34, 0.35, 0.54, 0.100, 0.148, 0.310, 0.69, 0.012, [
+      { t: 0.54, b: 0.50 }
     ]);
-    details = radomeSeam(0.22, 0.50, 0.90);
+    details = radomeSeam(0.21, 0.45, 0.89);
   }
 
   else if (p === 'gulf_g280') {

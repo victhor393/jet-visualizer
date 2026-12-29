@@ -228,7 +228,7 @@ function drawSideAircraft(ac, datumX, groundY, s, theme, opts = {}) {
 
   // 6. Crisp CAD Landing Gear calibrated to real 3-view proportions
   if (!isGhost) {
-    const ngX = ox + nl * 0.72;
+    const ngX = ox + nl * (p.startsWith('gulf_') ? 0.60 : 0.72);
     const mgX = wingX + (ac.isUnderwing ? 3.2 : 3.8) * s;
     const wheelR = getWheelRadiusFt(ac) * s * 0.84;
     const ngR = wheelR * 0.74;
