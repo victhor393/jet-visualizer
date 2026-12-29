@@ -19,28 +19,33 @@ function renderStage() {
   if (hdrHint) {
     hdrHint.textContent = state.view === 'side'
       ? 'Hover an aircraft for cabin internals; hover windows or doors for station details; click for specs.'
-      : 'Click any aircraft for specs.';
+      : (state.view === 'top'
+        ? 'Hover an aircraft for top-down cabin internals; click any aircraft for specs.'
+        : 'Click any aircraft for specs.');
   }
 
   const stageSub = document.getElementById('stageSub');
-  if (stageSub && state.view !== 'side') {
+  if (stageSub && state.view !== 'side' && state.view !== 'top') {
     stageSub.innerHTML = '';
   }
+
+  const renderShowCabinToggle = (titleTxt) => {
+    if (!stageSub) return;
+    stageSub.innerHTML = `<label class="stage-cabin-toggle${state.layers.showCabin ? ' active' : ''}" title="${titleTxt}"><input type="checkbox" id="showCabinToggle"${state.layers.showCabin ? ' checked' : ''} /> Show Cabin</label>`;
+    const cb = document.getElementById('showCabinToggle');
+    if (cb) {
+      cb.onchange = () => {
+        state.layers.showCabin = cb.checked;
+        renderStage();
+      };
+    }
+  };
 
   if (state.view === 'side') {
     const activeP = QUICK_PRESETS.find(p => p.id === state.activePreset);
     document.getElementById('stageTitle').textContent = activeP ? `Side Profile — ${activeP.label}` : 'Side Profile';
     document.getElementById('stageCount').textContent = `${list.length} Aircraft`;
-    if (stageSub) {
-      stageSub.innerHTML = `<label class="stage-cabin-toggle${state.layers.showCabin ? ' active' : ''}" title="Show cabin internals for all aircraft in Side Profile"><input type="checkbox" id="showCabinToggle"${state.layers.showCabin ? ' checked' : ''} /> Show Cabin</label>`;
-      const cb = document.getElementById('showCabinToggle');
-      if (cb) {
-        cb.onchange = () => {
-          state.layers.showCabin = cb.checked;
-          renderStage();
-        };
-      }
-    }
+    renderShowCabinToggle('Show cabin internals for all aircraft in Side Profile');
     if (!list.length) {
       stage.innerHTML = `<div style="padding:56px 24px;text-align:center;color:var(--text-muted);font-size:13px;">No aircraft selected. Click <strong>Show All</strong> or choose a preset in the sidebar.</div>`;
       return;
@@ -99,7 +104,7 @@ function renderStage() {
   else if (state.view === 'top') {
     document.getElementById('stageTitle').textContent = 'Top-Down Planform';
     document.getElementById('stageCount').textContent = `${list.length} Aircraft`;
-    document.getElementById('stageSub').textContent = '';
+    renderShowCabinToggle('Show cabin internals for all aircraft in Top-Down Planform');
     if (!list.length) {
       stage.innerHTML = `<div style="padding:56px 24px;text-align:center;color:var(--text-muted);font-size:13px;">No aircraft selected. Click <strong>Show All</strong> or choose a preset in the sidebar.</div>`;
       return;
@@ -127,14 +132,16 @@ function renderStage() {
       if (ac.id === state.selectedId) {
         svg += `<rect x="8" y="${(cy - halfH + 4).toFixed(1)}" width="${svgW - 16}" height="${(halfH * 2 - 8).toFixed(1)}" rx="8" fill="${theme.accent}" fill-opacity="0.07" stroke="${theme.accent}" stroke-width="1" stroke-opacity="0.45"/>`;
       }
+      svg += `<g class="ac-top-row">`;
       svg += `<g class="ac-clickable" data-id="${ac.id}" transform="translate(18, ${(cy - 14).toFixed(1)})">
         <rect x="0" y="-10" width="4" height="36" rx="2" fill="${famCol}"/>
         <text x="12" y="2" fill="${theme.text}" font-size="12" font-weight="700">${ac.name}</text>
         <text x="12" y="16" fill="${theme.muted}" font-size="10.5" font-family="monospace">${fmtLen(ac.len)} L × ${fmtLen(ac.span)} S</text>
         <text x="12" y="29" fill="${theme.muted}" font-size="10" font-family="monospace">Wing ${fmtArea(ac.wArea)}</text>
       </g>`;
-      const res = drawTopAircraft(ac, datumX, cy, s, theme);
+      const res = drawTopAircraft(ac, datumX, cy, s, theme, { enableCabinCutaway: true });
       svg += res.svg;
+      svg += `</g>`;
       const bx = svgW - 56;
       svg += `<line x1="${bx}" y1="${(cy - res.halfSpan).toFixed(1)}" x2="${bx}" y2="${(cy + res.halfSpan).toFixed(1)}" stroke="${theme.muted}" stroke-width="1" opacity="0.5"/>`;
       svg += `<text x="${bx + 6}" y="${(cy + 3).toFixed(1)}" fill="${theme.muted}" font-size="10" font-family="monospace">${fmtLen(ac.span)}</text>`;

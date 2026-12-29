@@ -572,6 +572,8 @@ function drawSideAircraft(ac, datumX, groundY, s, theme, opts = {}) {
 function drawTopAircraft(ac, datumX, centerY, s, theme, opts = {}) {
   const isGhost = !!opts.isGhost;
   const ghostColor = opts.ghostColor || '#f59e0b';
+  const enableCabinCutaway = !isGhost && !!opts.enableCabinCutaway;
+  const showCab = enableCabinCutaway && !!state.layers.showCabin;
   const chainData = buildCabinChain(ac);
   const L = ac.len * s;
   const fusLPx = calcFusLen(ac) * s;
@@ -688,6 +690,18 @@ function drawTopAircraft(ac, datumX, centerY, s, theme, opts = {}) {
   // 3. Individualized Top-Down Fuselage & Nose (ending at fusTipX)
   out += buildTopFuselageAndNose(ac, ox, centerY, s, theme, isGhost, strokeCol, fillCol);
 
+  // 3a. Top-Down Cabin Internals Cutaway (hover & Show Cabin toggle)
+  if (enableCabinCutaway) {
+    const clipId = `clip-t-${ac.id}-${Math.round(centerY)}`;
+    const fusD = buildTopFuselagePath(ac, ox, centerY, s);
+    const cabTop = buildTopCabinInternals(ac, ox, centerY, s, theme, famCol, chainData);
+    out += `<defs><clipPath id="${clipId}"><path d="${fusD}"/></clipPath></defs>`;
+    out += `<g clip-path="url(#${clipId})" class="cabin-internals" opacity="${showCab ? 1 : 0}">`;
+    out += `<path d="${fusD}" fill="${theme.surface}" fill-opacity="0.94"/>`;
+    out += cabTop;
+    out += `</g>`;
+  }
+
   // 3b. Centerline #2 Tail Engine Nacelle / Dorsal S-Duct Intake
   if (ac.engLayout === 'wing-trijet') {
     const cNx = fusTipX - ac.finRoot * s - nacL * (ac.centerEngMount === 's-duct' ? 0.25 : 0.10);
@@ -729,6 +743,219 @@ function drawTopAircraft(ac, datumX, centerY, s, theme, opts = {}) {
 
   out += `</g>`;
   return { svg: out, halfSpan };
+}
+
+// =========================================================================
+// 8A. TOP-DOWN CABIN CUTAWAY RENDERER (TRUE ABREAST LAYOUT & 1:1 PITCH)
+// =========================================================================
+function buildTopCabinInternals(ac, ox, cy, s, theme, accentCol, chainData) {
+  const fusLenFt = calcFusLen(ac);
+  const halfW = (ac.fusW * s) / 2;
+  const cabHalfW = Math.max(4, Math.min(halfW * 0.86, (ac.cabW / 12) * s * 0.5));
+  const cockpitWallX = ox + (ac.l1X - 1.3) * s;
+  const aftBulkheadFt = fusLenFt - ac.tailLen * 0.52;
+  const aftBulkheadX = ox + aftBulkheadFt * s;
+  const usableIn = Math.max(40, ac.cabW - 6);
+
+  let out = '';
+
+  // Subtle cabin floor & inner sidewall rails
+  out += `<rect x="${cockpitWallX.toFixed(1)}" y="${(cy - cabHalfW).toFixed(1)}" width="${Math.max(0, aftBulkheadX - cockpitWallX).toFixed(1)}" height="${(cabHalfW * 2).toFixed(1)}" fill="${theme.bg}" fill-opacity="0.35"/>`;
+  out += `<line x1="${cockpitWallX.toFixed(1)}" y1="${(cy - cabHalfW).toFixed(1)}" x2="${aftBulkheadX.toFixed(1)}" y2="${(cy - cabHalfW).toFixed(1)}" stroke="${theme.muted}" stroke-width="0.6" opacity="0.45"/>`;
+  out += `<line x1="${cockpitWallX.toFixed(1)}" y1="${(cy + cabHalfW).toFixed(1)}" x2="${aftBulkheadX.toFixed(1)}" y2="${(cy + cabHalfW).toFixed(1)}" stroke="${theme.muted}" stroke-width="0.6" opacity="0.45"/>`;
+
+  // Cockpit bulkhead, aft pressure bulkhead & dual pilot seats
+  out += `<line x1="${cockpitWallX.toFixed(1)}" y1="${(cy - halfW).toFixed(1)}" x2="${cockpitWallX.toFixed(1)}" y2="${(cy + halfW).toFixed(1)}" stroke="${theme.muted}" stroke-width="1.05" opacity="0.72"/>`;
+  out += `<path d="M ${aftBulkheadX.toFixed(1)} ${(cy - halfW).toFixed(1)} Q ${(aftBulkheadX + 1.8 * s).toFixed(1)} ${cy.toFixed(1)}, ${aftBulkheadX.toFixed(1)} ${(cy + halfW).toFixed(1)}" fill="none" stroke="${theme.muted}" stroke-width="1.2" opacity="0.75"/>`;
+  const pilotX = ox + ac.noseLen * 0.62 * s;
+  const pW = Math.max(2.2, 1.5 * s);
+  const pH = Math.max(2.0, 1.4 * s);
+  const pOff = Math.max(1.8, Math.min(halfW * 0.34, 2.0 * s));
+  out += `<rect x="${(pilotX - pW / 2).toFixed(1)}" y="${(cy - pOff - pH / 2).toFixed(1)}" width="${pW.toFixed(1)}" height="${pH.toFixed(1)}" rx="1" fill="${theme.muted}" fill-opacity="0.42" stroke="${theme.muted}" stroke-width="0.6"/>`;
+  out += `<rect x="${(pilotX - pW / 2).toFixed(1)}" y="${(cy + pOff - pH / 2).toFixed(1)}" width="${pW.toFixed(1)}" height="${pH.toFixed(1)}" rx="1" fill="${theme.muted}" fill-opacity="0.42" stroke="${theme.muted}" stroke-width="0.6"/>`;
+
+  // Doors & overwing exits along both sides of the cabin
+  const midDoors = [];
+  let aftDoorFt = null;
+  chainData.items.forEach(it => {
+    const ix = ox + it.cx * s;
+    if (it.isDoor) {
+      const dw = Math.max(2.4, ac.doorW * s);
+      const dt = Math.max(1.8, halfW - cabHalfW + 0.8);
+      out += `<rect x="${(ix - dw / 2).toFixed(1)}" y="${(cy - halfW).toFixed(1)}" width="${dw.toFixed(1)}" height="${dt.toFixed(1)}" fill="#f43f5e" fill-opacity="0.22" stroke="#f43f5e" stroke-width="0.7" stroke-dasharray="1.8,1.5"/>`;
+      out += `<rect x="${(ix - dw / 2).toFixed(1)}" y="${(cy + halfW - dt).toFixed(1)}" width="${dw.toFixed(1)}" height="${dt.toFixed(1)}" fill="#f43f5e" fill-opacity="0.22" stroke="#f43f5e" stroke-width="0.7" stroke-dasharray="1.8,1.5"/>`;
+      if (it.tok.startsWith('L2')) {
+        if (it.cx < chainData.wingCenterFt) midDoors.push(it.cx);
+        else aftDoorFt = it.cx;
+      }
+    } else if (it.tok === 'E') {
+      const ew = Math.max(1.8, 1.5 * s);
+      out += `<line x1="${(ix - ew / 2).toFixed(1)}" y1="${(cy - halfW + 0.8).toFixed(1)}" x2="${(ix + ew / 2).toFixed(1)}" y2="${(cy - halfW + 0.8).toFixed(1)}" stroke="#f43f5e" stroke-width="1.35"/>`;
+      out += `<line x1="${(ix - ew / 2).toFixed(1)}" y1="${(cy + halfW - 0.8).toFixed(1)}" x2="${(ix + ew / 2).toFixed(1)}" y2="${(cy + halfW - 0.8).toFixed(1)}" stroke="#f43f5e" stroke-width="1.35"/>`;
+    }
+  });
+
+  // Compute seat block & aisle geometry across the cabin width (y axis)
+  const calcTopRowGeom = (layoutStr, isPrem) => {
+    const blocks = parseLayoutBlocks(layoutStr);
+    const aisleCount = Math.max(1, blocks.length - 1);
+    const totalSeats = blocks.reduce((acc, n) => acc + n, 0);
+    let seatWIn;
+    if (isPrem) {
+      if (aisleCount >= 2) seatWIn = Math.min(26.0, Math.max(20.0, (usableIn - aisleCount * 20) / totalSeats));
+      else if (totalSeats === 2) seatWIn = Math.min(26.5, Math.max(21.0, (usableIn - 22) / 2));
+      else if (totalSeats === 3) seatWIn = Math.min(22.5, Math.max(19.0, (usableIn - 19) / 3));
+      else seatWIn = Math.min(22.0, Math.max(19.0, (usableIn - 19) / 4));
+    } else {
+      seatWIn = layoutStr === '1+1' ? 23 : (aisleCount >= 2 ? 17.8 : (ac.cabW >= 108 ? 18.5 : (ac.cabW >= 98 ? 17.8 : 17.2)));
+    }
+    let aisleIn = Math.max(15, (usableIn - totalSeats * seatWIn) / aisleCount);
+    if (totalSeats * seatWIn + aisleCount * aisleIn > usableIn) {
+      seatWIn = Math.max(15.5, (usableIn - aisleCount * 15) / totalSeats);
+      aisleIn = Math.max(14, (usableIn - totalSeats * seatWIn) / aisleCount);
+    }
+    const maxPxW = cabHalfW * 1.94;
+    const rawRowPx = (totalSeats * seatWIn + aisleCount * aisleIn) / 12 * s;
+    const fitScale = rawRowPx > maxPxW ? (maxPxW / rawRowPx) : 1;
+    const seatW = (seatWIn / 12) * s * fitScale;
+    const aisleW = (aisleIn / 12) * s * fitScale;
+    const rowPx = totalSeats * seatW + aisleCount * aisleW;
+    const startY = cy - rowPx / 2;
+    const blockStarts = [];
+    const aisles = [];
+    let cur = startY;
+    for (let i = 0; i < blocks.length; i++) {
+      blockStarts.push(cur);
+      cur += blocks[i] * seatW;
+      if (i < blocks.length - 1) {
+        aisles.push({ y: cur, w: aisleW });
+        cur += aisleW;
+      }
+    }
+    return { blocks, blockStarts, aisles, seatW };
+  };
+
+  // Draw one top-down seat row (headrest/seatback bar sits aft when facingRight=false, fwd when facingRight=true)
+  const drawTopRow = (rowX, g, isPrem, facingRight = false) => {
+    const col = isPrem ? '#a855f7' : accentCol;
+    const depthPx = Math.max(1.8, (isPrem ? 1.85 : 1.45) * s);
+    const backT = Math.max(0.7, depthPx * 0.28);
+    const x0 = facingRight ? rowX : (rowX - depthPx);
+    const backX = facingRight ? x0 : (rowX - backT);
+    const gap = Math.min(0.9, g.seatW * 0.14);
+    let rSvg = '';
+    g.blocks.forEach((cnt, bi) => {
+      for (let i = 0; i < cnt; i++) {
+        const sy = g.blockStarts[bi] + i * g.seatW + gap * 0.5;
+        const sh = Math.max(1.2, g.seatW - gap);
+        rSvg += `<rect x="${x0.toFixed(1)}" y="${sy.toFixed(1)}" width="${depthPx.toFixed(1)}" height="${sh.toFixed(1)}" rx="0.9" fill="${col}" fill-opacity="${isPrem ? 0.52 : 0.38}" stroke="${col}" stroke-width="0.55"/>`;
+        rSvg += `<rect x="${backX.toFixed(1)}" y="${sy.toFixed(1)}" width="${backT.toFixed(1)}" height="${sh.toFixed(1)}" rx="0.5" fill="${col}" fill-opacity="${isPrem ? 0.85 : 0.72}"/>`;
+      }
+    });
+    return rSvg;
+  };
+
+  const cl = calcCabinLayout(ac);
+  const pitchFt = state.seatPitch / 12;
+  let seatPositionsFt = [];
+  let cabinStartFt = ac.l1X + ac.doorW + 1.2;
+
+  if (ac.isVip) {
+    const vipGeom = calcTopRowGeom(ac.layout || '1+1', true);
+    const vipSpacing = 4.6;
+    const clubPairs = Math.max(2, Math.floor((aftBulkheadFt - cabinStartFt - 5.0) / (vipSpacing * 2)));
+    for (let pIdx = 0; pIdx < clubPairs; pIdx++) {
+      const x1 = cabinStartFt + pIdx * vipSpacing * 2 + 1.5;
+      const x2 = x1 + vipSpacing;
+      if (x2 + 1.5 < aftBulkheadFt - 2.0) {
+        out += drawTopRow(ox + x1 * s, vipGeom, true, true);
+        out += drawTopRow(ox + x2 * s, vipGeom, true, false);
+        seatPositionsFt.push(x1, x2);
+      }
+    }
+  } else {
+    const yGeom = cl.yRows > 0 ? calcTopRowGeom(ac.layout, false) : null;
+    const pGeom = cl.premRows > 0 ? calcTopRowGeom(cl.premLayout, true) : null;
+    const seatLimitFt = aftDoorFt ? (aftDoorFt - ac.doorW * 0.65) : (aftBulkheadFt - 0.6);
+    const midDoorFt = midDoors.length ? midDoors[0] : null;
+    const midGap = midDoorFt ? (ac.doorW + 0.7) : 0;
+    const pPitchFt = cl.premPitchIn / 12;
+    const hasSplit = cl.premRows > 0 && cl.yRows > 0;
+    const dividerFt = hasSplit ? 1.5 : 0;
+    const totalSeatSpan = cl.premRows * pPitchFt + dividerFt + cl.yRows * pitchFt + midGap;
+    cabinStartFt = Math.max(ac.l1X + ac.doorW * 0.55, Math.min(cabinStartFt, seatLimitFt - totalSeatSpan - 0.5));
+
+    // Faint aisle floor strip(s) along the Economy / main cabin
+    const aisleRef = yGeom || pGeom;
+    if (aisleRef && aisleRef.aisles.length) {
+      const aX1 = ox + (cabinStartFt + 0.2) * s;
+      const aX2 = ox + seatLimitFt * s;
+      aisleRef.aisles.forEach(a => {
+        out += `<rect x="${aX1.toFixed(1)}" y="${a.y.toFixed(1)}" width="${Math.max(0, aX2 - aX1).toFixed(1)}" height="${a.w.toFixed(1)}" fill="${theme.muted}" fill-opacity="0.09"/>`;
+      });
+    }
+
+    let curFt = cabinStartFt + (cl.premRows > 0 ? 1.8 : 1.4);
+    let jumpedMid = false;
+    const checkMidDoor = (x) => {
+      if (midDoorFt && !jumpedMid && x > midDoorFt - ac.doorW * 0.65) {
+        jumpedMid = true;
+        return Math.max(x, midDoorFt + ac.doorW * 0.5 + 1.6);
+      }
+      return x;
+    };
+
+    if (pGeom && cl.premRows > 0) {
+      const premSeatFt = [];
+      const premStartX = ox + (cabinStartFt + 0.1) * s;
+      for (let i = 0; i < cl.premRows; i++) {
+        curFt = checkMidDoor(curFt);
+        if (curFt + 0.6 > seatLimitFt) break;
+        premSeatFt.push(curFt);
+        seatPositionsFt.push(curFt);
+        curFt += pPitchFt;
+      }
+      if (premSeatFt.length > 0) {
+        const premEndFt = premSeatFt[premSeatFt.length - 1] + 1.15;
+        const endPx = ox + premEndFt * s;
+        out += `<rect x="${premStartX.toFixed(1)}" y="${(cy - cabHalfW + 0.4).toFixed(1)}" width="${Math.max(4, endPx - premStartX).toFixed(1)}" height="${(cabHalfW * 2 - 0.8).toFixed(1)}" fill="#a855f7" fill-opacity="0.09"/>`;
+        premSeatFt.forEach(ft => { out += drawTopRow(ox + ft * s, pGeom, true, false); });
+        if (hasSplit) {
+          pGeom.blocks.forEach((cnt, bi) => {
+            const by0 = pGeom.blockStarts[bi];
+            const by1 = by0 + cnt * pGeom.seatW;
+            out += `<line x1="${endPx.toFixed(1)}" y1="${by0.toFixed(1)}" x2="${endPx.toFixed(1)}" y2="${by1.toFixed(1)}" stroke="#a855f7" stroke-width="1.35" opacity="0.9"/>`;
+          });
+          curFt = premEndFt + 1.65;
+        }
+      }
+    }
+
+    if (yGeom && cl.yRows > 0) {
+      for (let i = 0; i < cl.yRows; i++) {
+        curFt = checkMidDoor(curFt);
+        if (curFt + 0.6 > seatLimitFt) break;
+        out += drawTopRow(ox + curFt * s, yGeom, false, false);
+        seatPositionsFt.push(curFt);
+        curFt += pitchFt;
+      }
+    }
+  }
+
+  // Aft galley / lavatory block
+  if (seatPositionsFt.length > 0) {
+    const aftZoneStartFt = aftDoorFt ? (aftDoorFt + ac.doorW * 0.55) : (seatPositionsFt[seatPositionsFt.length - 1] + 1.4);
+    const aftZoneStart = ox + aftZoneStartFt * s;
+    const aftZoneW = aftBulkheadX - aftZoneStart - 1.2;
+    if (aftZoneW > 6) {
+      out += `<rect x="${aftZoneStart.toFixed(1)}" y="${(cy - cabHalfW + 0.5).toFixed(1)}" width="${aftZoneW.toFixed(1)}" height="${(cabHalfW * 2 - 1).toFixed(1)}" fill="${theme.muted}" fill-opacity="0.16" stroke="${theme.muted}" stroke-width="0.65" stroke-dasharray="2,2"/>`;
+      if (aftZoneW > 24 && cabHalfW > 5.5) {
+        out += `<text x="${(aftZoneStart + aftZoneW / 2).toFixed(1)}" y="${(cy + 2.5).toFixed(1)}" fill="${theme.muted}" font-size="6.8" font-family="monospace" text-anchor="middle">LAV/GAL</text>`;
+      }
+    }
+  }
+
+  return out;
 }
 
 // =========================================================================

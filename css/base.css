@@ -425,8 +425,9 @@ tbody tr.selected-row { background: rgba(56, 189, 248, 0.16); }
 .ac-clickable { cursor: pointer; }
 .bay-hover { cursor: crosshair; }
 
-/* Side Profile Cabin Internals Cutaway (hover & Show Cabin toggle) */
-.ac-side-row .cabin-internals {
+/* Side Profile & Top-Down Cabin Internals Cutaway (hover & Show Cabin toggle) */
+.ac-side-row .cabin-internals,
+.ac-top-row .cabin-internals {
   pointer-events: none;
   transition: opacity 0.16s ease;
 }
@@ -435,7 +436,8 @@ tbody tr.selected-row { background: rgba(56, 189, 248, 0.16); }
 .ac-side-row .ext-details {
   transition: opacity 0.16s ease;
 }
-.ac-side-row:hover .cabin-internals {
+.ac-side-row:hover .cabin-internals,
+.ac-top-row:hover .cabin-internals {
   opacity: 1;
 }
 .ac-side-row:hover .ext-windows {

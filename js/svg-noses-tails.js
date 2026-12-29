@@ -725,7 +725,7 @@ function buildSideEmpennage(ctx) {
 // =========================================================================
 // TOP-DOWN PLANFORM FUSELAGE & FAMILY-SPECIFIC MULTI-PANE COCKPIT GLAZING
 // =========================================================================
-function buildTopFuselageAndNose(ac, ox, cy, s, theme, isGhost, strokeCol, fillCol) {
+function buildTopFuselagePath(ac, ox, cy, s) {
   const fusL = calcFusLen(ac) * s;
   const halfW = (ac.fusW * s) / 2;
   const nl = ac.noseLen * s;
@@ -740,7 +740,7 @@ function buildTopFuselageAndNose(ac, ox, cy, s, theme, isGhost, strokeCol, fillC
   else if (p.startsWith('gulf_') || p === 'boeing_737') { tipR = 0.21; c2 = 0.60; }
 
   const tailTipW = p === 'bae_146' ? 0.15 : (p === 'douglas_dc9_717' ? 0.11 : (ac.tailType === 'trijet-cruciform' ? 0.16 : 0.07));
-  const d = `M ${ox.toFixed(1)} ${cy.toFixed(1)} ` +
+  return `M ${ox.toFixed(1)} ${cy.toFixed(1)} ` +
     `C ${ox.toFixed(1)} ${(cy - halfW * tipR).toFixed(1)}, ${(ox + nl * c2).toFixed(1)} ${(cy - halfW).toFixed(1)}, ${(ox + nl).toFixed(1)} ${(cy - halfW).toFixed(1)} ` +
     `L ${(fusTipX - tl).toFixed(1)} ${(cy - halfW).toFixed(1)} ` +
     `C ${(fusTipX - tl * 0.42).toFixed(1)} ${(cy - halfW).toFixed(1)}, ${(fusTipX - tl * 0.10).toFixed(1)} ${(cy - halfW * 0.24).toFixed(1)}, ${fusTipX.toFixed(1)} ${(cy - halfW * tailTipW).toFixed(1)} ` +
@@ -748,6 +748,13 @@ function buildTopFuselageAndNose(ac, ox, cy, s, theme, isGhost, strokeCol, fillC
     `C ${(fusTipX - tl * 0.10).toFixed(1)} ${(cy + halfW * 0.24).toFixed(1)}, ${(fusTipX - tl * 0.42).toFixed(1)} ${(cy + halfW).toFixed(1)}, ${(fusTipX - tl).toFixed(1)} ${(cy + halfW).toFixed(1)} ` +
     `L ${(ox + nl).toFixed(1)} ${(cy + halfW).toFixed(1)} ` +
     `C ${(ox + nl * c2).toFixed(1)} ${(cy + halfW).toFixed(1)}, ${ox.toFixed(1)} ${(cy + halfW * tipR).toFixed(1)}, ${ox.toFixed(1)} ${cy.toFixed(1)} Z`;
+}
+
+function buildTopFuselageAndNose(ac, ox, cy, s, theme, isGhost, strokeCol, fillCol) {
+  const halfW = (ac.fusW * s) / 2;
+  const nl = ac.noseLen * s;
+  const p = ac.noseProfile;
+  const d = buildTopFuselagePath(ac, ox, cy, s);
 
   let svg = `<path d="${d}" fill="${fillCol}" stroke="${strokeCol}" stroke-width="${isGhost ? 1.55 : 1.25}" ${isGhost ? 'stroke-dasharray="5,3"' : ''}/>`;
   if (!isGhost) {
