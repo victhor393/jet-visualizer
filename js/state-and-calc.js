@@ -859,12 +859,12 @@ function getUnderwingNacGeom(ac, spanFrac = 0.30) {
   const halfW = ac.fusW * 0.5;
   const d = halfSpan * spanFrac;
   const dOut = Math.max(0, d - halfW * 0.72);
-  const wingRiseFt = ac.fusH * 0.16 + Math.tan((3.2 * Math.PI) / 180) * dOut;
+  const wingRiseFt = ac.fusH * 0.24 + Math.tan((4.8 * Math.PI) / 180) * dOut;
   // 737NG CFM56-7B has a flattened lower cowl (~94% vertical-to-horizontal ratio) slung high & forward ahead of the wing!
-  const nacVertFt = ac.id === 'B736' ? ac.nacOD * 0.95 : ac.nacOD;
+  const nacVertFt = ac.id === 'B736' ? ac.nacOD * 0.94 : ac.nacOD;
   const nacTopAboveBellyFt = ac.id === 'B736'
-    ? ac.fusH * 0.335
-    : (wingRiseFt + (ac.id === 'A318' ? 0.10 : 0.16) * nacVertFt);
+    ? ac.fusH * 0.35
+    : (wingRiseFt + (ac.id === 'A318' ? 0.02 : 0.08) * nacVertFt);
   return { d, dOut, wingRiseFt, nacVertFt, nacTopAboveBellyFt };
 }
 
