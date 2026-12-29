@@ -658,7 +658,9 @@ function calcEconomics(ac, stageOverride, fuelOverride) {
       + (ec.afMaintHrBase ?? 155) + (ec.afMaintHrOew ?? 3.4) * (ac.oew / 1000)
       + ac.engCount * (ec.engMaintHrPerEng ?? 85) + (totThrust / 1000) * (ec.engMaintHrThrust ?? 6.2)
       + (estPriceM * (ec.leaseRateAnnual ?? 0.085) * 1e6) / (ec.activeDayHours * ec.annualDays);
-    const timeLbPerHr = (hrCost / (fuelGalPrice / 6.70)) * (state.costIndex / 50);
+    // Reference $2.80/gal so the Cost Index slider alone controls the fuel-vs-time profile
+    // while the Fuel Price slider only changes monetary costs (never physical burn or FL).
+    const timeLbPerHr = (hrCost / (2.80 / 6.70)) * (state.costIndex / 50);
     const mis = flyProfileMission(ac, {
       cd0, k, ldMax, zfw, tsfcRef: tsfc, mCr, lrc, stageNm, ec, timeLbPerHr,
       headwindKt: state.headwindKt, isaDeltaC: state.isaDeltaC, reserveMin: state.reserveMin,
