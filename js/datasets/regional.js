@@ -593,7 +593,7 @@ const FLEET = [
     wingCenter: 55.2, wingRootChord: 15.4, wingTipChord: 4.1, wingSweep: 25, wingtips: 'winglet', wArea: 760,
     nacX: 76.7, nacOD: 4.7, ventralCanoe: false, tailSkid: false, stretchPlugs: [{ x: 28.0, w: 10.5, lbl: '+10.5\' FWD' }, { x: 67.0, w: 5.0, lbl: '+5.0\' AFT' }],
     cabW: 100.5, cabH: 74, usableCab: 47.5, layout: '2+2', maxPax: 70, exitsDesc: 'L1/R1 + 2×III',
-    mtow: 75000, oew: 44245, maxFuelLb: 19595, range: 1378, ceilingFt: 41000, mach: 0.80, engines: '2× CF34-8C1 (13.79k)', engCount: 2, thrustEa: 13790,
+    mtow: 75000, oew: 44245, maxFuelLb: 19595, range: 1378, ceilingFt: 41000, mach: 0.80, engines: '2× CF34-8C1 (12.67k)', engCount: 2, thrustEa: 12670,
     note: 'Stretched CRJ derivative featuring a lengthened wing with leading-edge slats and a lowered cabin floor.'
   },
   {
@@ -604,7 +604,7 @@ const FLEET = [
     wingCenter: 61.2, wingRootChord: 15.8, wingTipChord: 4.2, wingSweep: 25, wingtips: 'winglet', wArea: 765,
     nacX: 88.2, nacOD: 4.8, ventralCanoe: false, tailSkid: false, stretchPlugs: [{ x: 27.0, w: 18.0, lbl: '+18.0\' FWD' }, { x: 74.0, w: 10.3, lbl: '+10.3\' AFT' }],
     cabW: 100.5, cabH: 74, usableCab: 57.5, layout: '2+2', maxPax: 90, exitsDesc: 'L1/R1 + 2×III',
-    mtow: 84500, oew: 48160, maxFuelLb: 19595, range: 1550, ceilingFt: 41000, aeroEis: 2001, mach: 0.80, engines: '2× CF34-8C5 (14.5k)', engCount: 2, thrustEa: 14510,
+    mtow: 84500, oew: 48160, maxFuelLb: 19595, range: 1550, ceilingFt: 41000, aeroEis: 2001, mach: 0.80, engines: '2× CF34-8C5 (13.36k)', engCount: 2, thrustEa: 13360,
     note: 'Further-stretched derivative of the CRJ700 with uprated CF34-8C5 engines.'
   },
   {
@@ -615,7 +615,7 @@ const FLEET = [
     wingCenter: 66.8, wingRootChord: 15.8, wingTipChord: 4.2, wingSweep: 25, wingtips: 'winglet', wArea: 833,
     nacX: 98.6, nacOD: 4.8, ventralCanoe: false, tailSkid: true, stretchPlugs: [{ x: 27.0, w: 22.5, lbl: '+22.5\' FWD' }, { x: 79.0, w: 15.4, lbl: '+15.4\' AFT' }],
     cabW: 100.5, cabH: 74, usableCab: 67.0, layout: '2+2', maxPax: 104, exitsDesc: 'L1/R1 + 2×III',
-    mtow: 91800, oew: 51100, maxFuelLb: 19450, range: 1620, ceilingFt: 41000, aeroEis: 2001, mach: 0.80, engines: '2× CF34-8C5A1 (14.5k)', engCount: 2, thrustEa: 14510,
+    mtow: 91800, oew: 51100, maxFuelLb: 19450, range: 1620, ceilingFt: 41000, aeroEis: 2001, mach: 0.80, engines: '2× CF34-8C5A1 (13.63k)', engCount: 2, thrustEa: 13630,
     note: 'Longest-fuselage variant of the Bombardier CRJ family.'
   },
   {
@@ -637,7 +637,7 @@ const FLEET = [
     wingCenter: 42.5, wingRootChord: 17.2, wingTipChord: 4.0, wingSweep: 23.5, wingtips: 'winglet', wArea: 783,
     nacX: 33.8, nacOD: 5.5, ventralCanoe: false, tailSkid: false, stretchPlugs: null,
     cabW: 108, cabH: 79, usableCab: 49.2, layout: '2+2', maxPax: 78, exitsDesc: 'L1/R1 + 1×III + L2/R2',
-    mtow: 82012, oew: 46606, maxFuelLb: 20785, range: 2150, ceilingFt: 41000, mach: 0.78, engines: '2× CF34-8E (14.2k)', engCount: 2, thrustEa: 14200,
+    mtow: 82012, oew: 46606, maxFuelLb: 20785, range: 2150, ceilingFt: 41000, mach: 0.78, engines: '2× CF34-8E (13.8k)', engCount: 2, thrustEa: 13800,
     note: 'Base member of the Embraer E-Jet family with an underwing-engine double-bubble fuselage.'
   },
   {
@@ -648,7 +648,7 @@ const FLEET = [
     wingCenter: 45, wingRootChord: 17.2, wingTipChord: 4.0, wingSweep: 23.5, wingtips: 'angled', wArea: 783,
     nacX: 36.2, nacOD: 5.5, ventralCanoe: false, tailSkid: false, stretchPlugs: [{ x: 27.5, w: 2.9, lbl: '+2.9\' FWD' }, { x: 62.0, w: 2.9, lbl: '+2.9\' AFT' }],
     cabW: 108, cabH: 79, usableCab: 55.0, layout: '2+2', maxPax: 88, exitsDesc: 'L1/R1 + 1×III + L2/R2',
-    mtow: 85517, oew: 48300, maxFuelLb: 20785, range: 1900, ceilingFt: 41000, aeroEis: 2004, mach: 0.78, engines: '2× CF34-8E (14.5k)', engCount: 2, thrustEa: 14510,
+    mtow: 85517, oew: 48300, maxFuelLb: 20785, range: 1900, ceilingFt: 41000, aeroEis: 2004, mach: 0.78, engines: '2× CF34-8E (13.8k)', engCount: 2, thrustEa: 13800,
     note: 'Stretched E170 with extended wingtips designed to comply with US 76-seat regional weight limits.'
   },
   {
