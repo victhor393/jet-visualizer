@@ -63,13 +63,13 @@ function buildSideFuselageAndNose(ac, ox, crownY, s, theme, winCY) {
     // Dornier 328JET (`do328jet_1.jpg`, `do328jet_2.jpg`): long slender pointed tailcone bullet protruding well past rudder!
     apuFrac = 0.35; apuHalfFrac = 0.032; upperDropStart = 0.40; bellyExtMult = 0.42; boatFullness = 0.12; roundBullet = true;
   } else if (p === 'boeing_737') {
-    apuFrac = 0.195; apuHalfFrac = 0.035; upperDropStart = 0.70; bellyExtMult = 0.50; boatFullness = 0.085;
+    apuFrac = 0.225; apuHalfFrac = 0.044; upperDropStart = 0.68; bellyExtMult = 0.52; boatFullness = 0.080; roundBullet = false;
   } else if (p === 'airbus_a320') {
-    apuFrac = 0.215; apuHalfFrac = 0.044; upperDropStart = 0.70; bellyExtMult = 0.50; boatFullness = 0.085;
+    apuFrac = 0.230; apuHalfFrac = 0.046; upperDropStart = 0.68; bellyExtMult = 0.52; boatFullness = 0.080; roundBullet = false;
   } else if (p === 'ejet' || p === 'e195_e2' || p === 'a220') {
-    apuFrac = 0.205; apuHalfFrac = 0.036; upperDropStart = 0.68; bellyExtMult = 0.50; boatFullness = 0.090;
+    apuFrac = 0.225; apuHalfFrac = 0.042; upperDropStart = 0.66; bellyExtMult = 0.52; boatFullness = 0.085; roundBullet = false;
   } else if (isWidebody) {
-    apuFrac = 0.21; apuHalfFrac = 0.040; upperDropStart = 0.72; bellyExtMult = 0.38; boatFullness = 0.11;
+    apuFrac = 0.22; apuHalfFrac = 0.042; upperDropStart = 0.72; bellyExtMult = 0.38; boatFullness = 0.11; roundBullet = false;
   }
 
   const apuMidY = crownY + H * apuFrac;
@@ -309,83 +309,84 @@ function buildSideFuselageAndNose(ac, ox, crownY, s, theme, winCY) {
 
   else if (p === 'crj') {
     // Bombardier CRJ100-1000 (`bombardier_crj700.gif`)
-    const sn = buildVisorNose(0.69, 0.054, 0.34, 0.385, 0.54, 0.115, 0.82, 0.42, 0.34, 0.036);
+    const sn = buildVisorNose(0.69, 0.054, 0.33, 0.395, 0.52, 0.145, 0.84, 0.42, 0.36, 0.036);
     noseUpper = sn.upper;
     noseLower = buildChin(sn.tipY, 0.058, 0.56, 0.44);
-    cockpit = buildFlushCockpit(0.34, 0.385, 0.54, 0.115, 0.158, 0.328, 0.74, 0.010, [
-      { t: 0.53, b: 0.48 },
-      { t: 0.63, b: 0.63 }
+    cockpit = buildFlushCockpit(0.33, 0.395, 0.52, 0.145, 0.185, 0.338, 0.70, 0.010, [
+      { t: 0.51, b: 0.46 },
+      { t: 0.61, b: 0.61 }
     ]);
     details = radomeSeam(0.20, 0.50, 0.89);
   }
 
   else if (p === 'boeing_737') {
-    // Boeing 737-600 (pixel-matched directly to `boeing_737_600.png` & `df9808` 737-600):
-    // Pointed Boeing radome + raked windshield + signature downward-notched V-sill 6-pane Boeing flight-deck windows!
-    const sn = buildVisorNose(0.665, 0.052, 0.35, 0.432, 0.56, 0.158, 0.89, 0.42, 0.35, 0.038);
+    // Boeing 737-600 (1-ft station calibrated to `boeing_737_600.png` & `ref_736_crop.png`):
+    // Taut pointed Boeing radome (0->5 ft) + low-set raked windshield (5->7.3 ft, ws1y=0.250*H) +
+    // 10-ft sweeping convex Boeing forehead arch to crown + realistic 16"-tall V-sill 6-pane flight-deck windows!
+    const sn = buildVisorNose(0.67, 0.058, 0.285, 0.395, 0.415, 0.250, 0.96, 0.46, 0.40, 0.040);
     noseUpper = sn.upper;
-    noseLower = buildChin(sn.tipY, 0.060, 0.68, 0.44);
-    cockpit = buildFlushCockpit(0.35, 0.432, 0.56, 0.158, 0.208, 0.368, 0.73, 0, [
-      { t: 0.54, b: 0.50, yB: 0.368 },
-      { t: 0.63, b: 0.61, yB: 0.408 }
+    noseLower = buildChin(sn.tipY, 0.062, 0.56, 0.44);
+    cockpit = buildFlushCockpit(0.285, 0.395, 0.415, 0.250, 0.286, 0.382, 0.60, 0, [
+      { t: 0.41, b: 0.375, yB: 0.382 },
+      { t: 0.505, b: 0.49, yB: 0.422 }
     ], f, mull, (xBotF, xTopF, xEnd, yTop, ySill) => {
-      const xDrop = ox + nl * 0.50;
-      const xDeep = ox + nl * 0.61;
-      const yDeep = ySill + H * 0.040;
-      const yAftB = ySill + H * 0.010;
+      const xDrop = ox + nl * 0.385;
+      const xDeep = ox + nl * 0.49;
+      const yDeep = ySill + H * 0.042;
+      const yAftB = ySill + H * 0.006;
       return `M ${xBotF.toFixed(1)} ${ySill.toFixed(1)} L ${xTopF.toFixed(1)} ${yTop.toFixed(1)} ` +
-        `L ${(xEnd - nl * 0.015).toFixed(1)} ${(yTop + H * 0.010).toFixed(1)} L ${xEnd.toFixed(1)} ${yAftB.toFixed(1)} ` +
+        `L ${(xEnd - nl * 0.012).toFixed(1)} ${(yTop + H * 0.008).toFixed(1)} L ${xEnd.toFixed(1)} ${yAftB.toFixed(1)} ` +
         `L ${xDeep.toFixed(1)} ${yDeep.toFixed(1)} L ${xDrop.toFixed(1)} ${ySill.toFixed(1)} Z`;
     });
-    details = radomeSeam(0.21, 0.50, 0.89);
+    details = radomeSeam(0.165, 0.51, 0.88);
   }
 
   else if (p === 'airbus_a320') {
-    // Airbus A318 (`airbus_a318.png`): iconic rounded Airbus radome + 6-pane flight-deck glass with chamfered aft bottom corner!
-    const sn = buildVisorNose(0.645, 0.092, 0.30, 0.390, 0.51, 0.128, 0.84, 0.42, 0.28, 0.044);
+    // Airbus A318 (`airbus_a318.png`): iconic rounded Airbus radome + low-set 6-pane flight-deck glass beneath deep arched forehead!
+    const sn = buildVisorNose(0.645, 0.095, 0.27, 0.410, 0.42, 0.235, 0.92, 0.44, 0.32, 0.044);
     noseUpper = sn.upper;
-    noseLower = buildChin(sn.tipY, 0.092, 0.68, 0.42);
-    cockpit = buildFlushCockpit(0.30, 0.390, 0.51, 0.128, 0.180, 0.342, 0.72, 0.048, [
-      { t: 0.49, b: 0.45 },
-      { t: 0.60, b: 0.60 }
+    noseLower = buildChin(sn.tipY, 0.095, 0.57, 0.42);
+    cockpit = buildFlushCockpit(0.27, 0.410, 0.42, 0.235, 0.270, 0.382, 0.59, 0.034, [
+      { t: 0.41, b: 0.375 },
+      { t: 0.505, b: 0.505 }
     ]);
-    details = radomeSeam(0.18, 0.47, 0.89);
+    details = radomeSeam(0.16, 0.49, 0.88);
   }
 
   else if (p === 'douglas_dc9_717') {
-    // Boeing 717-200 / Comac C909 (`boeing_717_200.png`): classic Douglas double-curve nose & multi-pane eyebrow flight deck!
-    const sn = buildVisorNose(0.69, 0.056, 0.36, 0.415, 0.56, 0.145, 0.86, 0.42, 0.35, 0.040);
+    // Boeing 717-200 / Comac C909 (`boeing_717_200.png`): classic Douglas double-curve nose & compact flight-deck windows!
+    const sn = buildVisorNose(0.69, 0.058, 0.32, 0.415, 0.48, 0.210, 0.90, 0.44, 0.36, 0.040);
     noseUpper = sn.upper;
-    noseLower = buildChin(sn.tipY, 0.060, 0.64, 0.44);
-    cockpit = buildFlushCockpit(0.36, 0.415, 0.56, 0.145, 0.195, 0.345, 0.74, 0.012, [
-      { t: 0.54, b: 0.50 },
-      { t: 0.64, b: 0.64 }
+    noseLower = buildChin(sn.tipY, 0.062, 0.56, 0.44);
+    cockpit = buildFlushCockpit(0.32, 0.415, 0.48, 0.210, 0.245, 0.366, 0.63, 0.010, [
+      { t: 0.47, b: 0.435 },
+      { t: 0.55, b: 0.55 }
     ]);
-    details = radomeSeam(0.22, 0.50, 0.89);
+    details = radomeSeam(0.19, 0.51, 0.89);
   }
 
   else if (p === 'fokker_70_100') {
-    // Fokker 70 / 100 (`fokker_100.jpeg`)
-    const sn = buildVisorNose(0.69, 0.056, 0.35, 0.400, 0.56, 0.135, 0.86, 0.42, 0.34, 0.040);
+    // Fokker 70 / 100 (`fokker_100.jpeg`): compact low-set Fokker flight-deck glazing beneath rounded crown!
+    const sn = buildVisorNose(0.69, 0.058, 0.31, 0.405, 0.47, 0.205, 0.88, 0.44, 0.36, 0.040);
     noseUpper = sn.upper;
-    noseLower = buildChin(sn.tipY, 0.058, 0.64, 0.44);
-    cockpit = buildFlushCockpit(0.35, 0.400, 0.56, 0.135, 0.185, 0.338, 0.74, 0.014, [
-      { t: 0.54, b: 0.50 },
-      { t: 0.64, b: 0.64 }
+    noseLower = buildChin(sn.tipY, 0.060, 0.56, 0.44);
+    cockpit = buildFlushCockpit(0.31, 0.405, 0.47, 0.205, 0.238, 0.360, 0.63, 0.012, [
+      { t: 0.46, b: 0.425 },
+      { t: 0.55, b: 0.55 }
     ]);
-    details = radomeSeam(0.21, 0.49, 0.89);
+    details = radomeSeam(0.19, 0.50, 0.89);
   }
 
   else if (p === 'bae_146') {
-    // BAe 146 / Avro RJ (`bae_146_200.png`): snub high-visibility STOL nose & flight deck!
-    const sn = buildVisorNose(0.71, 0.054, 0.35, 0.435, 0.58, 0.152, 0.86, 0.42, 0.35, 0.044);
+    // BAe 146 / Avro RJ (`bae_146_200.png`): snub high-visibility STOL nose & compact flight-deck windows!
+    const sn = buildVisorNose(0.71, 0.056, 0.32, 0.435, 0.49, 0.220, 0.90, 0.44, 0.36, 0.044);
     noseUpper = sn.upper;
-    noseLower = buildChin(sn.tipY, 0.056, 0.63, 0.44);
-    cockpit = buildFlushCockpit(0.35, 0.435, 0.58, 0.152, 0.205, 0.365, 0.75, 0.022, [
-      { t: 0.54, b: 0.50 },
-      { t: 0.65, b: 0.65 }
+    noseLower = buildChin(sn.tipY, 0.058, 0.56, 0.44);
+    cockpit = buildFlushCockpit(0.32, 0.435, 0.49, 0.220, 0.255, 0.378, 0.64, 0.022, [
+      { t: 0.48, b: 0.44 },
+      { t: 0.56, b: 0.56 }
     ]);
-    details = radomeSeam(0.20, 0.52, 0.89);
+    details = radomeSeam(0.19, 0.53, 0.89);
   }
 
   else if (p === 'dornier_328') {
@@ -401,15 +402,15 @@ function buildSideFuselageAndNose(ac, ox, crownY, s, theme, winCY) {
   }
 
   else if (p === 'ejet' || p === 'e195_e2') {
-    // Embraer E170-E195-E2 (`embraer_erj_170.gif`): sleek double-bubble pointed nose + 4-pane cockpit with upward-angled aft sill!
-    const sn = buildVisorNose(0.68, 0.052, 0.36, 0.370, 0.58, 0.112, 0.88, 0.42, 0.35, 0.048);
+    // Embraer E170-E195-E2 (`embraer_erj_170.gif`): sleek double-bubble pointed nose + realistic-height 4-pane cockpit!
+    const sn = buildVisorNose(0.68, 0.054, 0.33, 0.400, 0.50, 0.190, 0.90, 0.44, 0.36, 0.048);
     noseUpper = sn.upper;
-    noseLower = buildChin(sn.tipY, 0.056, 0.68, 0.44);
-    cockpit = buildFlushCockpit(0.36, 0.370, 0.58, 0.112, 0.162, 0.328, 0.74, 0.042, [
-      { t: 0.55, b: 0.51 },
-      { t: 0.64, b: 0.64 }
+    noseLower = buildChin(sn.tipY, 0.058, 0.58, 0.44);
+    cockpit = buildFlushCockpit(0.33, 0.400, 0.50, 0.190, 0.228, 0.355, 0.66, 0.036, [
+      { t: 0.49, b: 0.455 },
+      { t: 0.58, b: 0.58 }
     ]);
-    details = radomeSeam(0.21, 0.48, 0.89);
+    details = radomeSeam(0.20, 0.49, 0.89);
   }
 
   // =========================================================================
@@ -526,21 +527,21 @@ function buildSideFuselageAndNose(ac, ox, crownY, s, theme, winCY) {
 
   else {
     // Airbus A220-100 / A220-300 (`a220_100_1.jpg` N138DU, `a220_300_1.jpg` YL-ABP):
-    // Streamlined dolphin nose + curved 4-pane wraparound bandit-mask visor!
-    const sn = buildVisorNose(0.66, 0.062, 0.33, 0.365, 0.56, 0.112, 0.88, 0.42, 0.32, 0.060);
+    // Streamlined dolphin nose + realistic-height curved 4-pane wraparound bandit-mask visor beneath deep arched forehead!
+    const sn = buildVisorNose(0.66, 0.064, 0.30, 0.400, 0.47, 0.205, 0.92, 0.44, 0.34, 0.056);
     noseUpper = sn.upper;
-    noseLower = buildChin(sn.tipY, 0.064, 0.68, 0.44);
+    noseLower = buildChin(sn.tipY, 0.064, 0.58, 0.44);
     const glassCol = isLightSurface ? f : '#030917';
-    cockpit = buildFlushCockpit(0.33, 0.365, 0.56, 0.112, 0.168, 0.338, 0.74, 0, [
-      { t: 0.54, b: 0.49 }
+    cockpit = buildFlushCockpit(0.30, 0.400, 0.47, 0.205, 0.242, 0.366, 0.63, 0, [
+      { t: 0.46, b: 0.42 }
     ], glassCol, mull, (xBotF, xTopF, xEnd, yTop, ySill) =>
       `M ${xBotF.toFixed(1)} ${ySill.toFixed(1)} ` +
       `L ${xTopF.toFixed(1)} ${yTop.toFixed(1)} ` +
-      `L ${(xEnd - nl * 0.055).toFixed(1)} ${yTop.toFixed(1)} ` +
-      `Q ${(xEnd + nl * 0.008).toFixed(1)} ${(yTop + H * 0.012).toFixed(1)}, ${xEnd.toFixed(1)} ${(ySill - H * 0.048).toFixed(1)} ` +
-      `Q ${(xEnd - nl * 0.018).toFixed(1)} ${ySill.toFixed(1)}, ${(ox + nl * 0.61).toFixed(1)} ${ySill.toFixed(1)} Z`
+      `L ${(xEnd - nl * 0.050).toFixed(1)} ${yTop.toFixed(1)} ` +
+      `Q ${(xEnd + nl * 0.008).toFixed(1)} ${(yTop + H * 0.012).toFixed(1)}, ${xEnd.toFixed(1)} ${(ySill - H * 0.042).toFixed(1)} ` +
+      `Q ${(xEnd - nl * 0.018).toFixed(1)} ${ySill.toFixed(1)}, ${(ox + nl * 0.51).toFixed(1)} ${ySill.toFixed(1)} Z`
     );
-    details = radomeSeam(0.19, 0.46, 0.89);
+    details = radomeSeam(0.18, 0.48, 0.89);
   }
 
   if (p === 'bae_146' || p === 'fokker_70_100') {
@@ -584,7 +585,7 @@ function buildSideEmpennage(ctx) {
   const isBAe = p === 'bae_146';
 
   let dorsalExtFt = 7.5;
-  if (is737) dorsalExtFt = 14.0;
+  if (is737) dorsalExtFt = 11.8;
   else if (p === 'fokker_70_100') dorsalExtFt = 11.2;
   else if (isERJ145) dorsalExtFt = 10.5;
   else if (p === 'dornier_328') dorsalExtFt = 9.5;
@@ -616,17 +617,23 @@ function buildSideEmpennage(ctx) {
     ? `L ${capBaseX.toFixed(1)} ${capBaseY.toFixed(1)} ` +
       `C ${(capBaseX - bulletFwd).toFixed(1)} ${(finTopY + capH * 0.26).toFixed(1)}, ${(capBaseX - bulletFwd * 0.35).toFixed(1)} ${finTopY.toFixed(1)}, ${(tLeadX + 1.15 * s).toFixed(1)} ${finTopY.toFixed(1)} ` +
       `L ${(tTrailX + (p === 'gulf_g280' ? 1.15 : 0.35) * s).toFixed(1)} ${(finTopY + 0.48 * s).toFixed(1)}`
-    : `L ${tLeadX.toFixed(1)} ${finTopY.toFixed(1)} L ${tTrailX.toFixed(1)} ${(finTopY + 0.35 * s).toFixed(1)}`;
+    : `L ${(tLeadX - 0.35 * s).toFixed(1)} ${(finTopY + 0.40 * s).toFixed(1)} Q ${tLeadX.toFixed(1)} ${finTopY.toFixed(1)}, ${(tLeadX + 0.45 * s).toFixed(1)} ${finTopY.toFixed(1)} L ${tTrailX.toFixed(1)} ${(finTopY + 0.25 * s).toFixed(1)}`;
 
   let finBehind = '';
 
   // 1. Vertical Tail Fin
   let finPath;
   if (is737) {
-    const kX = rLeadX + effSweepDx * 0.17;
-    const kY = crownY - finH * 0.17;
+    // Boeing 737 signature sloped dorsal strake with smooth radiused quadratic fillet into swept fin LE (`boeing_737_600.png`, `ref_736_crop.png`)
+    const kX = rLeadX + effSweepDx * 0.16;
+    const kY = crownY - finH * 0.16;
+    const dJoinX = dorsalX + (kX - dorsalX) * 0.84;
+    const dJoinY = crownY + 0.5 + (kY - (crownY + 0.5)) * 0.84;
+    const fJoinX = rLeadX + effSweepDx * 0.23;
+    const fJoinY = crownY - finH * 0.23;
     finPath = `M ${dorsalX.toFixed(1)} ${(crownY + 0.5).toFixed(1)} ` +
-      `L ${kX.toFixed(1)} ${kY.toFixed(1)} ` +
+      `L ${dJoinX.toFixed(1)} ${dJoinY.toFixed(1)} ` +
+      `Q ${(kX + 0.25 * s).toFixed(1)} ${(kY + 0.15 * s).toFixed(1)}, ${fJoinX.toFixed(1)} ${fJoinY.toFixed(1)} ` +
       `${tCapSeg} ` +
       `L ${rTrailX.toFixed(1)} ${trailSeatY.toFixed(1)} ` +
       `L ${dorsalX.toFixed(1)} ${rootBaseY.toFixed(1)} Z`;
@@ -778,8 +785,26 @@ function buildSideEmpennage(ctx) {
     const fTrail = rTrailX + (tTrailX - rTrailX) * frac;
     hStabFront += drawAirfoilStab(hY, fLead - 2.2 * s, Math.max(overallTailX, fTrail + 2.4 * s), 0.92, 1.15 * s);
   } else {
-    const stabY = crownY + H * 0.275;
-    hStabFront += drawAirfoilStab(stabY, fusTipX - tl * 0.56, overallTailX, 1.05, -1.45 * s);
+    // 3D swept dihedral horizontal tailplane for conventional-tail airliners (`boeing_737_600.png`, `ref_736_crop.png`, `airbus_a318.png`, `a220_300_1.jpg`):
+    // Sleek root airfoil fairing mid-tailcone + 30°-swept leading edge climbing up-and-aft to tip chord extending past the APU exhaust cone!
+    const rLEX = fusTipX - tl * 0.45;
+    const rTEX = fusTipX - tl * 0.09;
+    const rY = crownY + H * 0.315;
+    const tEndX = Math.max(overallTailX, fusTipX + 2.2 * s);
+    const tLEX = tEndX - Math.max(2.4 * s, tl * 0.13);
+    const tY = crownY + H * 0.185;
+    const rThick = H * 0.048;
+    const stabD = `M ${rLEX.toFixed(1)} ${rY.toFixed(1)} ` +
+      `C ${(rLEX - 0.38 * s).toFixed(1)} ${(rY + rThick * 0.25).toFixed(1)}, ${(rLEX - 0.22 * s).toFixed(1)} ${(rY + rThick * 0.90).toFixed(1)}, ${(rLEX + 1.2 * s).toFixed(1)} ${(rY + rThick).toFixed(1)} ` +
+      `Q ${(rLEX + (rTEX - rLEX) * 0.55).toFixed(1)} ${(rY + rThick * 0.92).toFixed(1)}, ${rTEX.toFixed(1)} ${(rY + rThick * 0.12).toFixed(1)} ` +
+      `L ${tEndX.toFixed(1)} ${(tY + 0.18 * s).toFixed(1)} ` +
+      `L ${tEndX.toFixed(1)} ${tY.toFixed(1)} ` +
+      `L ${tLEX.toFixed(1)} ${(tY + 0.10 * s).toFixed(1)} Z`;
+    hStabFront += `<path d="${stabD}" fill="${isGhost ? 'none' : fillCol}" stroke="${strokeCol}" stroke-width="1.0" ${isGhost ? 'stroke-dasharray="4,2"' : ''}/>`;
+    if (!isGhost) {
+      // Subtle lower root-chord / elevator crease line giving crisp 3D depth
+      hStabFront += `<line x1="${(rLEX + 1.0 * s).toFixed(1)}" y1="${(rY + rThick * 0.35).toFixed(1)}" x2="${(tEndX - 0.4 * s).toFixed(1)}" y2="${(tY + 0.14 * s).toFixed(1)}" stroke="${strokeCol}" stroke-width="0.55" opacity="0.45"/>`;
+    }
   }
 
   if (!isGhost && isFalconTri) {
