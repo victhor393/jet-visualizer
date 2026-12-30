@@ -113,8 +113,8 @@ function drawSideAircraft(ac, datumX, groundY, s, theme, opts = {}) {
   if (!isGhost && !fuse.roundBullet && ac.tailType === 'conventional') {
     if (p === 'boeing_737') {
       // Recessed Boeing 737 APU exhaust port tucked flush inside the lower-aft blunt chisel face (`zoom_tail_736.png`)
-      const exTopX = fusTipX - 0.55 * s, exTopY = fuse.tailTipY + H * 0.015;
-      const exBotX = fusTipX - 1.15 * s, exBotY = fuse.tailTipY + H * 0.095;
+      const exTopX = fusTipX - 0.62 * s, exTopY = fuse.tailTipY + H * 0.028;
+      const exBotX = fusTipX - 1.20 * s, exBotY = fuse.tailTipY + H * 0.102;
       out += `<path d="M ${exTopX.toFixed(1)} ${exTopY.toFixed(1)} L ${(exTopX + 0.14 * s).toFixed(1)} ${(exTopY + 0.06 * s).toFixed(1)} L ${(exBotX + 0.14 * s).toFixed(1)} ${(exBotY + 0.04 * s).toFixed(1)} L ${exBotX.toFixed(1)} ${exBotY.toFixed(1)} Z" fill="${theme.winFill}" fill-opacity="0.78" stroke="${strokeCol}" stroke-width="0.65"/>`;
     } else {
       const apuR = H * 0.038;

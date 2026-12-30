@@ -63,9 +63,9 @@ function buildSideFuselageAndNose(ac, ox, crownY, s, theme, winCY) {
     // Dornier 328JET (`do328jet_1.jpg`, `do328jet_2.jpg`): long slender pointed tailcone bullet protruding well past rudder!
     apuFrac = 0.35; apuHalfFrac = 0.032; upperDropStart = 0.40; bellyExtMult = 0.42; boatFullness = 0.12; roundBullet = true;
   } else if (p === 'boeing_737') {
-    // On Boeing 737 (`zoom_tail_736.png`), fuselage ends at 98.0 ft in a solid, blunt forward-slanted chisel tailcone
-    // (`top ~ 0.13*H` under horizontal stab root -> `bot ~ 0.34*H` at `fusTipX - 1.45 ft`), with strictly convex lower upsweep (boatFullness=0.215)!
-    apuFrac = 0.235; apuHalfFrac = 0.105; upperDropStart = 0.34; bellyExtMult = 0.56; boatFullness = 0.215; roundBullet = false;
+    // On Boeing 737 (`zoom_tail_736.png`), upper fuselage spine stays nearly straight across the vertical fin base
+    // (`top ~ 0.078*H` hidden behind horizontal stab root -> `bot ~ 0.305*H` blunt chisel corner at `fusTipX - 1.45 ft`)!
+    apuFrac = 0.192; apuHalfFrac = 0.114; upperDropStart = 0.46; bellyExtMult = 0.56; boatFullness = 0.225; roundBullet = false;
   } else if (p === 'airbus_a320') {
     apuFrac = 0.205; apuHalfFrac = 0.056; upperDropStart = 0.56; bellyExtMult = 0.52; boatFullness = 0.075; roundBullet = false;
   } else if (p === 'a220') {
@@ -335,18 +335,19 @@ function buildSideFuselageAndNose(ac, ox, crownY, s, theme, winCY) {
   }
 
   else if (p === 'boeing_737') {
-    // Boeing 737-600 (3x zoom-matched to `zoom_nose_736.png` — both `ref_736_crop` and `boeing_737_600.png`):
-    // Smooth parabolic Boeing radome tip (`0.650*H`, vertical tangents top & bottom — no pointy corner!) + straight-convex upper radome +
-    // crisp flat 46° windshield + long continuous sweeping brow arch extending PAST L1 (`1.24*nl`) + sleek 2-segment sloping lower chin (`0.88*nl`)!
+    // Boeing 737-600 (matched to `zoom_nose_736.png` & user red-pen review):
+    // Smooth parabolic radome tip (`0.650*H`) + fuller convex upper radome entering a gentle ~11° windshield transition
+    // (no concave hockey-stick dip at `ws0` and no sharp corner at `ws1`!) + sweeping brow arch extending past L1 (`1.24*nl`)!
     const tipY = crownY + H * 0.650;
-    const ws0x = ox + nl * 0.275, ws0y = crownY + H * 0.398;
-    const ws1x = ox + nl * 0.405, ws1y = crownY + H * 0.228;
+    const ws0x = ox + nl * 0.275, ws0y = crownY + H * 0.386;
+    const ws1x = ox + nl * 0.415, ws1y = crownY + H * 0.236;
     const crownEndX = ox + nl * 1.24;
     noseUpper = `M ${ox.toFixed(1)} ${tipY.toFixed(1)} ` +
-      `C ${ox.toFixed(1)} ${(tipY - H * 0.054).toFixed(1)}, ${(ox + nl * 0.11).toFixed(1)} ${(crownY + H * 0.488).toFixed(1)}, ${(ws0x - nl * 0.014).toFixed(1)} ${(ws0y + H * 0.008).toFixed(1)} ` +
-      `Q ${ws0x.toFixed(1)} ${ws0y.toFixed(1)}, ${(ws0x + nl * 0.012).toFixed(1)} ${(ws0y - H * 0.015).toFixed(1)} ` +
-      `L ${ws1x.toFixed(1)} ${ws1y.toFixed(1)} ` +
-      `C ${(ox + nl * 0.56).toFixed(1)} ${(crownY + H * 0.105).toFixed(1)}, ${(ox + nl * 0.88).toFixed(1)} ${(crownY + H * 0.012).toFixed(1)}, ${crownEndX.toFixed(1)} ${crownY.toFixed(1)}`;
+      `C ${ox.toFixed(1)} ${(tipY - H * 0.052).toFixed(1)}, ${(ox + nl * 0.085).toFixed(1)} ${(crownY + H * 0.530).toFixed(1)}, ${(ws0x - nl * 0.025).toFixed(1)} ${(ws0y + H * 0.019).toFixed(1)} ` +
+      `Q ${ws0x.toFixed(1)} ${ws0y.toFixed(1)}, ${(ws0x + nl * 0.025).toFixed(1)} ${(ws0y - H * 0.027).toFixed(1)} ` +
+      `L ${(ws1x - nl * 0.022).toFixed(1)} ${(ws1y + H * 0.024).toFixed(1)} ` +
+      `Q ${ws1x.toFixed(1)} ${ws1y.toFixed(1)}, ${(ws1x + nl * 0.048).toFixed(1)} ${(ws1y - H * 0.038).toFixed(1)} ` +
+      `C ${(ox + nl * 0.60).toFixed(1)} ${(crownY + H * 0.095).toFixed(1)}, ${(ox + nl * 0.90).toFixed(1)} ${(crownY + H * 0.010).toFixed(1)}, ${crownEndX.toFixed(1)} ${crownY.toFixed(1)}`;
     // Smooth 2-segment lower chin: straight-convex sweep from 0.88*nl to radome seam, then smooth vertical-tangent parabolic nosecap into tipY!
     const cx0 = ox + nl * 0.88, cy0 = bellyY;
     const cxMid = ox + nl * 0.22, cyMid = crownY + H * 0.858;
@@ -360,28 +361,27 @@ function buildSideFuselageAndNose(ac, ox, crownY, s, theme, winCY) {
       `C ${c3x.toFixed(1)} ${c3y.toFixed(1)}, ${c4x.toFixed(1)} ${c4y.toFixed(1)}, ${ox.toFixed(1)} ${tipY.toFixed(1)} Z`;
 
     // Authentic Boeing 737 3-pane side flight-deck glazing (`zoom_nose_736.png` TOP & MID):
-    // 3 cleanly separated, individually framed panes with real fuselage-colored structural posts — BOTH posts leaning forward at the bottom (`/`)!
-    // Pane 1: narrow angled windshield; Pane 2: downward-sloping sliding window to V-point; Pane 3: sleek upward-tapering aft window!
+    // Cleanly inset inside the smoothed windshield contour so Pane 1 never crowds the outer black nose stroke!
     const glassCol = f;
-    const pane1 = `M ${(ox + nl * 0.340).toFixed(1)} ${(crownY + H * 0.326).toFixed(1)} ` +
-      `L ${(ox + nl * 0.402).toFixed(1)} ${(crownY + H * 0.256).toFixed(1)} ` +
-      `L ${(ox + nl * 0.438).toFixed(1)} ${(crownY + H * 0.256).toFixed(1)} ` +
-      `L ${(ox + nl * 0.386).toFixed(1)} ${(crownY + H * 0.334).toFixed(1)} Z`;
-    const pane2 = `M ${(ox + nl * 0.404).toFixed(1)} ${(crownY + H * 0.337).toFixed(1)} ` +
-      `L ${(ox + nl * 0.456).toFixed(1)} ${(crownY + H * 0.256).toFixed(1)} ` +
-      `L ${(ox + nl * 0.528).toFixed(1)} ${(crownY + H * 0.258).toFixed(1)} ` +
-      `L ${(ox + nl * 0.486).toFixed(1)} ${(crownY + H * 0.372).toFixed(1)} Z`;
-    const pane3 = `M ${(ox + nl * 0.504).toFixed(1)} ${(crownY + H * 0.370).toFixed(1)} ` +
-      `L ${(ox + nl * 0.544).toFixed(1)} ${(crownY + H * 0.258).toFixed(1)} ` +
-      `L ${(ox + nl * 0.606).toFixed(1)} ${(crownY + H * 0.262).toFixed(1)} ` +
-      `Q ${(ox + nl * 0.620).toFixed(1)} ${(crownY + H * 0.264).toFixed(1)}, ${(ox + nl * 0.620).toFixed(1)} ${(crownY + H * 0.284).toFixed(1)} ` +
-      `L ${(ox + nl * 0.620).toFixed(1)} ${(crownY + H * 0.312).toFixed(1)} ` +
-      `Q ${(ox + nl * 0.620).toFixed(1)} ${(crownY + H * 0.324).toFixed(1)}, ${(ox + nl * 0.604).toFixed(1)} ${(crownY + H * 0.331).toFixed(1)} Z`;
+    const pane1 = `M ${(ox + nl * 0.348).toFixed(1)} ${(crownY + H * 0.328).toFixed(1)} ` +
+      `L ${(ox + nl * 0.408).toFixed(1)} ${(crownY + H * 0.264).toFixed(1)} ` +
+      `L ${(ox + nl * 0.442).toFixed(1)} ${(crownY + H * 0.264).toFixed(1)} ` +
+      `L ${(ox + nl * 0.392).toFixed(1)} ${(crownY + H * 0.336).toFixed(1)} Z`;
+    const pane2 = `M ${(ox + nl * 0.410).toFixed(1)} ${(crownY + H * 0.339).toFixed(1)} ` +
+      `L ${(ox + nl * 0.460).toFixed(1)} ${(crownY + H * 0.264).toFixed(1)} ` +
+      `L ${(ox + nl * 0.530).toFixed(1)} ${(crownY + H * 0.266).toFixed(1)} ` +
+      `L ${(ox + nl * 0.488).toFixed(1)} ${(crownY + H * 0.374).toFixed(1)} Z`;
+    const pane3 = `M ${(ox + nl * 0.506).toFixed(1)} ${(crownY + H * 0.372).toFixed(1)} ` +
+      `L ${(ox + nl * 0.546).toFixed(1)} ${(crownY + H * 0.266).toFixed(1)} ` +
+      `L ${(ox + nl * 0.606).toFixed(1)} ${(crownY + H * 0.270).toFixed(1)} ` +
+      `Q ${(ox + nl * 0.620).toFixed(1)} ${(crownY + H * 0.272).toFixed(1)}, ${(ox + nl * 0.620).toFixed(1)} ${(crownY + H * 0.292).toFixed(1)} ` +
+      `L ${(ox + nl * 0.620).toFixed(1)} ${(crownY + H * 0.318).toFixed(1)} ` +
+      `Q ${(ox + nl * 0.620).toFixed(1)} ${(crownY + H * 0.330).toFixed(1)}, ${(ox + nl * 0.604).toFixed(1)} ${(crownY + H * 0.337).toFixed(1)} Z`;
     cockpit =
       `<path d="${pane1}" fill="${glassCol}" stroke="${st}" stroke-width="0.62" stroke-linejoin="round"/>` +
       `<path d="${pane2}" fill="${glassCol}" stroke="${st}" stroke-width="0.62" stroke-linejoin="round"/>` +
       `<path d="${pane3}" fill="${glassCol}" stroke="${st}" stroke-width="0.62" stroke-linejoin="round"/>`;
-    details = radomeSeam(0.18, 0.455, 0.840);
+    details = radomeSeam(0.18, 0.450, 0.840);
   }
 
   else if (p === 'airbus_a320') {
@@ -841,24 +841,23 @@ function buildSideEmpennage(ctx) {
     hStabFront += drawAirfoilStab(hY, fLead - 2.2 * s, Math.max(overallTailX, fTrail + 2.4 * s), 0.92, 1.15 * s);
   } else {
     // 3D swept dihedral horizontal tailplane for conventional-tail airliners (`zoom_tail_736.png`, `airbus_a318.png`, `a220_100_1.jpg`):
-    // Rounded elliptical root airfoil sits high on the tailcone (`0.145*H` on 737, directly under rudder base!) and dihedral carries
-    // the slim swept tip past the APU exhaust port (tucked snugly beneath stabilizer TE!).
-    const rLEX = fusTipX - tl * (is737 ? 0.42 : 0.45);
-    const rTEX = is737 ? (fusTipX - 0.1 * s) : (fusTipX - tl * 0.06);
-    const rY = crownY + H * (is737 ? 0.125 : 0.235);
+    // On 737, substantial elliptical airfoil root sits high right beneath the rudder base (`0.092*H`) and sweeps cleanly up to `tY = -0.015*H`!
+    const rLEX = fusTipX - tl * (is737 ? 0.41 : 0.45);
+    const rTEX = is737 ? (fusTipX - 0.35 * s) : (fusTipX - tl * 0.06);
+    const rY = crownY + H * (is737 ? 0.092 : 0.235);
     const tEndX = Math.max(overallTailX, fusTipX + 2.2 * s);
-    const tLEX = tEndX - Math.max(2.1 * s, tl * 0.105);
-    const tY = crownY + H * (is737 ? 0.024 : 0.032);
-    const rThick = H * (is737 ? 0.058 : 0.048);
-    const stabD = `M ${(rLEX + 0.2 * s).toFixed(1)} ${rY.toFixed(1)} ` +
-      `C ${(rLEX - 0.52 * s).toFixed(1)} ${(rY + rThick * 0.22).toFixed(1)}, ${(rLEX - 0.42 * s).toFixed(1)} ${(rY + rThick * 0.96).toFixed(1)}, ${(rLEX + 1.4 * s).toFixed(1)} ${(rY + rThick).toFixed(1)} ` +
-      `Q ${(rLEX + (rTEX - rLEX) * 0.55).toFixed(1)} ${(rY + rThick * 0.94).toFixed(1)}, ${rTEX.toFixed(1)} ${(rY + rThick * 0.18).toFixed(1)} ` +
-      `L ${tEndX.toFixed(1)} ${(tY + 0.16 * s).toFixed(1)} ` +
+    const tLEX = tEndX - Math.max(2.4 * s, tl * 0.115);
+    const tY = crownY + H * (is737 ? -0.015 : 0.032);
+    const rThick = H * (is737 ? 0.072 : 0.048);
+    const stabD = `M ${(rLEX + 0.3 * s).toFixed(1)} ${rY.toFixed(1)} ` +
+      `C ${(rLEX - 0.55 * s).toFixed(1)} ${(rY + rThick * 0.22).toFixed(1)}, ${(rLEX - 0.45 * s).toFixed(1)} ${(rY + rThick * 0.96).toFixed(1)}, ${(rLEX + 1.5 * s).toFixed(1)} ${(rY + rThick).toFixed(1)} ` +
+      `Q ${(rLEX + (rTEX - rLEX) * 0.56).toFixed(1)} ${(rY + rThick * 0.96).toFixed(1)}, ${rTEX.toFixed(1)} ${(rY + rThick * 0.52).toFixed(1)} ` +
+      `L ${tEndX.toFixed(1)} ${(tY + 0.18 * s).toFixed(1)} ` +
       `L ${tEndX.toFixed(1)} ${tY.toFixed(1)} ` +
       `L ${tLEX.toFixed(1)} ${(tY + 0.08 * s).toFixed(1)} Z`;
     hStabFront += `<path d="${stabD}" fill="${isGhost ? 'none' : fillCol}" stroke="${strokeCol}" stroke-width="1.0" ${isGhost ? 'stroke-dasharray="4,2"' : ''}/>`;
     if (!isGhost) {
-      hStabFront += `<line x1="${(rLEX + 1.2 * s).toFixed(1)}" y1="${(rY + rThick * 0.36).toFixed(1)}" x2="${(tEndX - 0.4 * s).toFixed(1)}" y2="${(tY + 0.12 * s).toFixed(1)}" stroke="${strokeCol}" stroke-width="0.55" opacity="0.45"/>`;
+      hStabFront += `<line x1="${(rLEX + 1.2 * s).toFixed(1)}" y1="${(rY + rThick * 0.44).toFixed(1)}" x2="${(tEndX - 0.4 * s).toFixed(1)}" y2="${(tY + 0.12 * s).toFixed(1)}" stroke="${strokeCol}" stroke-width="0.58" opacity="0.45"/>`;
     }
   }
 
