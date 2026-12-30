@@ -391,7 +391,7 @@ function renderStage() {
         const wingYAt = (dist) => wRootY - Math.tan((dihedDeg * Math.PI) / 180) * Math.max(0, dist - halfW * 0.72);
         if (!ac.isUnderwing) {
           const nOff = halfW + 0.95 * s + nacR;
-          const isFalconFr = ac.noseProfile === 'falcon_6x' || ac.noseProfile === 'falcon_8x' || ac.noseProfile === 'falcon_10x';
+          const isFalconFr = ac.noseProfile === 'falcon_6x' || ac.noseProfile === 'falcon_900' || ac.noseProfile === 'falcon_8x' || ac.noseProfile === 'falcon_10x';
           const ny = ac.fusH <= 9.2
             ? (crownY + (isRearGTF ? -nacR * 0.24 : (isFalconFr ? fusH * 0.01 : -fusH * 0.03)) + nacR)
             : (crownY + fusH * 0.14 - (isRearGTF ? nacR * 0.28 : 0) + nacR);
