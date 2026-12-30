@@ -561,10 +561,10 @@ function drawSideAircraft(ac, datumX, groundY, s, theme, opts = {}) {
   const drawSideNacPod = (px, py, pH, pL, pylonHtml, isFlatBot = false, tiltDeg = 0) => {
     let seg = pylonHtml || '';
     const isFalconNac = p.startsWith('falcon_') && !isRearGTF;
-    const lipX = px + pL * (isLongRear ? (isFalconNac ? 0.095 : 0.068) : 0.105);
-    const aftTopY = py + pH * (isLongRear ? (isFalconNac ? 0.21 : 0.16) : 0.11);
-    const aftBotY = py + pH * (isLongRear ? (isFalconNac ? 0.79 : 0.84) : (isFlatBot ? 0.90 : 0.88));
-    // Gently barrel-curved aerodynamic fan cowling (flattened lower "hamster-pouch" lip on 737NG!)
+    const lipX = px + pL * (isLongRear ? (isFalconNac ? 0.058 : 0.068) : 0.105);
+    const aftTopY = py + pH * (isLongRear ? (isFalconNac ? 0.18 : 0.16) : 0.11);
+    const aftBotY = py + pH * (isLongRear ? (isFalconNac ? 0.82 : 0.84) : (isFlatBot ? 0.90 : 0.88));
+    // Gently barrel-curved aerodynamic fan cowling (flattened lower "hamster-pouch" lip on 737NG; crisp vertical intake lip on Dassault Falcons!)
     const cowlingD = isFlatBot
       ? `M ${(px + pL * 0.025).toFixed(1)} ${(py + pH * 0.20).toFixed(1)} ` +
         `C ${(px + pL * 0.03).toFixed(1)} ${(py + pH * 0.04).toFixed(1)}, ${(px + pL * 0.18).toFixed(1)} ${py.toFixed(1)}, ${(px + pL * 0.42).toFixed(1)} ${py.toFixed(1)} ` +
@@ -572,12 +572,22 @@ function drawSideAircraft(ac, datumX, groundY, s, theme, opts = {}) {
         `L ${(px + pL).toFixed(1)} ${aftBotY.toFixed(1)} ` +
         `C ${(px + pL * 0.82).toFixed(1)} ${(py + pH * 0.97).toFixed(1)}, ${(px + pL * 0.48).toFixed(1)} ${(py + pH).toFixed(1)}, ${(px + pL * 0.24).toFixed(1)} ${(py + pH * 0.99).toFixed(1)} ` +
         `C ${(px + pL * 0.06).toFixed(1)} ${(py + pH * 0.96).toFixed(1)}, ${(px - pL * 0.005).toFixed(1)} ${(py + pH * 0.86).toFixed(1)}, ${(px + pL * 0.025).toFixed(1)} ${(py + pH * 0.20).toFixed(1)} Z`
-      : `M ${px.toFixed(1)} ${(py + pH * 0.18).toFixed(1)} ` +
-        `C ${px.toFixed(1)} ${(py + pH * 0.04).toFixed(1)}, ${(px + pL * 0.14).toFixed(1)} ${py.toFixed(1)}, ${(px + pL * 0.36).toFixed(1)} ${py.toFixed(1)} ` +
-        `C ${(px + pL * 0.66).toFixed(1)} ${py.toFixed(1)}, ${(px + pL * 0.86).toFixed(1)} ${(aftTopY - pH * 0.03).toFixed(1)}, ${(px + pL).toFixed(1)} ${aftTopY.toFixed(1)} ` +
-        `L ${(px + pL).toFixed(1)} ${aftBotY.toFixed(1)} ` +
-        `C ${(px + pL * 0.86).toFixed(1)} ${(aftBotY + pH * 0.03).toFixed(1)}, ${(px + pL * 0.66).toFixed(1)} ${(py + pH).toFixed(1)}, ${(px + pL * 0.36).toFixed(1)} ${(py + pH).toFixed(1)} ` +
-        `C ${(px + pL * 0.14).toFixed(1)} ${(py + pH).toFixed(1)}, ${px.toFixed(1)} ${(py + pH * 0.96).toFixed(1)}, ${px.toFixed(1)} ${(py + pH * 0.82).toFixed(1)} Z`;
+      : (isFalconNac
+        ? `M ${(px + pL * 0.030).toFixed(1)} ${(py + pH * 0.055).toFixed(1)} ` +
+          `C ${(px + pL * 0.14).toFixed(1)} ${(py + pH * 0.006).toFixed(1)}, ${(px + pL * 0.28).toFixed(1)} ${py.toFixed(1)}, ${(px + pL * 0.44).toFixed(1)} ${py.toFixed(1)} ` +
+          `C ${(px + pL * 0.68).toFixed(1)} ${py.toFixed(1)}, ${(px + pL * 0.86).toFixed(1)} ${(aftTopY - pH * 0.03).toFixed(1)}, ${(px + pL).toFixed(1)} ${aftTopY.toFixed(1)} ` +
+          `L ${(px + pL).toFixed(1)} ${aftBotY.toFixed(1)} ` +
+          `C ${(px + pL * 0.86).toFixed(1)} ${(aftBotY + pH * 0.03).toFixed(1)}, ${(px + pL * 0.68).toFixed(1)} ${(py + pH).toFixed(1)}, ${(px + pL * 0.44).toFixed(1)} ${(py + pH).toFixed(1)} ` +
+          `C ${(px + pL * 0.28).toFixed(1)} ${(py + pH).toFixed(1)}, ${(px + pL * 0.14).toFixed(1)} ${(py + pH * 0.994).toFixed(1)}, ${(px + pL * 0.030).toFixed(1)} ${(py + pH * 0.945).toFixed(1)} ` +
+          `Q ${px.toFixed(1)} ${(py + pH * 0.935).toFixed(1)}, ${px.toFixed(1)} ${(py + pH * 0.86).toFixed(1)} ` +
+          `L ${px.toFixed(1)} ${(py + pH * 0.14).toFixed(1)} ` +
+          `Q ${px.toFixed(1)} ${(py + pH * 0.065).toFixed(1)}, ${(px + pL * 0.030).toFixed(1)} ${(py + pH * 0.055).toFixed(1)} Z`
+        : `M ${px.toFixed(1)} ${(py + pH * 0.18).toFixed(1)} ` +
+          `C ${px.toFixed(1)} ${(py + pH * 0.04).toFixed(1)}, ${(px + pL * 0.14).toFixed(1)} ${py.toFixed(1)}, ${(px + pL * 0.36).toFixed(1)} ${py.toFixed(1)} ` +
+          `C ${(px + pL * 0.66).toFixed(1)} ${py.toFixed(1)}, ${(px + pL * 0.86).toFixed(1)} ${(aftTopY - pH * 0.03).toFixed(1)}, ${(px + pL).toFixed(1)} ${aftTopY.toFixed(1)} ` +
+          `L ${(px + pL).toFixed(1)} ${aftBotY.toFixed(1)} ` +
+          `C ${(px + pL * 0.86).toFixed(1)} ${(aftBotY + pH * 0.03).toFixed(1)}, ${(px + pL * 0.66).toFixed(1)} ${(py + pH).toFixed(1)}, ${(px + pL * 0.36).toFixed(1)} ${(py + pH).toFixed(1)} ` +
+          `C ${(px + pL * 0.14).toFixed(1)} ${(py + pH).toFixed(1)}, ${px.toFixed(1)} ${(py + pH * 0.96).toFixed(1)}, ${px.toFixed(1)} ${(py + pH * 0.82).toFixed(1)} Z`);
     let podInner = '';
     if (!isGhost) {
       if (isUnderwingHB) {
@@ -591,13 +601,9 @@ function drawSideAircraft(ac, datumX, groundY, s, theme, opts = {}) {
         podInner += `<path d="M ${(px + pL + coreL - 0.3).toFixed(1)} ${pTop0.toFixed(1)} L ${(px + pL + coreL + plugL).toFixed(1)} ${pTop1.toFixed(1)} L ${(px + pL + coreL + plugL).toFixed(1)} ${pBot1.toFixed(1)} L ${(px + pL + coreL - 0.3).toFixed(1)} ${pBot0.toFixed(1)} Z" fill="${theme.muted}" fill-opacity="0.45" stroke="${nacStroke}" stroke-width="0.72"/>`;
         podInner += `<path d="M ${(px + pL - 0.5).toFixed(1)} ${cTop0.toFixed(1)} L ${(px + pL + coreL).toFixed(1)} ${cTop1.toFixed(1)} L ${(px + pL + coreL).toFixed(1)} ${cBot1.toFixed(1)} L ${(px + pL - 0.5).toFixed(1)} ${cBot0.toFixed(1)} Z" fill="${theme.surface2}" stroke="${nacStroke}" stroke-width="0.85"/>`;
       } else if (isFalconNac) {
-        // Dassault Falcon TFE731 / PW307 tapered metallic exhaust shroud + sleek pointed inner exhaust cone (`grid_f900_tail.png`, `photo_f8x_tail.png`)
-        const nozL = pL * 0.12;
-        const coneL = pL * 0.16;
-        const nTop0 = py + pH * 0.25, nBot0 = py + pH * 0.75;
-        const nTop1 = py + pH * 0.34, nBot1 = py + pH * 0.66;
-        podInner += `<path d="M ${(px + pL + nozL - 0.5).toFixed(1)} ${(py + pH * 0.40).toFixed(1)} L ${(px + pL + nozL + coneL).toFixed(1)} ${(py + pH * 0.50).toFixed(1)} L ${(px + pL + nozL - 0.5).toFixed(1)} ${(py + pH * 0.60).toFixed(1)} Z" fill="${theme.muted}" fill-opacity="0.55" stroke="${nacStroke}" stroke-width="0.68"/>`;
-        podInner += `<path d="M ${(px + pL - 0.5).toFixed(1)} ${nTop0.toFixed(1)} L ${(px + pL + nozL).toFixed(1)} ${nTop1.toFixed(1)} L ${(px + pL + nozL).toFixed(1)} ${nBot1.toFixed(1)} L ${(px + pL - 0.5).toFixed(1)} ${nBot0.toFixed(1)} Z" fill="${theme.surface2}" stroke="${nacStroke}" stroke-width="0.78"/>`;
+        // Dassault Falcon TFE731 / PW307 clean tapered nacelle exit with sleek pointed center exhaust cone (`falcon_900ex.jpg`, `N91HN`)
+        const coneL = pL * 0.17;
+        podInner += `<path d="M ${(px + pL - 0.5).toFixed(1)} ${(py + pH * 0.41).toFixed(1)} L ${(px + pL + coneL).toFixed(1)} ${(py + pH * 0.50).toFixed(1)} L ${(px + pL - 0.5).toFixed(1)} ${(py + pH * 0.59).toFixed(1)} Z" fill="${theme.surface2}" stroke="${nacStroke}" stroke-width="0.72"/>`;
       } else {
         const nozL = pL * (ac.isHighWing ? 0.20 : 0.085);
         const nTop0 = py + pH * 0.22, nBot0 = py + pH * 0.78;
@@ -608,8 +614,8 @@ function drawSideAircraft(ac, datumX, groundY, s, theme, opts = {}) {
     podInner += `<path d="${cowlingD}" fill="${nacFill}" fill-opacity="${nacFillOp}" stroke="${nacStroke}" stroke-width="1.12" ${isGhost ? 'stroke-dasharray="4,2"' : ''}/>`;
     if (!isGhost) {
       if (isFalconNac) {
-        // Matching Dassault Falcon polished metallic chrome front inlet lip ring (`photo_f8x_tail.png`, `N943MR`)
-        podInner += `<path d="M ${px.toFixed(1)} ${(py + pH * 0.18).toFixed(1)} C ${px.toFixed(1)} ${(py + pH * 0.04).toFixed(1)}, ${(px + pL * 0.05).toFixed(1)} ${(py + pH * 0.01).toFixed(1)}, ${lipX.toFixed(1)} ${(py + pH * 0.01).toFixed(1)} L ${lipX.toFixed(1)} ${(py + pH * 0.99).toFixed(1)} C ${(px + pL * 0.05).toFixed(1)} ${(py + pH * 0.99).toFixed(1)}, ${px.toFixed(1)} ${(py + pH * 0.96).toFixed(1)}, ${px.toFixed(1)} ${(py + pH * 0.82).toFixed(1)} Z" fill="${theme.surface2}" stroke="${nacStroke}" stroke-width="0.72"/>`;
+        // Crisp Falcon anti-ice inlet lip seam flush inside barrel contour (`falcon_900ex.jpg`, `N91HN`, `VN-A489`)
+        podInner += `<line x1="${lipX.toFixed(1)}" y1="${(py + pH * 0.046).toFixed(1)}" x2="${lipX.toFixed(1)}" y2="${(py + pH * 0.954).toFixed(1)}" stroke="${nacStroke}" stroke-width="0.70" opacity="0.64"/>`;
       } else {
         const lipTopX = isFlatBot ? (lipX + pL * 0.02) : lipX;
         podInner += `<line x1="${lipTopX.toFixed(1)}" y1="${(py + pH * 0.04).toFixed(1)}" x2="${lipX.toFixed(1)}" y2="${(py + pH * 0.96).toFixed(1)}" stroke="${nacStroke}" stroke-width="0.72" opacity="0.68"/>`;

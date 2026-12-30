@@ -868,23 +868,27 @@ function buildSideEmpennage(ctx) {
     const teSlope = (tTrailX - rTrailX) / Math.max(1, finH);
     const rTrailAtStab = rTrailX + teSlope * (H * 0.43);
     const rTrailAtBot = rTrailX - teSlope * (H * 0.14);
-    const ductD = `M ${(sdLeadX + 0.55 * s).toFixed(1)} ${sdTopY.toFixed(1)} ` +
+    const sdBotY = crownY - H * 0.038;
+    const sdCorner = 0.22 * s;
+    const ductD = `M ${(sdLeadX + sdCorner).toFixed(1)} ${sdTopY.toFixed(1)} ` +
       `L ${(finJoinX - 0.8 * s).toFixed(1)} ${sdTopY.toFixed(1)} ` +
       `L ${rTrailAtStab.toFixed(1)} ${(crownY - H * 0.43).toFixed(1)} ` +
       `L ${rTrailAtBot.toFixed(1)} ${(crownY + H * 0.14).toFixed(1)} ` +
-      `L ${(sdLeadX + 0.45 * s).toFixed(1)} ${(crownY + H * 0.14).toFixed(1)} ` +
-      `L ${(sdLeadX + 0.45 * s).toFixed(1)} ${(crownY - H * 0.03).toFixed(1)} ` +
-      `L ${(sdLeadX + 0.05 * s).toFixed(1)} ${(crownY - H * 0.04).toFixed(1)} ` +
-      `C ${(sdLeadX - 0.18 * s).toFixed(1)} ${(crownY - sdH * 0.28).toFixed(1)}, ${(sdLeadX - 0.18 * s).toFixed(1)} ${(sdTopY + sdH * 0.24).toFixed(1)}, ${(sdLeadX + 0.55 * s).toFixed(1)} ${sdTopY.toFixed(1)} Z`;
+      `L ${(sdLeadX + 0.40 * s).toFixed(1)} ${(crownY + H * 0.14).toFixed(1)} ` +
+      `L ${(sdLeadX + 0.40 * s).toFixed(1)} ${sdBotY.toFixed(1)} ` +
+      `L ${(sdLeadX + sdCorner).toFixed(1)} ${sdBotY.toFixed(1)} ` +
+      `Q ${sdLeadX.toFixed(1)} ${sdBotY.toFixed(1)}, ${sdLeadX.toFixed(1)} ${(sdBotY - sdCorner).toFixed(1)} ` +
+      `L ${sdLeadX.toFixed(1)} ${(sdTopY + sdCorner).toFixed(1)} ` +
+      `Q ${sdLeadX.toFixed(1)} ${sdTopY.toFixed(1)}, ${(sdLeadX + sdCorner).toFixed(1)} ${sdTopY.toFixed(1)} Z`;
     finBehind += `<path d="${ductD}" fill="${fillCol}" stroke="none"/>`;
-    // Clean outer stroke ONLY along the exposed S-duct front, top barrel, and lower fin trailing edge (leaving the dorsal fillet seamlessly blended!)
-    finBehind += `<path d="M ${(sdLeadX + 0.45 * s).toFixed(1)} ${crownY.toFixed(1)} L ${(sdLeadX + 0.45 * s).toFixed(1)} ${(crownY - H * 0.03).toFixed(1)} L ${(sdLeadX + 0.05 * s).toFixed(1)} ${(crownY - H * 0.04).toFixed(1)} C ${(sdLeadX - 0.18 * s).toFixed(1)} ${(crownY - sdH * 0.28).toFixed(1)}, ${(sdLeadX - 0.18 * s).toFixed(1)} ${(sdTopY + sdH * 0.24).toFixed(1)}, ${(sdLeadX + 0.55 * s).toFixed(1)} ${sdTopY.toFixed(1)} L ${(finJoinX - 1.4 * s).toFixed(1)} ${sdTopY.toFixed(1)}" fill="none" stroke="${strokeCol}" stroke-width="1.12" ${isGhost ? 'stroke-dasharray="4,2"' : ''}/>`;
+    // Clean outer stroke along crisp vertical S-duct intake face, top barrel, and lower fin trailing edge (seamless dorsal fillet!)
+    finBehind += `<path d="M ${(sdLeadX + 0.40 * s).toFixed(1)} ${crownY.toFixed(1)} L ${(sdLeadX + 0.40 * s).toFixed(1)} ${sdBotY.toFixed(1)} L ${(sdLeadX + sdCorner).toFixed(1)} ${sdBotY.toFixed(1)} Q ${sdLeadX.toFixed(1)} ${sdBotY.toFixed(1)}, ${sdLeadX.toFixed(1)} ${(sdBotY - sdCorner).toFixed(1)} L ${sdLeadX.toFixed(1)} ${(sdTopY + sdCorner).toFixed(1)} Q ${sdLeadX.toFixed(1)} ${sdTopY.toFixed(1)}, ${(sdLeadX + sdCorner).toFixed(1)} ${sdTopY.toFixed(1)} L ${(finJoinX - 1.4 * s).toFixed(1)} ${sdTopY.toFixed(1)}" fill="none" stroke="${strokeCol}" stroke-width="1.12" ${isGhost ? 'stroke-dasharray="4,2"' : ''}/>`;
     finBehind += `<line x1="${rTrailAtStab.toFixed(1)}" y1="${(crownY - H * 0.43).toFixed(1)}" x2="${rTrailX.toFixed(1)}" y2="${crownY.toFixed(1)}" stroke="${strokeCol}" stroke-width="1.12" ${isGhost ? 'stroke-dasharray="4,2"' : ''}/>`;
     if (!isGhost) {
-      // Crisp metallic intake lip ring (`photo_f8x_tail.png`) + boundary-layer diverter seam at crown
-      const lipW = 0.58 * s;
-      finBehind += `<path d="M ${(sdLeadX + 0.55 * s).toFixed(1)} ${(sdTopY + 0.2).toFixed(1)} L ${(sdLeadX + 0.55 * s + lipW).toFixed(1)} ${(sdTopY + 0.2).toFixed(1)} L ${(sdLeadX + 0.55 * s + lipW).toFixed(1)} ${(crownY - H * 0.035).toFixed(1)} L ${(sdLeadX + 0.05 * s).toFixed(1)} ${(crownY - H * 0.04).toFixed(1)} C ${(sdLeadX - 0.16 * s).toFixed(1)} ${(crownY - sdH * 0.28).toFixed(1)}, ${(sdLeadX - 0.16 * s).toFixed(1)} ${(sdTopY + sdH * 0.24).toFixed(1)}, ${(sdLeadX + 0.55 * s).toFixed(1)} ${(sdTopY + 0.2).toFixed(1)} Z" fill="${theme.surface2}" stroke="${strokeCol}" stroke-width="0.72"/>`;
-      finBehind += `<line x1="${(sdLeadX + 0.5 * s).toFixed(1)}" y1="${(crownY - H * 0.025).toFixed(1)}" x2="${(finJoinX + 1.5 * s).toFixed(1)}" y2="${(crownY - H * 0.025).toFixed(1)}" stroke="${strokeCol}" stroke-width="0.52" opacity="0.38"/>`;
+      // Crisp anti-ice intake lip seam line matching #1/#3 nacelles (`falcon_900ex.jpg`, `N91HN`, `VN-A489`) + subtle diverter seam
+      const lipX = sdLeadX + 0.46 * s;
+      finBehind += `<line x1="${lipX.toFixed(1)}" y1="${(sdTopY + 0.5).toFixed(1)}" x2="${lipX.toFixed(1)}" y2="${(sdBotY - 0.3).toFixed(1)}" stroke="${strokeCol}" stroke-width="0.70" opacity="0.64"/>`;
+      finBehind += `<line x1="${(sdLeadX + 0.45 * s).toFixed(1)}" y1="${(crownY - H * 0.025).toFixed(1)}" x2="${(finJoinX + 1.5 * s).toFixed(1)}" y2="${(crownY - H * 0.025).toFixed(1)}" stroke="${strokeCol}" stroke-width="0.50" opacity="0.34"/>`;
     }
   } else if (isWideSDuct) {
     const intakeH = ac.nacOD * 0.86 * s;
@@ -984,11 +988,11 @@ function buildSideEmpennage(ctx) {
   }
 
   if (!isGhost && isFalconTri) {
-    // Seamless S-duct-to-fuselage crown blend behind the forward boundary-layer diverter (`photo_f8x_tail.png` VN-A489)
+    // Seamless S-duct-to-fuselage crown blend starting cleanly right behind the forward boundary-layer diverter (`photo_f8x_tail.png` VN-A489)
     const sdTopY = crownY - H * 0.41;
     const finJoinX = rLeadX + effSweepDx * ((crownY - sdTopY) / finH);
     const sdLeadX = Math.min(finJoinX - 7.8 * s, ox + ac.nacX * s - 1.3 * s);
-    hStabFront += `<rect x="${(sdLeadX + 2.8 * s).toFixed(1)}" y="${(crownY - 1.4).toFixed(1)}" width="${Math.max(2, (rTrailX - 0.8) - (sdLeadX + 2.8 * s)).toFixed(1)}" height="2.8" fill="${fillCol}" stroke="none"/>`;
+    hStabFront += `<rect x="${(sdLeadX + 0.48 * s).toFixed(1)}" y="${(crownY - 1.4).toFixed(1)}" width="${Math.max(2, (rTrailX - 0.8) - (sdLeadX + 0.48 * s)).toFixed(1)}" height="2.8" fill="${fillCol}" stroke="none"/>`;
     // Clean sculpted rounded metallic #2 center engine exhaust ring (`grid_f900_tail.png`, `photo_f8x_tail.png`)
     const nozR = H * 0.128;
     const nozL = 0.72 * s;
