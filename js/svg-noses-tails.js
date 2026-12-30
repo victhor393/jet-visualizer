@@ -458,15 +458,45 @@ function buildSideFuselageAndNose(ac, ox, crownY, s, theme, winCY) {
   }
 
   else if (p === 'praetor') {
-    // Embraer Praetor 600 / ERJ-550 (`emb550_1.jpg` F-HJLP & `emb550_2.jpg` N645EE):
-    // Sleek pointed nose + 2-pane cockpit window with upward-swept aft sill ending close ahead of L1!
-    const sn = buildVisorNose(0.725, 0.048, 0.38, 0.390, 0.60, 0.118, 0.88, 0.44, 0.36, 0.044);
-    noseUpper = sn.upper;
-    noseLower = buildChin(sn.tipY, 0.050, 0.63, 0.46);
-    cockpit = buildFlushCockpit(0.38, 0.390, 0.60, 0.118, 0.160, 0.338, 0.79, 0.042, [
-      { t: 0.58, b: 0.52 }
-    ]);
-    details = radomeSeam(0.22, 0.52, 0.89);
+    // Embraer Praetor 600 / ERJ-550 (photo-fitted to F-HJLP `emb550_1.jpg` & N645EE `emb550_2.jpg`):
+    // Low-apex rounded parabolic bullet radome (`tipY=0.848*H`), dead-flat belly from `0.48*nl` ahead of nose gear,
+    // steeply raked curved windshield (`0.455..0.700*nl`), single C1-smooth forehead arching cleanly into crown at `1.18*nl`,
+    // and iconic large panoramic 2-pane rounded-D Praetor cockpit (`0.208..0.432*H`) strictly parallel to the outer windshield!
+    const tipY = crownY + H * 0.848;
+    const ws0x = ox + nl * 0.455, ws0y = crownY + H * 0.422;
+    const ws1x = ox + nl * 0.700, ws1y = crownY + H * 0.148;
+    const crownEndX = ox + nl * 1.18;
+    // Exact windshield slope dy/du = (0.148 - 0.422) / (0.700 - 0.455) = -1.1184 -> C1 handle du1=0.110 => P1=(0.810, 0.0250)
+    noseUpper = `M ${ox.toFixed(1)} ${tipY.toFixed(1)} ` +
+      `C ${ox.toFixed(1)} ${(tipY - H * 0.072).toFixed(1)}, ${(ox + nl * 0.175).toFixed(1)} ${(crownY + H * 0.628).toFixed(1)}, ${(ws0x - nl * 0.032).toFixed(1)} ${(ws0y + H * 0.018).toFixed(1)} ` +
+      `Q ${ws0x.toFixed(1)} ${ws0y.toFixed(1)}, ${(ws0x + nl * 0.024).toFixed(1)} ${(ws0y - H * 0.027).toFixed(1)} ` +
+      `L ${ws1x.toFixed(1)} ${ws1y.toFixed(1)} ` +
+      `C ${(ox + nl * 0.810).toFixed(1)} ${(crownY + H * 0.025).toFixed(1)}, ${(ox + nl * 0.980).toFixed(1)} ${crownY.toFixed(1)}, ${crownEndX.toFixed(1)} ${crownY.toFixed(1)}`;
+    // Rapidly-swept rounded chin reaching dead-flat horizontal belly ahead of forward-mounted nose gear (`0.48*nl`)
+    const cx0 = ox + nl * 0.48, cy0 = bellyY;
+    const c1x = ox + nl * 0.14, c1y = bellyY;
+    const c2x = ox, c2y = tipY + H * 0.068;
+    chinBez = { x0: cx0, y0: cy0, x1: c1x, y1: c1y, x2: c2x, y2: c2y, x3: ox, y3: tipY };
+    noseLower = `L ${cx0.toFixed(1)} ${cy0.toFixed(1)} ` +
+      `C ${c1x.toFixed(1)} ${c1y.toFixed(1)}, ${c2x.toFixed(1)} ${c2y.toFixed(1)}, ${ox.toFixed(1)} ${tipY.toFixed(1)} Z`;
+
+    const glassCol = f;
+    // Pane 1: steeply raked curved front windshield strictly parallel to outer windshield slope (-1.1184), uniform frame inset (`0.208..0.432*H`)
+    const p1 = `M ${(ox + nl * 0.468).toFixed(1)} ${(crownY + H * 0.432).toFixed(1)} ` +
+      `L ${(ox + nl * 0.668).toFixed(1)} ${(crownY + H * 0.208).toFixed(1)} ` +
+      `L ${(ox + nl * 0.722).toFixed(1)} ${(crownY + H * 0.208).toFixed(1)} ` +
+      `L ${(ox + nl * 0.616).toFixed(1)} ${(crownY + H * 0.432).toFixed(1)} Z`;
+    // Pane 2: iconic tall rounded-D Embraer Praetor 600 panoramic side window (`0.646..0.880*nl`)
+    const p2 = `M ${(ox + nl * 0.646).toFixed(1)} ${(crownY + H * 0.432).toFixed(1)} ` +
+      `L ${(ox + nl * 0.752).toFixed(1)} ${(crownY + H * 0.208).toFixed(1)} ` +
+      `L ${(ox + nl * 0.854).toFixed(1)} ${(crownY + H * 0.208).toFixed(1)} ` +
+      `Q ${(ox + nl * 0.880).toFixed(1)} ${(crownY + H * 0.208).toFixed(1)}, ${(ox + nl * 0.880).toFixed(1)} ${(crownY + H * 0.246).toFixed(1)} ` +
+      `L ${(ox + nl * 0.880).toFixed(1)} ${(crownY + H * 0.394).toFixed(1)} ` +
+      `Q ${(ox + nl * 0.880).toFixed(1)} ${(crownY + H * 0.432).toFixed(1)}, ${(ox + nl * 0.850).toFixed(1)} ${(crownY + H * 0.432).toFixed(1)} Z`;
+    cockpit =
+      `<path d="${p1}" fill="${glassCol}" stroke="${st}" stroke-width="0.62" stroke-linejoin="round"/>` +
+      `<path d="${p2}" fill="${glassCol}" stroke="${st}" stroke-width="0.62" stroke-linejoin="round"/>`;
+    details = radomeSeam(0.18, 0.635, 0.962);
   }
 
   else if (p === 'erj145') {
@@ -1165,7 +1195,7 @@ function buildTopFuselageAndNose(ac, ox, cy, s, theme, isGhost, strokeCol, fillC
   if (!isGhost) {
     const isLightSurface = theme.livery || theme.fuseFill === '#ffffff' || theme.fuseFill === '#f8fafc';
     const mull = isLightSurface ? theme.fuseFill : theme.fuseStroke;
-    const isSmoothWrap = p === 'gulf_g7' || p === 'gulf_g8' || p === 'falcon_10x' || p === 'a220' || p === 'boeing_787';
+    const isSmoothWrap = p === 'gulf_g7' || p === 'gulf_g8' || p === 'falcon_10x' || p === 'praetor' || p === 'a220' || p === 'boeing_787';
     const isBlunt = p === 'airbus_a320' || p === 'bae_146' || p === 'crj';
     const gx = ox + nl * (isBlunt ? 0.35 : 0.43);
     const gw = nl * (isSmoothWrap ? 0.18 : 0.16);
