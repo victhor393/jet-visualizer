@@ -75,8 +75,9 @@ function buildSideFuselageAndNose(ac, ox, crownY, s, theme, winCY) {
   } else if (p === 'a220') {
     apuFrac = 0.210; apuHalfFrac = 0.058; upperDropStart = 0.56; bellyExtMult = 0.52; boatFullness = 0.080; roundBullet = false;
   } else if (p === 'ejet' || p === 'e195_e2') {
-    // Embraer E170-E195 & E2 (`embraer_erj_170.gif`): flat upper spine into smoothly rounded aerodynamic APU bullet cone!
-    apuFrac = 0.182; apuHalfFrac = 0.088; upperDropStart = 0.68; bellyExtMult = 0.56; boatFullness = 0.10; roundBullet = true;
+    // Embraer E170-E195 & E2 (`erj195_1.jpg` HB-JVZ, `erj195_2.jpg` ZS-YDG):
+    // Sleek continuously-tapered tailcone ending in the signature long bare-titanium conical APU exhaust nozzle!
+    apuFrac = 0.195; apuHalfFrac = 0.055; upperDropStart = 0.62; bellyExtMult = 0.56; boatFullness = 0.085; roundBullet = false;
   } else if (isWidebody) {
     apuFrac = 0.205; apuHalfFrac = 0.050; upperDropStart = 0.58; bellyExtMult = 0.42; boatFullness = 0.095; roundBullet = false;
   }
@@ -99,16 +100,17 @@ function buildSideFuselageAndNose(ac, ox, crownY, s, theme, winCY) {
   const isG280Tail = p === 'gulf_g280';
   const isCRJTail = p === 'crj';
   const isFokkerTail = p === 'fokker_70_100';
+  const isEJetTail = p === 'ejet' || p === 'e195_e2';
   const tipTopX = roundBullet ? (fusTipX - apuHalfH * 0.90) : fusTipX;
-  const tipBotX = is737Tail ? (fusTipX - 1.80 * s) : (isModernGulfTail ? (fusTipX - 0.55 * s) : ((isG280Tail || isCRJTail) ? (fusTipX - 0.25 * s) : (isFokkerTail ? (fusTipX - 0.30 * s) : tipTopX)));
+  const tipBotX = is737Tail ? (fusTipX - 1.80 * s) : (isModernGulfTail ? (fusTipX - 0.55 * s) : ((isG280Tail || isCRJTail) ? (fusTipX - 0.25 * s) : (isFokkerTail ? (fusTipX - 0.30 * s) : (isEJetTail ? (fusTipX - 0.22 * s) : tipTopX))));
   const tipCapSeg = roundBullet
     ? `C ${(fusTipX + apuHalfH * 0.32).toFixed(1)} ${(apuMidY - apuHalfH * 0.48).toFixed(1)}, ${(fusTipX + apuHalfH * 0.32).toFixed(1)} ${(apuMidY + apuHalfH * 0.48).toFixed(1)}, ${tipTopX.toFixed(1)} ${(apuMidY + apuHalfH).toFixed(1)}`
     : (is737Tail
       ? `C ${(fusTipX - 0.12 * s).toFixed(1)} ${(apuMidY + apuHalfH * 0.38).toFixed(1)}, ${(tipBotX + 0.95 * s).toFixed(1)} ${(apuMidY + apuHalfH - 0.18 * s).toFixed(1)}, ${tipBotX.toFixed(1)} ${(apuMidY + apuHalfH).toFixed(1)}`
       : (isModernGulfTail
         ? `Q ${(fusTipX + 0.12 * s).toFixed(1)} ${(apuMidY + apuHalfH * 0.10).toFixed(1)}, ${tipBotX.toFixed(1)} ${(apuMidY + apuHalfH).toFixed(1)}`
-        : ((isG280Tail || isCRJTail || isFokkerTail)
-          ? `C ${(fusTipX + (isFokkerTail ? 0.32 : 0.25) * s).toFixed(1)} ${(apuMidY - apuHalfH * 0.48).toFixed(1)}, ${(fusTipX + (isFokkerTail ? 0.28 : 0.22) * s).toFixed(1)} ${(apuMidY + apuHalfH * 0.55).toFixed(1)}, ${tipBotX.toFixed(1)} ${(apuMidY + apuHalfH).toFixed(1)}`
+        : ((isG280Tail || isCRJTail || isFokkerTail || isEJetTail)
+          ? `C ${(fusTipX + (isFokkerTail ? 0.32 : (isEJetTail ? 0.24 : 0.25)) * s).toFixed(1)} ${(apuMidY - apuHalfH * 0.48).toFixed(1)}, ${(fusTipX + (isFokkerTail ? 0.28 : (isEJetTail ? 0.22 : 0.22)) * s).toFixed(1)} ${(apuMidY + apuHalfH * 0.55).toFixed(1)}, ${tipBotX.toFixed(1)} ${(apuMidY + apuHalfH).toFixed(1)}`
           : `L ${tipBotX.toFixed(1)} ${(apuMidY + apuHalfH).toFixed(1)}`)));
 
   const lowCtrl1X = tipBotX - bellySpan * (is737Tail ? 0.22 : (isFalconTri ? 0.24 : 0.22));
@@ -959,7 +961,7 @@ function buildSideEmpennage(ctx) {
   else if (isBAe) dorsalExtFt = 8.5;
   else if (isFalcon && !isFalconTri) dorsalExtFt = 8.5;
   else if (p === 'airbus_a320' || p === 'a220') dorsalExtFt = 7.5;
-  else if (isEJet) dorsalExtFt = 8.2;
+  else if (isEJet) dorsalExtFt = 9.2;
   else if (isCRJ) dorsalExtFt = 7.8;
   else if (isDC9) dorsalExtFt = 7.2;
 
@@ -1115,12 +1117,24 @@ function buildSideEmpennage(ctx) {
       `L ${tTrailX.toFixed(1)} ${(finTopY + 0.42 * s).toFixed(1)} ` +
       `L ${rTrailX.toFixed(1)} ${trailSeatY.toFixed(1)} ` +
       `L ${dorsalX.toFixed(1)} ${rootBaseY.toFixed(1)} Z`;
-  } else {
-    const blendFrac = isERJ145 ? 0.22 : (isEJet ? 0.24 : 0.16);
+  } else if (isEJet) {
+    // Embraer E-Jet & E2 signature straight triangular dorsal fin strake starting above L2 (`erj195_2.jpg` ZS-YDG, `erj195_1.jpg` HB-JVZ)!
+    const kX = rLeadX + effSweepDx * 0.18;
+    const kY = crownY - finH * 0.18;
+    const dJoinX = dorsalX + (kX - dorsalX) * 0.78;
+    const dJoinY = crownY + 0.5 + (kY - (crownY + 0.5)) * 0.75;
+    const fJoinX = rLeadX + effSweepDx * 0.28;
+    const fJoinY = crownY - finH * 0.28;
     finPath = `M ${dorsalX.toFixed(1)} ${(crownY + 0.5).toFixed(1)} ` +
-      (isEJet
-        ? `C ${(dorsalX + (rLeadX - dorsalX) * 0.72).toFixed(1)} ${(crownY - 0.05 * s).toFixed(1)}, ${(rLeadX + effSweepDx * 0.08).toFixed(1)} ${(crownY - finH * 0.08).toFixed(1)}, ${(rLeadX + effSweepDx * blendFrac).toFixed(1)} ${(crownY - finH * blendFrac).toFixed(1)} `
-        : `C ${(dorsalX + (rLeadX - dorsalX) * 0.68).toFixed(1)} ${(crownY - 0.1 * s).toFixed(1)}, ${(rLeadX - 0.5 * s).toFixed(1)} ${(crownY - finH * 0.04).toFixed(1)}, ${(rLeadX + effSweepDx * blendFrac).toFixed(1)} ${(crownY - finH * blendFrac).toFixed(1)} `) +
+      `L ${dJoinX.toFixed(1)} ${dJoinY.toFixed(1)} ` +
+      `C ${(kX - 0.1 * s).toFixed(1)} ${(kY + 0.35 * s).toFixed(1)}, ${(rLeadX + effSweepDx * 0.20).toFixed(1)} ${(crownY - finH * 0.20).toFixed(1)}, ${fJoinX.toFixed(1)} ${fJoinY.toFixed(1)} ` +
+      `${tCapSeg} ` +
+      `L ${rTrailX.toFixed(1)} ${trailSeatY.toFixed(1)} ` +
+      `L ${dorsalX.toFixed(1)} ${rootBaseY.toFixed(1)} Z`;
+  } else {
+    const blendFrac = isERJ145 ? 0.22 : 0.16;
+    finPath = `M ${dorsalX.toFixed(1)} ${(crownY + 0.5).toFixed(1)} ` +
+      `C ${(dorsalX + (rLeadX - dorsalX) * 0.68).toFixed(1)} ${(crownY - 0.1 * s).toFixed(1)}, ${(rLeadX - 0.5 * s).toFixed(1)} ${(crownY - finH * 0.04).toFixed(1)}, ${(rLeadX + effSweepDx * blendFrac).toFixed(1)} ${(crownY - finH * blendFrac).toFixed(1)} ` +
       `${tCapSeg} ` +
       `L ${rTrailX.toFixed(1)} ${trailSeatY.toFixed(1)} ` +
       `L ${dorsalX.toFixed(1)} ${rootBaseY.toFixed(1)} Z`;
@@ -1289,16 +1303,16 @@ function buildSideEmpennage(ctx) {
       hStabFront += `<line x1="${(rLEX + 1.0 * s).toFixed(1)}" y1="${(hY + rThick * 0.22).toFixed(1)}" x2="${(tEndX - 0.3 * s).toFixed(1)}" y2="${(tY + 0.06 * s).toFixed(1)}" stroke="${strokeCol}" stroke-width="0.55" opacity="0.45"/>`;
     }
   } else {
-    // 3D swept dihedral horizontal tailplane for conventional-tail airliners (`zoom_tail_736.png`, `airbus_a318.png`, `embraer_erj_170.gif`, `a220_100_1.jpg`):
+    // 3D swept dihedral horizontal tailplane for conventional-tail airliners (`zoom_tail_736.png`, `airbus_a318.png`, `erj195_2.jpg`, `a220_100_1.jpg`):
     // On 737, substantial elliptical airfoil root sits high right beneath the rudder base (`0.092*H`);
-    // On Embraer E-Jets (`grid_e170_mid_tail.png`), streamlined root sits high at `0.185*H` with strong upward dihedral to `0.032*H`!
-    const rLEX = fusTipX - tl * (is737 ? 0.41 : (isEJet ? 0.58 : 0.45));
-    const rTEX = is737 ? (fusTipX - 0.35 * s) : (isEJet ? (fusTipX - tl * 0.16) : (fusTipX - tl * 0.06));
-    const rY = crownY + H * (is737 ? 0.092 : (isEJet ? 0.185 : 0.235));
-    const tEndX = Math.max(overallTailX, fusTipX + (isEJet ? 1.8 : 2.2) * s);
+    // On Embraer E-Jets (`erj195_2.jpg` ZS-YDG, `erj195_1.jpg` HB-JVZ), sleek horizontal blade sits across mid-tailcone (`0.255*H`) with gentle upward dihedral past the titanium APU cone!
+    const rLEX = fusTipX - tl * (is737 ? 0.41 : (isEJet ? 0.62 : 0.45));
+    const rTEX = is737 ? (fusTipX - 0.35 * s) : (isEJet ? (fusTipX - tl * 0.22) : (fusTipX - tl * 0.06));
+    const rY = crownY + H * (is737 ? 0.092 : (isEJet ? 0.255 : 0.235));
+    const tEndX = Math.max(overallTailX, fusTipX + (isEJet ? 2.6 : 2.2) * s);
     const tLEX = tEndX - Math.max(2.4 * s, tl * 0.115);
-    const tY = crownY + H * (is737 ? -0.015 : (isEJet ? 0.025 : 0.032));
-    const rThick = H * (is737 ? 0.072 : (isEJet ? 0.060 : 0.048));
+    const tY = crownY + H * (is737 ? -0.015 : (isEJet ? 0.205 : 0.032));
+    const rThick = H * (is737 ? 0.072 : (isEJet ? 0.048 : 0.048));
     const stabD = `M ${(rLEX + 0.3 * s).toFixed(1)} ${rY.toFixed(1)} ` +
       `C ${(rLEX - 0.55 * s).toFixed(1)} ${(rY + rThick * 0.22).toFixed(1)}, ${(rLEX - 0.45 * s).toFixed(1)} ${(rY + rThick * 0.96).toFixed(1)}, ${(rLEX + 1.5 * s).toFixed(1)} ${(rY + rThick).toFixed(1)} ` +
       `Q ${(rLEX + (rTEX - rLEX) * 0.56).toFixed(1)} ${(rY + rThick * 0.96).toFixed(1)}, ${rTEX.toFixed(1)} ${(rY + rThick * 0.52).toFixed(1)} ` +

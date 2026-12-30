@@ -89,12 +89,12 @@ function drawSideAircraft(ac, datumX, groundY, s, theme, opts = {}) {
     sweepDx = Math.tan((41.5 * Math.PI) / 180) * finH;
     finRootLeadX = finTipLeadX - sweepDx;
   } else {
-    // Conventional-tail airliners (`zoom_tail_736.png`, `embraer_erj_170.gif`):
-    // Embraer E-Jet rudder TE meets spine ~4.6' ahead of rounded APU cone (`grid_e170_mid_tail.png`), upright TE sweep ~11.5°, LE sweep ~39.8°!
+    // Conventional-tail airliners (`zoom_tail_736.png`, `erj195_2.jpg` ZS-YDG):
+    // Embraer E-Jet rudder TE meets spine ~5.6' ahead of the long bare-titanium APU exhaust cone, upright TE sweep ~11.5°, LE sweep ~39.2°!
     const isEJetFin = p === 'ejet' || p === 'e195_e2';
-    const convOffset = (p === 'boeing_737' ? 2.8 : (isEJetFin ? 4.6 : (p === 'airbus_a320' ? 3.2 : (p === 'a220' ? 3.8 : 5.0)))) * s;
+    const convOffset = (p === 'boeing_737' ? 2.8 : (isEJetFin ? 5.6 : (p === 'airbus_a320' ? 3.2 : (p === 'a220' ? 3.8 : 5.0)))) * s;
     const convTeDeg = p === 'boeing_737' ? 12.8 : (isEJetFin ? 11.5 : 14.5);
-    const convLeDeg = p === 'boeing_737' ? 38.8 : (isEJetFin ? 39.8 : 40.8);
+    const convLeDeg = p === 'boeing_737' ? 38.8 : (isEJetFin ? 39.2 : 40.8);
     finRootTrailX = fusTipX - convOffset;
     finTipTrailX = finRootTrailX + Math.tan((convTeDeg * Math.PI) / 180) * finH;
     finTipLeadX = finTipTrailX - finTipPx;
@@ -125,6 +125,14 @@ function drawSideAircraft(ac, datumX, groundY, s, theme, opts = {}) {
       const apuCX = fusTipX - 0.84 * s;
       const apuCY = fuse.tailTipY + H * 0.088;
       out += `<g clip-path="url(#${clipId})"><ellipse cx="${apuCX.toFixed(1)}" cy="${apuCY.toFixed(1)}" rx="${(0.28 * s).toFixed(1)}" ry="${(0.64 * s).toFixed(1)}" transform="rotate(28, ${apuCX.toFixed(1)}, ${apuCY.toFixed(1)})" fill="${theme.winFill}" fill-opacity="0.78" stroke="${strokeCol}" stroke-width="0.65"/></g>`;
+    } else if (p === 'ejet' || p === 'e195_e2') {
+      // Signature Embraer E-Jet long tapered bare-titanium APU exhaust cone clipped flush inside tailcone (drawn behind horizontal stabilizer!)
+      const apuStartX = fusTipX - 5.6 * s;
+      out += `<g clip-path="url(#${clipId})">` +
+        `<rect x="${apuStartX.toFixed(1)}" y="${(crownY - 1).toFixed(1)}" width="${(6.5 * s).toFixed(1)}" height="${(H * 0.52).toFixed(1)}" fill="${theme.surface2}" fill-opacity="0.90" stroke="none"/>` +
+        `<line x1="${apuStartX.toFixed(1)}" y1="${crownY.toFixed(1)}" x2="${apuStartX.toFixed(1)}" y2="${(bellyY - H * 0.45).toFixed(1)}" stroke="${strokeCol}" stroke-width="0.78" opacity="0.72"/>` +
+        `</g>`;
+      out += `<path d="${fuse.d}" fill="none" stroke="${strokeCol}" stroke-width="1.35"/>`;
     } else {
       const apuR = H * 0.038;
       const apuL = 0.72 * s;
@@ -575,28 +583,28 @@ function drawSideAircraft(ac, datumX, groundY, s, theme, opts = {}) {
       const isCRJWing = p === 'crj';
       const isFokkerWing = p === 'fokker_70_100';
       const isEJetWing = p === 'ejet' || p === 'e195_e2';
-      const canoeRise = H * (isEJetWing ? 0.36 : (isModernGulfWing ? 0.24 : (isG280Wing ? 0.22 : (isFokkerWing ? 0.22 : (isCRJWing ? (ac.len >= 100 ? 0.22 : 0.19) : (isGulf ? 0.26 : (ac.isUnderwing ? 0.25 : (isFalconWing ? 0.21 : 0.16))))))));
-      const canoeDip = H * (isEJetWing ? 0.068 : (isModernGulfWing ? 0.155 : (isG280Wing ? 0.115 : (isFokkerWing ? 0.048 : (isCRJWing ? (ac.len >= 100 ? 0.095 : 0.062) : (isGulf ? 0.052 : (ac.isUnderwing ? 0.010 : (isFalconWing ? 0.044 : 0.036))))))));
+      const canoeRise = H * (isEJetWing ? 0.23 : (isModernGulfWing ? 0.24 : (isG280Wing ? 0.22 : (isFokkerWing ? 0.22 : (isCRJWing ? (ac.len >= 100 ? 0.22 : 0.19) : (isGulf ? 0.26 : (ac.isUnderwing ? 0.25 : (isFalconWing ? 0.21 : 0.16))))))));
+      const canoeDip = H * (isEJetWing ? 0.032 : (isModernGulfWing ? 0.155 : (isG280Wing ? 0.115 : (isFokkerWing ? 0.048 : (isCRJWing ? (ac.len >= 100 ? 0.095 : 0.062) : (isGulf ? 0.052 : (ac.isUnderwing ? 0.010 : (isFalconWing ? 0.044 : 0.036))))))));
       const visWLE = wLE - (isGulf ? 2.6 : 0.6) * s;
       const sobLEX = ac.isUnderwing ? (wLE + wChord * 0.18) : visWLE;
       const sobTEX = ac.isUnderwing ? (wLE + wChord * 0.78) : wTE;
-      const fairStart = isEJetWing ? (wLE - 8.2 * s) : (ac.isUnderwing ? (sobLEX - 4.8 * s) : fLE);
+      const fairStart = isEJetWing ? (wLE - 6.5 * s) : (ac.isUnderwing ? (sobLEX - 4.8 * s) : fLE);
       const fairEnd = isGulf ? Math.max(fTE, tipX + tipC * 0.85) : (ac.isUnderwing ? Math.min(fuse.bellySweepX + 1.0 * s, sobTEX + 4.4 * s) : fTE);
       if (isEJetWing) {
-        // Iconic Embraer E-Jet double-bubble rounded teardrop wing-to-body belly fairing canoe (`grid_e170_mid_tail.png`)!
-        // Smooth flush nose taper into keel + crisp lower belly outline + softer fuselage-side upper ridge crease!
-        const eFairEnd = Math.min(wTE + 8.5 * s, fuse.bellySweepX + 4.2 * s);
+        // Sleek Embraer E-Jet under-wing belly fairing canoe (`erj195_1.jpg` HB-JVZ, `erj195_2.jpg` ZS-YDG):
+        // Flush low-profile nose taper into keel + subtle sleek aft fairing tapering cleanly into belly!
+        const eFairEnd = Math.min(wTE + 5.8 * s, fuse.bellySweepX + 2.5 * s);
         const eLen = eFairEnd - fairStart;
         const eTopY = bellyY - canoeRise;
         const eBotY = bellyY + canoeDip;
-        const eMidEndY = bellyY - H * 0.12;
+        const eMidEndY = bellyY - H * 0.04;
         const upperRidge = `M ${fairStart.toFixed(1)} ${bellyY.toFixed(1)} ` +
-          `C ${(fairStart + eLen * 0.08).toFixed(1)} ${(eTopY + canoeRise * 0.22).toFixed(1)}, ${(fairStart + eLen * 0.26).toFixed(1)} ${eTopY.toFixed(1)}, ${(fairStart + eLen * 0.56).toFixed(1)} ${eTopY.toFixed(1)} ` +
-          `C ${(eFairEnd - eLen * 0.14).toFixed(1)} ${eTopY.toFixed(1)}, ${eFairEnd.toFixed(1)} ${(eTopY + canoeRise * 0.25).toFixed(1)}, ${eFairEnd.toFixed(1)} ${eMidEndY.toFixed(1)}`;
-        const lowerBelly = `C ${eFairEnd.toFixed(1)} ${(bellyY + canoeDip * 0.45).toFixed(1)}, ${(eFairEnd - eLen * 0.14).toFixed(1)} ${eBotY.toFixed(1)}, ${(fairStart + eLen * 0.54).toFixed(1)} ${eBotY.toFixed(1)} ` +
-          `C ${(fairStart + eLen * 0.26).toFixed(1)} ${eBotY.toFixed(1)}, ${(fairStart + eLen * 0.10).toFixed(1)} ${bellyY.toFixed(1)}, ${fairStart.toFixed(1)} ${bellyY.toFixed(1)}`;
+          `C ${(fairStart + eLen * 0.10).toFixed(1)} ${(eTopY + canoeRise * 0.22).toFixed(1)}, ${(fairStart + eLen * 0.28).toFixed(1)} ${eTopY.toFixed(1)}, ${(fairStart + eLen * 0.56).toFixed(1)} ${eTopY.toFixed(1)} ` +
+          `C ${(eFairEnd - eLen * 0.18).toFixed(1)} ${eTopY.toFixed(1)}, ${(eFairEnd - eLen * 0.05).toFixed(1)} ${(eTopY + canoeRise * 0.45).toFixed(1)}, ${eFairEnd.toFixed(1)} ${eMidEndY.toFixed(1)}`;
+        const lowerBelly = `C ${(eFairEnd - eLen * 0.12).toFixed(1)} ${(bellyY + canoeDip * 0.72).toFixed(1)}, ${(fairStart + eLen * 0.68).toFixed(1)} ${eBotY.toFixed(1)}, ${(fairStart + eLen * 0.48).toFixed(1)} ${eBotY.toFixed(1)} ` +
+          `C ${(fairStart + eLen * 0.24).toFixed(1)} ${eBotY.toFixed(1)}, ${(fairStart + eLen * 0.10).toFixed(1)} ${bellyY.toFixed(1)}, ${fairStart.toFixed(1)} ${bellyY.toFixed(1)}`;
         out += `<path d="${upperRidge} ${lowerBelly} Z" fill="${fillCol}" stroke="none"/>`;
-        out += `<path d="${upperRidge}" fill="none" stroke="${strokeCol}" stroke-width="0.82" opacity="0.72"/>`;
+        out += `<path d="${upperRidge}" fill="none" stroke="${strokeCol}" stroke-width="0.68" opacity="0.55"/>`;
         out += `<path d="M ${eFairEnd.toFixed(1)} ${eMidEndY.toFixed(1)} ${lowerBelly}" fill="none" stroke="${strokeCol}" stroke-width="1.22"/>`;
       } else if (isModernGulfWing || isG280Wing || isCRJWing) {
         // Signature sculpted drop-belly wing fairing canoe (`OO-WEG`, `N28GL`, `bombardier_crj700.gif`) blended flush into aft tailcone!
