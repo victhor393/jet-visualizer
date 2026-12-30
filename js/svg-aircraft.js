@@ -234,7 +234,7 @@ function drawSideAircraft(ac, datumX, groundY, s, theme, opts = {}) {
       const hudAttrs = `class="bay-hover" data-ac="${ac.name}" data-bay="${it.label}" data-nose="${nm.tag}" data-sta="${it.cx.toFixed(2)}" data-wspec="${ws.desc}" data-lp="${lpStr}" data-rp="${rpStr}"`;
 
       const isGulfstream = ac.winStyle === 'gulf_oval';
-      const isNoDoorWin = isGulfstream || ac.winStyle === 'g280_oval';
+      const isNoDoorWin = isGulfstream || ac.winStyle === 'g280_oval' || p === 'crj';
       if (it.isDoor) {
         out += `<rect x="${(cxPx - doorWPx / 2).toFixed(2)}" y="${doorTopY.toFixed(2)}" width="${doorWPx.toFixed(2)}" height="${doorH.toFixed(2)}" rx="${(doorWPx * 0.16).toFixed(2)}" fill="${theme.fuseFill}" stroke="${exitStroke}" stroke-width="${state.layers.exitSpacing ? 1.25 : 0.9}" ${hudAttrs}/>`;
         out += `<line x1="${(cxPx - doorWPx * 0.16).toFixed(2)}" y1="${(doorTopY + doorH * 0.54).toFixed(2)}" x2="${(cxPx + doorWPx * 0.22).toFixed(2)}" y2="${(doorTopY + doorH * 0.54).toFixed(2)}" stroke="${strokeCol}" stroke-width="0.85"/>`;
@@ -409,8 +409,8 @@ function drawSideAircraft(ac, datumX, groundY, s, theme, opts = {}) {
       out += `<line x1="${ngX.toFixed(1)}" y1="${gTopY.toFixed(1)}" x2="${ngX.toFixed(1)}" y2="${midY.toFixed(1)}" stroke="${strokeCol}" stroke-width="1.85"/>`;
       out += `<line x1="${ngX.toFixed(1)}" y1="${midY.toFixed(1)}" x2="${ngX.toFixed(1)}" y2="${ngCY.toFixed(1)}" stroke="${strokeCol}" stroke-width="1.25"/>`;
       if (isCRJGear) {
-        const doorFwdX = ngX - 1.50 * s;
-        const doorAftX = ngX + 0.45 * s;
+        const doorFwdX = ngX - 2.30 * s;
+        const doorAftX = ngX - 0.50 * s;
         const yFwd = evalChinY(doorFwdX) - 0.12 * s;
         const yAft = evalChinY(doorAftX) - 0.12 * s;
         out += `<path d="M ${doorFwdX.toFixed(1)} ${yFwd.toFixed(1)} L ${doorFwdX.toFixed(1)} ${(yFwd + ndH).toFixed(1)} L ${doorAftX.toFixed(1)} ${(yAft + ndH).toFixed(1)} L ${doorAftX.toFixed(1)} ${yAft.toFixed(1)} Z" fill="${fillCol}" stroke="${strokeCol}" stroke-width="0.82"/>`;

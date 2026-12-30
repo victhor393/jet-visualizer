@@ -539,10 +539,10 @@ function buildSideFuselageAndNose(ac, ox, crownY, s, theme, winCY) {
   }
 
   else if (p === 'crj') {
-    // Bombardier Challenger / CRJ100-1000 (pixel-fitted to Bombardier APM 3-views `bombardier_crj700.gif` & `bombardier_crj200.jpeg`):
+    // Bombardier Challenger / CRJ100-1000 (calibrated to Bombardier 3-views & `crj700_1.jpg` VT-RJC):
     // Full rounded parabolic bullet radome (`tipY=0.722*H, tipUpR=0.082*H, tipDnR=0.092*H`) -> sleek flat Challenger windshield
     // (`0.360, 0.388 -> 0.675, 0.128`, slope -0.8254) -> C1-smooth low forehead (`P1=(0.785, 0.037), P2=(0.920, 0) -> 1.08*nl`)
-    // -> crisp 3-pane Challenger flight deck featuring the iconic curved D-shaped half-moon aft quarter window!
+    // -> crisp 2-pane-per-side Challenger flight deck (raked front windshield + wide rectangular side window, matching `VT-RJC`)!
     const tipY = crownY + H * 0.722;
     const ws0x = ox + nl * 0.360, ws0y = crownY + H * 0.388;
     const ws1x = ox + nl * 0.675, ws1y = crownY + H * 0.128;
@@ -566,19 +566,14 @@ function buildSideFuselageAndNose(ac, ox, crownY, s, theme, winCY) {
       `L ${(ox + nl * 0.577).toFixed(1)} ${(crownY + H * 0.242).toFixed(1)} ` +
       `L ${(ox + nl * 0.652).toFixed(1)} ${(crownY + H * 0.242).toFixed(1)} ` +
       `L ${(ox + nl * 0.578).toFixed(1)} ${(crownY + H * 0.376).toFixed(1)} Z`;
-    // Pane 2: wide horizontal rectangular pilot side window (`0.606..0.872*nl`) with raked front A-pillar & vertical rear pillar
+    // Pane 2: wide horizontal rectangular pilot side window (`0.606..0.878*nl`) with raked front A-pillar & crisp vertical rear edge
     const p2 = `M ${(ox + nl * 0.606).toFixed(1)} ${(crownY + H * 0.376).toFixed(1)} ` +
       `L ${(ox + nl * 0.680).toFixed(1)} ${(crownY + H * 0.242).toFixed(1)} ` +
-      `L ${(ox + nl * 0.872).toFixed(1)} ${(crownY + H * 0.242).toFixed(1)} ` +
-      `L ${(ox + nl * 0.872).toFixed(1)} ${(crownY + H * 0.376).toFixed(1)} Z`;
-    // Pane 3: signature Bombardier Challenger / CRJ curved D-shaped half-moon aft quarter window (`0.898..0.985*nl`)!
-    const p3 = `M ${(ox + nl * 0.898).toFixed(1)} ${(crownY + H * 0.376).toFixed(1)} ` +
-      `L ${(ox + nl * 0.898).toFixed(1)} ${(crownY + H * 0.242).toFixed(1)} ` +
-      `C ${(ox + nl * 0.992).toFixed(1)} ${(crownY + H * 0.242).toFixed(1)}, ${(ox + nl * 0.992).toFixed(1)} ${(crownY + H * 0.376).toFixed(1)}, ${(ox + nl * 0.898).toFixed(1)} ${(crownY + H * 0.376).toFixed(1)} Z`;
+      `L ${(ox + nl * 0.878).toFixed(1)} ${(crownY + H * 0.242).toFixed(1)} ` +
+      `L ${(ox + nl * 0.878).toFixed(1)} ${(crownY + H * 0.376).toFixed(1)} Z`;
     cockpit =
       `<path d="${p1}" fill="${glassCol}" stroke="${st}" stroke-width="0.62" stroke-linejoin="round"/>` +
-      `<path d="${p2}" fill="${glassCol}" stroke="${st}" stroke-width="0.62" stroke-linejoin="round"/>` +
-      `<path d="${p3}" fill="${glassCol}" stroke="${st}" stroke-width="0.62" stroke-linejoin="round"/>`;
+      `<path d="${p2}" fill="${glassCol}" stroke="${st}" stroke-width="0.62" stroke-linejoin="round"/>`;
     details = radomeSeam(0.18, 0.525, 0.925);
   }
 
