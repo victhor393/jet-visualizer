@@ -661,48 +661,48 @@ function buildSideFuselageAndNose(ac, ox, crownY, s, theme, winCY) {
   }
 
   else if (p === 'fokker_70_100') {
-    // Fokker 70 / 100 (pixel-fitted to `fokker100_2.jpg` VH-UQG & `fokker100_1.jpg` VH-FKK):
-    // Rounded Fokker radome (`tipY=0.678*H, tipUpR=0.088*H, tipDnR=0.118*H`) -> steep short flat windshield (`0.312,0.402 -> 0.470,0.190`, slope -1.3418) ->
-    // C1-smooth tall arched Fokker forehead (`P1=(0.585,0.036), P2=(0.770,0) -> 1.02*nl`) ->
-    // unmistakable 3-pane Fokker cockpit with downward-sloping Pane 2 sill & tall rounded-D Pane 3!
-    const tipY = crownY + H * 0.678;
-    const ws0x = ox + nl * 0.312, ws0y = crownY + H * 0.402;
-    const ws1x = ox + nl * 0.470, ws1y = crownY + H * 0.190;
-    const crownEndX = ox + nl * 1.02;
+    // Fokker 70 / 100 (pixel-fitted to telephoto `fokker100_3.jpg` D-AGPK):
+    // Rounded Fokker radome (`tipY=0.700*H, tipUpR=0.088*H, tipDnR=0.112*H`) -> crisp flat windshield (`0.308,0.408 -> 0.440,0.218`, slope -1.4394) ->
+    // C1-smooth taut Fokker forehead (`P1=(0.530,0.088), P2=(0.715,0) -> 0.96*nl`) ->
+    // 3-pane Fokker cockpit (`0.268..0.388/0.422*H`) with downward-sloping Pane 2 sill & tall rounded-D Pane 3!
+    const tipY = crownY + H * 0.700;
+    const ws0x = ox + nl * 0.308, ws0y = crownY + H * 0.408;
+    const ws1x = ox + nl * 0.440, ws1y = crownY + H * 0.218;
+    const crownEndX = ox + nl * 0.96;
     noseUpper = `M ${ox.toFixed(1)} ${tipY.toFixed(1)} ` +
-      `C ${ox.toFixed(1)} ${(tipY - H * 0.088).toFixed(1)}, ${(ox + nl * 0.130).toFixed(1)} ${(crownY + H * 0.505).toFixed(1)}, ${(ws0x - nl * 0.022).toFixed(1)} ${(ws0y + H * 0.015).toFixed(1)} ` +
-      `Q ${ws0x.toFixed(1)} ${ws0y.toFixed(1)}, ${(ws0x + nl * 0.018).toFixed(1)} ${(ws0y - H * 0.024).toFixed(1)} ` +
+      `C ${ox.toFixed(1)} ${(tipY - H * 0.088).toFixed(1)}, ${(ox + nl * 0.125).toFixed(1)} ${(crownY + H * 0.515).toFixed(1)}, ${(ws0x - nl * 0.020).toFixed(1)} ${(ws0y + H * 0.015).toFixed(1)} ` +
+      `Q ${ws0x.toFixed(1)} ${ws0y.toFixed(1)}, ${(ws0x + nl * 0.016).toFixed(1)} ${(ws0y - H * 0.023).toFixed(1)} ` +
       `L ${ws1x.toFixed(1)} ${ws1y.toFixed(1)} ` +
-      `C ${(ox + nl * 0.585).toFixed(1)} ${(crownY + H * 0.036).toFixed(1)}, ${(ox + nl * 0.770).toFixed(1)} ${crownY.toFixed(1)}, ${crownEndX.toFixed(1)} ${crownY.toFixed(1)}`;
-    // Full smooth convex Fokker lower chin reaching flat belly at `0.80*nl` right above nose gear (`VH-UQG`)
-    const cx0 = ox + nl * 0.80, cy0 = bellyY;
-    const c1x = ox + nl * 0.26, c1y = bellyY;
-    const c2x = ox, c2y = tipY + H * 0.118;
+      `C ${(ox + nl * 0.530).toFixed(1)} ${(crownY + H * 0.088).toFixed(1)}, ${(ox + nl * 0.715).toFixed(1)} ${crownY.toFixed(1)}, ${crownEndX.toFixed(1)} ${crownY.toFixed(1)}`;
+    // Full smooth convex Fokker lower chin reaching flat belly at `0.78*nl` right above nose gear (`D-AGPK`)
+    const cx0 = ox + nl * 0.78, cy0 = bellyY;
+    const c1x = ox + nl * 0.25, c1y = bellyY;
+    const c2x = ox, c2y = tipY + H * 0.112;
     chinBez = { x0: cx0, y0: cy0, x1: c1x, y1: c1y, x2: c2x, y2: c2y, x3: ox, y3: tipY };
     noseLower = `L ${cx0.toFixed(1)} ${cy0.toFixed(1)} ` +
       `C ${c1x.toFixed(1)} ${c1y.toFixed(1)}, ${c2x.toFixed(1)} ${c2y.toFixed(1)}, ${ox.toFixed(1)} ${tipY.toFixed(1)} Z`;
 
     const glassCol = f;
-    // Pane 1: steep raked front windshield strictly parallel to outer windshield slope (-1.3418), horizontal sill (`0.292..0.400*H`)
-    const p1 = `M ${(ox + nl * 0.340).toFixed(1)} ${(crownY + H * 0.400).toFixed(1)} ` +
-      `L ${(ox + nl * 0.421).toFixed(1)} ${(crownY + H * 0.292).toFixed(1)} ` +
-      `L ${(ox + nl * 0.488).toFixed(1)} ${(crownY + H * 0.292).toFixed(1)} ` +
-      `L ${(ox + nl * 0.424).toFixed(1)} ${(crownY + H * 0.400).toFixed(1)} Z`;
-    // Pane 2: middle sliding window with downward-sloping bottom sill (`0.402 -> 0.428*H`) & near-vertical rear pillar
-    const p2 = `M ${(ox + nl * 0.448).toFixed(1)} ${(crownY + H * 0.402).toFixed(1)} ` +
-      `L ${(ox + nl * 0.512).toFixed(1)} ${(crownY + H * 0.292).toFixed(1)} ` +
-      `L ${(ox + nl * 0.602).toFixed(1)} ${(crownY + H * 0.292).toFixed(1)} ` +
-      `L ${(ox + nl * 0.594).toFixed(1)} ${(crownY + H * 0.428).toFixed(1)} Z`;
-    // Pane 3: tall Fokker rounded-D aft side window (`0.618..0.710*nl`, `0.292..0.430*H`)
-    const p3 = `M ${(ox + nl * 0.618).toFixed(1)} ${(crownY + H * 0.430).toFixed(1)} ` +
-      `L ${(ox + nl * 0.624).toFixed(1)} ${(crownY + H * 0.292).toFixed(1)} ` +
-      `L ${(ox + nl * 0.660).toFixed(1)} ${(crownY + H * 0.292).toFixed(1)} ` +
-      `C ${(ox + nl * 0.712).toFixed(1)} ${(crownY + H * 0.292).toFixed(1)}, ${(ox + nl * 0.716).toFixed(1)} ${(crownY + H * 0.430).toFixed(1)}, ${(ox + nl * 0.662).toFixed(1)} ${(crownY + H * 0.430).toFixed(1)} Z`;
+    // Pane 1: steep raked front windshield strictly parallel to outer windshield slope (-1.4394), horizontal sill (`0.268..0.388*H`)
+    const p1 = `M ${(ox + nl * 0.335).toFixed(1)} ${(crownY + H * 0.388).toFixed(1)} ` +
+      `L ${(ox + nl * 0.418).toFixed(1)} ${(crownY + H * 0.268).toFixed(1)} ` +
+      `L ${(ox + nl * 0.492).toFixed(1)} ${(crownY + H * 0.268).toFixed(1)} ` +
+      `L ${(ox + nl * 0.424).toFixed(1)} ${(crownY + H * 0.388).toFixed(1)} Z`;
+    // Pane 2: middle sliding window with downward-sloping bottom sill (`0.390 -> 0.420*H`) & near-vertical rear pillar
+    const p2 = `M ${(ox + nl * 0.448).toFixed(1)} ${(crownY + H * 0.390).toFixed(1)} ` +
+      `L ${(ox + nl * 0.515).toFixed(1)} ${(crownY + H * 0.268).toFixed(1)} ` +
+      `L ${(ox + nl * 0.592).toFixed(1)} ${(crownY + H * 0.268).toFixed(1)} ` +
+      `L ${(ox + nl * 0.584).toFixed(1)} ${(crownY + H * 0.420).toFixed(1)} Z`;
+    // Pane 3: tall Fokker rounded-D aft side window (`0.606..0.695*nl`, `0.268..0.422*H`)
+    const p3 = `M ${(ox + nl * 0.606).toFixed(1)} ${(crownY + H * 0.422).toFixed(1)} ` +
+      `L ${(ox + nl * 0.614).toFixed(1)} ${(crownY + H * 0.268).toFixed(1)} ` +
+      `L ${(ox + nl * 0.642).toFixed(1)} ${(crownY + H * 0.268).toFixed(1)} ` +
+      `C ${(ox + nl * 0.692).toFixed(1)} ${(crownY + H * 0.268).toFixed(1)}, ${(ox + nl * 0.695).toFixed(1)} ${(crownY + H * 0.422).toFixed(1)}, ${(ox + nl * 0.644).toFixed(1)} ${(crownY + H * 0.422).toFixed(1)} Z`;
     cockpit =
       `<path d="${p1}" fill="${glassCol}" stroke="${st}" stroke-width="0.62" stroke-linejoin="round"/>` +
       `<path d="${p2}" fill="${glassCol}" stroke="${st}" stroke-width="0.62" stroke-linejoin="round"/>` +
       `<path d="${p3}" fill="${glassCol}" stroke="${st}" stroke-width="0.62" stroke-linejoin="round"/>`;
-    details = radomeSeam(0.21, 0.475, 0.925);
+    details = radomeSeam(0.21, 0.485, 0.928);
   }
 
   else if (p === 'bae_146') {
@@ -873,10 +873,9 @@ function buildSideFuselageAndNose(ac, ox, crownY, s, theme, winCY) {
   }
 
   if (p === 'fokker_70_100') {
-    // Closed Fokker clamshell tailcone speedbrake hinge & center split seam (`fokker100_2.jpg` VH-UQG — airbrake stowed!)
-    const abX = fusTipX - tl * 0.20;
+    // Closed Fokker left/right-opening clamshell tailcone speedbrake vertical hinge seam (`fokker100_3.jpg` D-AGPK — NO horizontal split!)
+    const abX = fusTipX - tl * 0.22;
     details += `<line x1="${abX.toFixed(1)}" y1="${(crownY + H * 0.06).toFixed(1)}" x2="${abX.toFixed(1)}" y2="${(apuMidY + apuHalfH + H * 0.14).toFixed(1)}" stroke="${st}" stroke-width="0.72" opacity="0.50"/>`;
-    details += `<line x1="${abX.toFixed(1)}" y1="${apuMidY.toFixed(1)}" x2="${(fusTipX + 0.4 * s).toFixed(1)}" y2="${apuMidY.toFixed(1)}" stroke="${st}" stroke-width="0.68" opacity="0.52"/>`;
   } else if (p === 'bae_146') {
     // Clamshell tailcone speedbrake seam lines (`bae_146_200.png`)
     const abX = fusTipX - tl * 0.32;
