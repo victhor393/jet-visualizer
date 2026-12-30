@@ -49,7 +49,8 @@ function buildSideFuselageAndNose(ac, ox, crownY, s, theme, winCY) {
   } else if (p === 'falcon_10x') {
     apuFrac = 0.375; apuHalfFrac = 0.038; upperDropStart = 0.32; bellyExtMult = 0.42; boatFullness = 0.14;
   } else if (p === 'crj') {
-    apuFrac = 0.36; apuHalfFrac = 0.056; upperDropStart = 0.38; bellyExtMult = 0.44; boatFullness = 0.10; roundBullet = false;
+    // Bombardier Challenger / CRJ100-1000 (`bombardier_crj700.gif`, `bombardier_crj200.jpeg`): clean blunt rounded-vertical APU tailcone!
+    apuFrac = 0.345; apuHalfFrac = 0.088; upperDropStart = 0.38; bellyExtMult = 0.46; boatFullness = 0.12; roundBullet = false;
   } else if (p === 'erj145') {
     apuFrac = 0.34; apuHalfFrac = 0.054; upperDropStart = 0.40; bellyExtMult = 0.48; boatFullness = 0.095; roundBullet = false;
   } else if (p === 'praetor') {
@@ -94,15 +95,16 @@ function buildSideFuselageAndNose(ac, ox, crownY, s, theme, winCY) {
   const is737Tail = p === 'boeing_737';
   const isModernGulfTail = p === 'gulf_g7' || p === 'gulf_g8';
   const isG280Tail = p === 'gulf_g280';
+  const isCRJTail = p === 'crj';
   const tipTopX = roundBullet ? (fusTipX - apuHalfH * 0.90) : fusTipX;
-  const tipBotX = is737Tail ? (fusTipX - 1.80 * s) : (isModernGulfTail ? (fusTipX - 0.55 * s) : (isG280Tail ? (fusTipX - 0.25 * s) : tipTopX));
+  const tipBotX = is737Tail ? (fusTipX - 1.80 * s) : (isModernGulfTail ? (fusTipX - 0.55 * s) : ((isG280Tail || isCRJTail) ? (fusTipX - 0.25 * s) : tipTopX));
   const tipCapSeg = roundBullet
     ? `C ${(fusTipX + apuHalfH * 0.32).toFixed(1)} ${(apuMidY - apuHalfH * 0.48).toFixed(1)}, ${(fusTipX + apuHalfH * 0.32).toFixed(1)} ${(apuMidY + apuHalfH * 0.48).toFixed(1)}, ${tipTopX.toFixed(1)} ${(apuMidY + apuHalfH).toFixed(1)}`
     : (is737Tail
       ? `C ${(fusTipX - 0.12 * s).toFixed(1)} ${(apuMidY + apuHalfH * 0.38).toFixed(1)}, ${(tipBotX + 0.95 * s).toFixed(1)} ${(apuMidY + apuHalfH - 0.18 * s).toFixed(1)}, ${tipBotX.toFixed(1)} ${(apuMidY + apuHalfH).toFixed(1)}`
       : (isModernGulfTail
         ? `Q ${(fusTipX + 0.12 * s).toFixed(1)} ${(apuMidY + apuHalfH * 0.10).toFixed(1)}, ${tipBotX.toFixed(1)} ${(apuMidY + apuHalfH).toFixed(1)}`
-        : (isG280Tail
+        : ((isG280Tail || isCRJTail)
           ? `C ${(fusTipX + 0.25 * s).toFixed(1)} ${(apuMidY - apuHalfH * 0.45).toFixed(1)}, ${(fusTipX + 0.22 * s).toFixed(1)} ${(apuMidY + apuHalfH * 0.55).toFixed(1)}, ${tipBotX.toFixed(1)} ${(apuMidY + apuHalfH).toFixed(1)}`
           : `L ${tipBotX.toFixed(1)} ${(apuMidY + apuHalfH).toFixed(1)}`)));
 
@@ -537,15 +539,47 @@ function buildSideFuselageAndNose(ac, ox, crownY, s, theme, winCY) {
   }
 
   else if (p === 'crj') {
-    // Bombardier CRJ100-1000 (`bombardier_crj700.gif`)
-    const sn = buildVisorNose(0.69, 0.054, 0.33, 0.395, 0.52, 0.145, 0.84, 0.42, 0.36, 0.036);
-    noseUpper = sn.upper;
-    noseLower = buildChin(sn.tipY, 0.058, 0.56, 0.44);
-    cockpit = buildFlushCockpit(0.33, 0.395, 0.52, 0.145, 0.185, 0.338, 0.70, 0.010, [
-      { t: 0.51, b: 0.46 },
-      { t: 0.61, b: 0.61 }
-    ]);
-    details = radomeSeam(0.20, 0.50, 0.89);
+    // Bombardier Challenger / CRJ100-1000 (pixel-fitted to Bombardier APM 3-views `bombardier_crj700.gif` & `bombardier_crj200.jpeg`):
+    // Full rounded parabolic bullet radome (`tipY=0.722*H, tipUpR=0.082*H, tipDnR=0.092*H`) -> sleek flat Challenger windshield
+    // (`0.360, 0.388 -> 0.675, 0.128`, slope -0.8254) -> C1-smooth low forehead (`P1=(0.785, 0.037), P2=(0.920, 0) -> 1.08*nl`)
+    // -> crisp 3-pane Challenger flight deck featuring the iconic curved D-shaped half-moon aft quarter window!
+    const tipY = crownY + H * 0.722;
+    const ws0x = ox + nl * 0.360, ws0y = crownY + H * 0.388;
+    const ws1x = ox + nl * 0.675, ws1y = crownY + H * 0.128;
+    const crownEndX = ox + nl * 1.08;
+    noseUpper = `M ${ox.toFixed(1)} ${tipY.toFixed(1)} ` +
+      `C ${ox.toFixed(1)} ${(tipY - H * 0.082).toFixed(1)}, ${(ox + nl * 0.145).toFixed(1)} ${(crownY + H * 0.515).toFixed(1)}, ${(ws0x - nl * 0.022).toFixed(1)} ${(ws0y + H * 0.012).toFixed(1)} ` +
+      `Q ${ws0x.toFixed(1)} ${ws0y.toFixed(1)}, ${(ws0x + nl * 0.022).toFixed(1)} ${(ws0y - H * 0.018).toFixed(1)} ` +
+      `L ${ws1x.toFixed(1)} ${ws1y.toFixed(1)} ` +
+      `C ${(ox + nl * 0.785).toFixed(1)} ${(crownY + H * 0.037).toFixed(1)}, ${(ox + nl * 0.920).toFixed(1)} ${crownY.toFixed(1)}, ${crownEndX.toFixed(1)} ${crownY.toFixed(1)}`;
+    // Exact C1 lower chin matching Bombardier CRJ700 3-view (`0.72*nl` flat belly -> `0.26*nl` pull -> full rounded radome tip)
+    const cx0 = ox + nl * 0.72, cy0 = bellyY;
+    const c1x = ox + nl * 0.26, c1y = bellyY;
+    const c2x = ox, c2y = tipY + H * 0.092;
+    chinBez = { x0: cx0, y0: cy0, x1: c1x, y1: c1y, x2: c2x, y2: c2y, x3: ox, y3: tipY };
+    noseLower = `L ${cx0.toFixed(1)} ${cy0.toFixed(1)} ` +
+      `C ${c1x.toFixed(1)} ${c1y.toFixed(1)}, ${c2x.toFixed(1)} ${c2y.toFixed(1)}, ${ox.toFixed(1)} ${tipY.toFixed(1)} Z`;
+
+    const glassCol = f;
+    // Pane 1: raked front windshield strictly parallel to outer windshield slope (-0.8254), uniform frame inset (`0.242..0.376*H`)
+    const p1 = `M ${(ox + nl * 0.415).toFixed(1)} ${(crownY + H * 0.376).toFixed(1)} ` +
+      `L ${(ox + nl * 0.577).toFixed(1)} ${(crownY + H * 0.242).toFixed(1)} ` +
+      `L ${(ox + nl * 0.652).toFixed(1)} ${(crownY + H * 0.242).toFixed(1)} ` +
+      `L ${(ox + nl * 0.578).toFixed(1)} ${(crownY + H * 0.376).toFixed(1)} Z`;
+    // Pane 2: wide horizontal rectangular pilot side window (`0.606..0.872*nl`) with raked front A-pillar & vertical rear pillar
+    const p2 = `M ${(ox + nl * 0.606).toFixed(1)} ${(crownY + H * 0.376).toFixed(1)} ` +
+      `L ${(ox + nl * 0.680).toFixed(1)} ${(crownY + H * 0.242).toFixed(1)} ` +
+      `L ${(ox + nl * 0.872).toFixed(1)} ${(crownY + H * 0.242).toFixed(1)} ` +
+      `L ${(ox + nl * 0.872).toFixed(1)} ${(crownY + H * 0.376).toFixed(1)} Z`;
+    // Pane 3: signature Bombardier Challenger / CRJ curved D-shaped half-moon aft quarter window (`0.898..0.985*nl`)!
+    const p3 = `M ${(ox + nl * 0.898).toFixed(1)} ${(crownY + H * 0.376).toFixed(1)} ` +
+      `L ${(ox + nl * 0.898).toFixed(1)} ${(crownY + H * 0.242).toFixed(1)} ` +
+      `C ${(ox + nl * 0.992).toFixed(1)} ${(crownY + H * 0.242).toFixed(1)}, ${(ox + nl * 0.992).toFixed(1)} ${(crownY + H * 0.376).toFixed(1)}, ${(ox + nl * 0.898).toFixed(1)} ${(crownY + H * 0.376).toFixed(1)} Z`;
+    cockpit =
+      `<path d="${p1}" fill="${glassCol}" stroke="${st}" stroke-width="0.62" stroke-linejoin="round"/>` +
+      `<path d="${p2}" fill="${glassCol}" stroke="${st}" stroke-width="0.62" stroke-linejoin="round"/>` +
+      `<path d="${p3}" fill="${glassCol}" stroke="${st}" stroke-width="0.62" stroke-linejoin="round"/>`;
+    details = radomeSeam(0.18, 0.525, 0.925);
   }
 
   else if (p === 'boeing_737') {
@@ -877,7 +911,7 @@ function buildSideEmpennage(ctx) {
 
   // Integrated forward-rounded T-tail bullet forehead cap (matched directly to g700_1, g600_1, g280_1, emb550_1, g550_1, Falcon 10X & CRJ700!)
   const isModernGulfOr280 = p === 'gulf_g7' || p === 'gulf_g8' || p === 'gulf_g280' || p === 'praetor';
-  const capH = (isModernGulf ? 2.60 : (isG280 ? 2.45 : (isERJ145 ? 1.45 : (isModernGulfOr280 ? 2.30 : 2.15)))) * s;
+  const capH = (isModernGulf ? 2.60 : (isG280 ? 2.45 : (isCRJ ? 2.35 : (isERJ145 ? 1.45 : (isModernGulfOr280 ? 2.30 : 2.15))))) * s;
   const capBaseY = finTopY + capH;
   const capBaseX = rLeadX + effSweepDx * ((crownY - capBaseY) / Math.max(1, finH));
   const bulletFwd = (isModernGulf || isG280 ? 0.55 : (isModernGulfOr280 ? 0.82 : (isGulf || p === 'falcon_10x' || isCRJ ? 0.55 : 0.22))) * s;
@@ -897,11 +931,18 @@ function buildSideEmpennage(ctx) {
         `C ${(capBaseX + 4.60 * s).toFixed(1)} ${finTopY.toFixed(1)}, ${(tTrailX + 2.20 * s).toFixed(1)} ${(finTopY + 0.62 * s).toFixed(1)}, ${(tTrailX + 4.35 * s).toFixed(1)} ${(finTopY + 1.48 * s).toFixed(1)} ` +
         `L ${(tTrailX + 4.20 * s).toFixed(1)} ${(finTopY + 2.05 * s).toFixed(1)} ` +
         `L ${(tTrailX - 0.05 * s).toFixed(1)} ${(finTopY + 2.95 * s).toFixed(1)}`
-      : (ac.tailType === 't-tail'
-        ? `L ${capBaseX.toFixed(1)} ${capBaseY.toFixed(1)} ` +
-          `C ${(capBaseX - bulletFwd).toFixed(1)} ${(finTopY + capH * 0.26).toFixed(1)}, ${(capBaseX - bulletFwd * 0.35).toFixed(1)} ${finTopY.toFixed(1)}, ${(tLeadX + 1.15 * s).toFixed(1)} ${finTopY.toFixed(1)} ` +
-          `L ${(tTrailX + 0.35 * s).toFixed(1)} ${(finTopY + 0.48 * s).toFixed(1)}`
-        : `L ${(tLeadX - 0.35 * s).toFixed(1)} ${(finTopY + 0.40 * s).toFixed(1)} Q ${tLeadX.toFixed(1)} ${finTopY.toFixed(1)}, ${(tLeadX + 0.45 * s).toFixed(1)} ${finTopY.toFixed(1)} L ${tTrailX.toFixed(1)} ${(finTopY + 0.25 * s).toFixed(1)}`));
+      : (isCRJ
+        // Bombardier Challenger / CRJ sculpted rounded-nose streamlined T-tail bullet fairing (`grid_crj700_tail.png`, `bombardier_crj200.jpeg`)!
+        ? `L ${(capBaseX - 0.08 * s).toFixed(1)} ${(capBaseY + 0.10 * s).toFixed(1)} ` +
+          `C ${(capBaseX + 0.05 * s).toFixed(1)} ${(finTopY + capH * 0.24).toFixed(1)}, ${(capBaseX + 0.52 * s).toFixed(1)} ${finTopY.toFixed(1)}, ${(capBaseX + 2.15 * s).toFixed(1)} ${finTopY.toFixed(1)} ` +
+          `C ${(capBaseX + 4.30 * s).toFixed(1)} ${finTopY.toFixed(1)}, ${(tTrailX + 1.55 * s).toFixed(1)} ${(finTopY + 0.42 * s).toFixed(1)}, ${(tTrailX + 2.85 * s).toFixed(1)} ${(finTopY + 1.28 * s).toFixed(1)} ` +
+          `Q ${(tTrailX + 2.95 * s).toFixed(1)} ${(finTopY + 1.72 * s).toFixed(1)}, ${(tTrailX + 2.20 * s).toFixed(1)} ${(finTopY + 1.88 * s).toFixed(1)} ` +
+          `L ${(tTrailX - 0.05 * s).toFixed(1)} ${(finTopY + 2.38 * s).toFixed(1)}`
+        : (ac.tailType === 't-tail'
+          ? `L ${capBaseX.toFixed(1)} ${capBaseY.toFixed(1)} ` +
+            `C ${(capBaseX - bulletFwd).toFixed(1)} ${(finTopY + capH * 0.26).toFixed(1)}, ${(capBaseX - bulletFwd * 0.35).toFixed(1)} ${finTopY.toFixed(1)}, ${(tLeadX + 1.15 * s).toFixed(1)} ${finTopY.toFixed(1)} ` +
+            `L ${(tTrailX + 0.35 * s).toFixed(1)} ${(finTopY + 0.48 * s).toFixed(1)}`
+          : `L ${(tLeadX - 0.35 * s).toFixed(1)} ${(finTopY + 0.40 * s).toFixed(1)} Q ${tLeadX.toFixed(1)} ${finTopY.toFixed(1)}, ${(tLeadX + 0.45 * s).toFixed(1)} ${finTopY.toFixed(1)} L ${tTrailX.toFixed(1)} ${(finTopY + 0.25 * s).toFixed(1)}`)));
 
   let finBehind = '';
 
@@ -941,15 +982,18 @@ function buildSideEmpennage(ctx) {
       `L ${rTrailSeatX.toFixed(1)} ${trailSeatY.toFixed(1)} ` +
       `L ${(finJoinX - 3.6 * s).toFixed(1)} ${rootBaseY.toFixed(1)} Z`;
   } else if (isCRJ) {
-    const shelfH = H * 0.11;
-    const shelfEndX = rLeadX - 1.0 * s;
-    finPath = `M ${dorsalX.toFixed(1)} ${(crownY + 0.5).toFixed(1)} ` +
-      `Q ${dorsalX.toFixed(1)} ${(crownY - shelfH).toFixed(1)}, ${(dorsalX + 0.8 * s).toFixed(1)} ${(crownY - shelfH).toFixed(1)} ` +
-      `L ${shelfEndX.toFixed(1)} ${(crownY - shelfH).toFixed(1)} ` +
-      `Q ${(rLeadX + 0.7 * s).toFixed(1)} ${(crownY - shelfH - 0.25 * s).toFixed(1)}, ${(rLeadX + effSweepDx * 0.18).toFixed(1)} ${(crownY - finH * 0.18).toFixed(1)} ` +
+    // Bombardier Challenger / CRJ compact horizontal dorsal ram-air scoop sitting cleanly RIGHT BEHIND the CF34 fan cowl (`grid_crj700_tail.png`, `bombardier_crj200.jpeg`)!
+    // C1-continuous concave sweep into the fin leading edge (control point P2 collinear on fin LE ray -> zero knee!)
+    const scoopH = H * 0.115;
+    const scoopX = rLeadX - 3.0 * s;
+    finPath = `M ${scoopX.toFixed(1)} ${(crownY + 0.5).toFixed(1)} ` +
+      `L ${scoopX.toFixed(1)} ${(crownY - scoopH * 0.85).toFixed(1)} ` +
+      `Q ${scoopX.toFixed(1)} ${(crownY - scoopH).toFixed(1)}, ${(scoopX + 0.38 * s).toFixed(1)} ${(crownY - scoopH).toFixed(1)} ` +
+      `L ${(rLeadX - 1.15 * s).toFixed(1)} ${(crownY - scoopH).toFixed(1)} ` +
+      `C ${(rLeadX + 0.10 * s).toFixed(1)} ${(crownY - scoopH).toFixed(1)}, ${(rLeadX + effSweepDx * 0.12).toFixed(1)} ${(crownY - finH * 0.12).toFixed(1)}, ${(rLeadX + effSweepDx * 0.24).toFixed(1)} ${(crownY - finH * 0.24).toFixed(1)} ` +
       `${tCapSeg} ` +
       `L ${rTrailX.toFixed(1)} ${trailSeatY.toFixed(1)} ` +
-      `L ${dorsalX.toFixed(1)} ${rootBaseY.toFixed(1)} Z`;
+      `L ${scoopX.toFixed(1)} ${rootBaseY.toFixed(1)} Z`;
   } else if (p === 'gulf_g280' || p === 'praetor') {
     // Gulfstream G280 & Embraer Praetor 600 / ERJ-550 signature compact horizontal dorsal ram-air intake pod (`g280_1.jpg`, `emb550_1.jpg`)!
     const scoopH = H * (p === 'gulf_g280' ? 0.135 : 0.135);
@@ -998,12 +1042,12 @@ function buildSideEmpennage(ctx) {
   finBehind += `<path d="${finPath}" fill="${finFill}" fill-opacity="${finOp}" stroke="${strokeCol}" stroke-width="${isGhost ? 1.5 : 1.15}" ${isGhost ? 'stroke-dasharray="5,3"' : ''}/>`;
   if (!isGhost) {
     // Fin tip cap seam & rudder hinge line
-    if (isModernGulf || isG280) {
-      // Lower rudder cutout + full-chord rudder hinge beneath proud T-tail bullet (`OO-WEG` g700_1.jpg, `N28GL` g280_1.jpg)
-      const rudTopY = finTopY + (isG280 ? 3.05 : 2.75) * s;
-      const rudTopX = tTrailX - effTipPx * (isG280 ? 0.28 : 0.24);
-      const rudBotX = rTrailX - (rTrailX - rLeadX) * 0.26;
-      const rudBotY = crownY + H * 0.08;
+    if (isModernGulf || isG280 || isCRJ) {
+      // Lower rudder cutout + full-chord rudder hinge beneath proud T-tail bullet (`OO-WEG` g700_1.jpg, `N28GL` g280_1.jpg, `grid_crj700_tail.png`)
+      const rudTopY = finTopY + (isG280 ? 3.05 : (isCRJ ? 2.52 : 2.75)) * s;
+      const rudTopX = tTrailX - effTipPx * (isG280 ? 0.28 : (isCRJ ? 0.30 : 0.24));
+      const rudBotX = rTrailX - (rTrailX - rLeadX) * (isCRJ ? 0.28 : 0.26);
+      const rudBotY = crownY + H * (isCRJ ? 0.10 : 0.08);
       finBehind += `<path d="M ${rudTopX.toFixed(1)} ${rudTopY.toFixed(1)} L ${rudBotX.toFixed(1)} ${rudBotY.toFixed(1)} L ${(rTrailX - 0.1 * s).toFixed(1)} ${(rudBotY + 0.18 * s).toFixed(1)}" fill="none" stroke="${strokeCol}" stroke-width="0.72" opacity="0.56"/>`;
     } else {
       if (ac.tailType === 't-tail') {
@@ -1085,14 +1129,14 @@ function buildSideEmpennage(ctx) {
   };
 
   if (ac.tailType === 't-tail') {
-    if (isModernGulf || isG280) {
-      // Sleek tapered horizontal tailplane seated mid-bullet (`OO-WEG`, `N5456W`, `N28GL` g280_1.jpg)!
-      const stabY = finTopY + (isG280 ? 1.55 : 2.02) * s;
-      const stabLeadX = capBaseX + (isG280 ? 0.65 : 0.55) * s;
-      const stabEndX = Math.max(overallTailX, tTrailX + (isG280 ? 5.8 : 6.4) * s);
+    if (isModernGulf || isG280 || isCRJ) {
+      // Sleek tapered horizontal tailplane seated mid-bullet (`OO-WEG`, `N5456W`, `N28GL`, `grid_crj700_tail.png`)!
+      const stabY = finTopY + (isG280 ? 1.55 : (isCRJ ? 1.38 : 2.02)) * s;
+      const stabLeadX = capBaseX + (isG280 ? 0.65 : (isCRJ ? 0.55 : 0.55)) * s;
+      const stabEndX = Math.max(overallTailX, tTrailX + (isG280 ? 5.8 : (isCRJ ? 4.3 : 6.4)) * s);
       const sLen = Math.max(4, stabEndX - stabLeadX);
-      const hT = (isG280 ? 0.82 : 0.94) * s;
-      const yTr = stabY - (isG280 ? 0.68 : 0.14) * s;
+      const hT = (isG280 ? 0.82 : (isCRJ ? 0.92 : 0.94)) * s;
+      const yTr = stabY + (isG280 ? -0.68 : (isCRJ ? 0.72 : -0.14)) * s;
       hStabFront += `<path d="M ${stabLeadX.toFixed(1)} ${stabY.toFixed(1)} ` +
         `C ${(stabLeadX + sLen * 0.08).toFixed(1)} ${(stabY - hT * 0.52).toFixed(1)}, ${(stabLeadX + sLen * 0.42).toFixed(1)} ${(stabY - hT * 0.40).toFixed(1)}, ${stabEndX.toFixed(1)} ${(yTr - hT * 0.03).toFixed(1)} ` +
         `L ${stabEndX.toFixed(1)} ${(yTr + hT * 0.04).toFixed(1)} ` +

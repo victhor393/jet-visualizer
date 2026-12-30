@@ -636,7 +636,7 @@ const FLEET = [
   },
   {
     id: 'CRJ700', name: 'Bombardier CRJ700', family: 'benchmark', eis: 2001, isVip: false, isUnderwing: false, raisedFloor: false,
-    len: 106.7, tailOverhang: 8.6, span: 76.3, fusH: 8.83, fusW: 8.83, gearH: 3.6, finAboveCrown: 9.5,
+    len: 106.7, tailOverhang: 8.6, span: 76.3, fusH: 8.83, fusW: 8.83, gearH: 3.6, finAboveCrown: 12.2,
     noseProfile: 'crj', noseLen: 12, tailLen: 19.0, tailType: 't-tail', finRoot: 12.6, finTip: 6.2, finSweep: 39, hStabSpan: 25.0,
     winStyle: 'airliner_sm', l1X: 14.6, startX: 18.8, pitch: 2.55, doorW: 2.45, chain: 'L1,' + repW(14) + ',E,E,' + repW(7),
     wingCenter: 55.2, wingRootChord: 15.4, wingTipChord: 4.1, wingSweep: 25, wingtips: 'winglet', wArea: 760,
@@ -648,7 +648,7 @@ const FLEET = [
   },
   {
     id: 'CRJ900', name: 'Bombardier CRJ900', family: 'benchmark', eis: 2003, isVip: false, isUnderwing: false, raisedFloor: false,
-    len: 118.8, tailOverhang: 8.9, span: 81.5, fusH: 8.83, fusW: 8.83, gearH: 3.6, finAboveCrown: 9.5,
+    len: 118.8, tailOverhang: 8.9, span: 81.5, fusH: 8.83, fusW: 8.83, gearH: 3.6, finAboveCrown: 11.7,
     noseProfile: 'crj', noseLen: 12, tailLen: 19.5, tailType: 't-tail', finRoot: 13.0, finTip: 6.4, finSweep: 39, hStabSpan: 26.0,
     winStyle: 'airliner_sm', l1X: 14.6, startX: 18.8, pitch: 2.6, doorW: 2.45, chain: 'L1,' + repW(16) + ',E,E,' + repW(9),
     wingCenter: 61.2, wingRootChord: 15.8, wingTipChord: 4.2, wingSweep: 25, wingtips: 'winglet', wArea: 765,
@@ -660,7 +660,7 @@ const FLEET = [
   },
   {
     id: 'CRJ1000', name: 'Bombardier CRJ1000', family: 'benchmark', eis: 2010, isVip: false, isUnderwing: false, raisedFloor: false,
-    len: 128.4, tailOverhang: 8.9, span: 85.9, fusH: 8.83, fusW: 8.83, gearH: 3.6, finAboveCrown: 9.5,
+    len: 128.4, tailOverhang: 8.9, span: 85.9, fusH: 8.83, fusW: 8.83, gearH: 3.6, finAboveCrown: 12.1,
     noseProfile: 'crj', noseLen: 12, tailLen: 19.5, tailType: 't-tail', finRoot: 13.0, finTip: 6.4, finSweep: 39, hStabSpan: 26.8,
     winStyle: 'airliner_sm', l1X: 14.6, startX: 18.8, pitch: 2.6, doorW: 2.45, chain: 'L1,' + repW(18) + ',E,E,' + repW(11),
     wingCenter: 66.8, wingRootChord: 15.8, wingTipChord: 4.2, wingSweep: 25, wingtips: 'winglet', wArea: 833,
