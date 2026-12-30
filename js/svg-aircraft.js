@@ -3,10 +3,16 @@
 function drawWindow(cx, cy, styleKey, s, fillCol, strokeCol, attrs, noseProfile = '') {
   const ws = WIN_SPECS[styleKey] || WIN_SPECS.airliner_sm;
   if (styleKey === 'gulf_oval') {
-    // True mathematical panoramic ellipse (slightly trimmer on classic G-IV/G550/G280 vs G500/600/700/800)
-    const sc = (noseProfile === 'gulf_classic' || noseProfile === 'gulf_g280') ? 0.88 : 0.96;
+    // True mathematical Savannah panoramic horizontal ellipse (slightly trimmer on classic G-IV/G550 vs G500/600/700/800)
+    const sc = noseProfile === 'gulf_classic' ? 0.88 : 0.96;
     const rx = (ws.w * sc * s) / 2;
     const ry = (ws.h * sc * s) / 2;
+    return `<ellipse cx="${cx.toFixed(2)}" cy="${cy.toFixed(2)}" rx="${rx.toFixed(2)}" ry="${ry.toFixed(2)}" fill="${fillCol}" stroke="${strokeCol}" stroke-width="0.75" ${attrs}/>`;
+  }
+  if (styleKey === 'g280_oval') {
+    // Authentic IAI Gulfstream G280 tall vertical oval ellipse (`N28GL` g280_1.jpg, `N45KK` g280_2.jpg — taller than wide!)
+    const rx = (ws.w * s) / 2;
+    const ry = (ws.h * s) / 2;
     return `<ellipse cx="${cx.toFixed(2)}" cy="${cy.toFixed(2)}" rx="${rx.toFixed(2)}" ry="${ry.toFixed(2)}" fill="${fillCol}" stroke="${strokeCol}" stroke-width="0.75" ${attrs}/>`;
   }
   const w = ws.w * s;
@@ -122,7 +128,7 @@ function drawSideAircraft(ac, datumX, groundY, s, theme, opts = {}) {
       const apuL = 0.72 * s;
       out += `<path d="M ${(fusTipX - 0.2).toFixed(1)} ${(fuse.tailTipY - apuR).toFixed(1)} L ${(fusTipX + apuL).toFixed(1)} ${(fuse.tailTipY - apuR * 0.75).toFixed(1)} L ${(fusTipX + apuL * 0.85).toFixed(1)} ${(fuse.tailTipY + apuR * 0.82).toFixed(1)} L ${(fusTipX - 0.2).toFixed(1)} ${(fuse.tailTipY + apuR).toFixed(1)} Z" fill="${theme.surface2}" stroke="${strokeCol}" stroke-width="0.78"/>`;
     }
-  } else if (!isGhost && !fuse.roundBullet && ac.tailType !== 'trijet-cruciform' && p !== 'gulf_g7' && p !== 'gulf_g8') {
+  } else if (!isGhost && !fuse.roundBullet && ac.tailType !== 'trijet-cruciform' && p !== 'gulf_g7' && p !== 'gulf_g8' && p !== 'gulf_g280') {
     out += `<line x1="${fusTipX.toFixed(1)}" y1="${(fuse.tailTipY - H * 0.032).toFixed(1)}" x2="${(fusTipX - 1.2 * s).toFixed(1)}" y2="${(fuse.tailTipY - H * 0.022).toFixed(1)}" stroke="${strokeCol}" stroke-width="0.9" opacity="0.72"/>`;
   }
 
@@ -228,10 +234,11 @@ function drawSideAircraft(ac, datumX, groundY, s, theme, opts = {}) {
       const hudAttrs = `class="bay-hover" data-ac="${ac.name}" data-bay="${it.label}" data-nose="${nm.tag}" data-sta="${it.cx.toFixed(2)}" data-wspec="${ws.desc}" data-lp="${lpStr}" data-rp="${rpStr}"`;
 
       const isGulfstream = ac.winStyle === 'gulf_oval';
+      const isNoDoorWin = isGulfstream || ac.winStyle === 'g280_oval';
       if (it.isDoor) {
         out += `<rect x="${(cxPx - doorWPx / 2).toFixed(2)}" y="${doorTopY.toFixed(2)}" width="${doorWPx.toFixed(2)}" height="${doorH.toFixed(2)}" rx="${(doorWPx * 0.16).toFixed(2)}" fill="${theme.fuseFill}" stroke="${exitStroke}" stroke-width="${state.layers.exitSpacing ? 1.25 : 0.9}" ${hudAttrs}/>`;
         out += `<line x1="${(cxPx - doorWPx * 0.16).toFixed(2)}" y1="${(doorTopY + doorH * 0.54).toFixed(2)}" x2="${(cxPx + doorWPx * 0.22).toFixed(2)}" y2="${(doorTopY + doorH * 0.54).toFixed(2)}" stroke="${strokeCol}" stroke-width="0.85"/>`;
-        if (!ac.isVip && !isGulfstream) {
+        if (!ac.isVip && !isNoDoorWin) {
           const pW = doorWPx * 0.30;
           const pH = Math.min(ws.h * s * 0.64, doorH * 0.22);
           const pCY = doorTopY + doorH * 0.29;
@@ -290,13 +297,14 @@ function drawSideAircraft(ac, datumX, groundY, s, theme, opts = {}) {
     const isConvUw = ac.isUnderwing && !ac.isHighWing;
     const isFalconGear = p === 'falcon_900' || p === 'falcon_8x' || p === 'falcon_6x' || p === 'falcon_10x';
     const isModernGulfGear = p === 'gulf_g7' || p === 'gulf_g8';
+    const isG280Gear = p === 'gulf_g280';
     const isPraetorGear = p === 'praetor';
     const isAirlinerGear = isConvUw || p === 'douglas_dc9_717' || p === 'fokker_70_100';
     const isWideAirliner = ac.fusH >= 10.5;
-    const ngX = ox + nl * (p === 'douglas_dc9_717' ? 0.48 : (p === 'boeing_737' ? 0.71 : (isFalconGear ? 0.84 : (isModernGulfGear ? 0.58 : (isPraetorGear ? 0.55 : (p === 'crj' ? 0.58 : (isWideAirliner ? 0.60 : 0.65)))))));
+    const ngX = ox + nl * (p === 'douglas_dc9_717' ? 0.48 : (p === 'boeing_737' ? 0.71 : (isFalconGear ? 0.84 : (isG280Gear ? 0.82 : (isModernGulfGear ? 0.58 : (isPraetorGear ? 0.55 : (p === 'crj' ? 0.58 : (isWideAirliner ? 0.60 : 0.65))))))));
     const mgX = wingX + (ac.isUnderwing ? (ac.isHighWing ? 1.4 : (p === 'boeing_737' ? 3.65 : 2.95)) : 2.8) * s;
     const wheelR = getWheelRadiusFt(ac) * s * (p === 'boeing_737' ? 1.0 : 0.95);
-    const ngR = wheelR * (p === 'boeing_737' ? 0.70 : (isFalconGear ? 0.70 : (isModernGulfGear || isPraetorGear ? 0.66 : (isConvUw ? 0.68 : 0.72))));
+    const ngR = wheelR * (p === 'boeing_737' ? 0.70 : (isFalconGear ? 0.70 : (isModernGulfGear || isPraetorGear || isG280Gear ? 0.65 : (isConvUw ? 0.68 : 0.72))));
     const ngCY = groundY - ngR;
     const mgCY = groundY - wheelR;
 
@@ -377,16 +385,16 @@ function drawSideAircraft(ac, datumX, groundY, s, theme, opts = {}) {
       if (scBotY > scTopY + 1.2) {
         out += `<polyline points="${(ngX + 0.1 * s).toFixed(1)},${scTopY.toFixed(1)} ${(ngX + 0.70 * s).toFixed(1)},${((scTopY + scBotY) * 0.5).toFixed(1)} ${(ngX + 0.1 * s).toFixed(1)},${scBotY.toFixed(1)}" fill="none" stroke="${strokeCol}" stroke-width="0.82"/>`;
       }
-    } else if (isModernGulfGear) {
-      // Modern Gulfstream G500/G600/G700/G800 nose gear (`OO-WEG` g700_1.jpg, `N5456W` g600_1.jpg):
-      // Flush vertical shock cylinder right under cockpit + prominent aft diagonal drag brace (`/`) + aft scissors!
+    } else if (isModernGulfGear || isG280Gear) {
+      // Modern Gulfstream G500/G600/G700/G800 & IAI G280 nose gear (`OO-WEG` g700_1.jpg, `N28GL` g280_1.jpg):
+      // Flush vertical shock cylinder + aft diagonal drag brace (`/`) + aft scissors!
       const gTopY = ngChinY;
-      const ngTopX = ngX + 0.32 * s;
+      const ngTopX = ngX + (isG280Gear ? 0.15 : 0.32) * s;
       const midX = ngTopX + (ngX - ngTopX) * 0.56;
       const midY = gTopY + (ngCY - gTopY) * 0.56;
       out += `<line x1="${ngTopX.toFixed(1)}" y1="${gTopY.toFixed(1)}" x2="${midX.toFixed(1)}" y2="${midY.toFixed(1)}" stroke="${strokeCol}" stroke-width="1.95"/>`;
       out += `<line x1="${midX.toFixed(1)}" y1="${midY.toFixed(1)}" x2="${ngX.toFixed(1)}" y2="${ngCY.toFixed(1)}" stroke="${strokeCol}" stroke-width="1.30"/>`;
-      out += `<line x1="${(ngTopX + 1.85 * s).toFixed(1)}" y1="${gTopY.toFixed(1)}" x2="${(midX + 0.15 * s).toFixed(1)}" y2="${(midY + 0.25 * s).toFixed(1)}" stroke="${strokeCol}" stroke-width="0.95"/>`;
+      out += `<line x1="${(ngTopX + (isG280Gear ? 1.25 : 1.85) * s).toFixed(1)}" y1="${gTopY.toFixed(1)}" x2="${(midX + 0.15 * s).toFixed(1)}" y2="${(midY + 0.25 * s).toFixed(1)}" stroke="${strokeCol}" stroke-width="0.95"/>`;
       const scTopY = midY - 0.10 * s, scBotY = ngCY - ngR * 0.68;
       if (scBotY > scTopY + 1.2) {
         out += `<polyline points="${(midX + 0.1 * s).toFixed(1)},${scTopY.toFixed(1)} ${(midX + 0.72 * s).toFixed(1)},${((scTopY + scBotY) * 0.5).toFixed(1)} ${(ngX + 0.1 * s).toFixed(1)},${scBotY.toFixed(1)}" fill="none" stroke="${strokeCol}" stroke-width="0.82"/>`;
@@ -415,7 +423,7 @@ function drawSideAircraft(ac, datumX, groundY, s, theme, opts = {}) {
 
     // Build Main Gear HTML (appended AFTER wing-to-body belly fairing and BEFORE the swept wing blade!)
     let mgSvg = '';
-    const mgAttachY = isConvUw ? (bellyY - H * (p === 'boeing_737' ? 0.19 : 0.17)) : (isModernGulfGear ? (bellyY + H * 0.14) : bellyY);
+    const mgAttachY = isConvUw ? (bellyY - H * (p === 'boeing_737' ? 0.19 : 0.17)) : (isModernGulfGear ? (bellyY + H * 0.14) : (isG280Gear ? (bellyY + H * 0.10) : bellyY));
     const mgMidY = mgAttachY + (mgCY - mgAttachY) * 0.44;
     // Upper wing-mounted main landing gear leg + lower chrome oleo piston + aft scissor torque link
     mgSvg += `<line x1="${mgX.toFixed(1)}" y1="${mgAttachY.toFixed(1)}" x2="${mgX.toFixed(1)}" y2="${mgMidY.toFixed(1)}" stroke="${strokeCol}" stroke-width="2.2"/>`;
@@ -477,8 +485,9 @@ function drawSideAircraft(ac, datumX, groundY, s, theme, opts = {}) {
   if (!isGhost) {
     const isGulf = p.startsWith('gulf_');
     const isModernGulfWing = p === 'gulf_g7' || p === 'gulf_g8';
-    const fLE = wLE - (isModernGulfWing ? 13.0 : (isGulf ? 10.5 : (ac.isUnderwing ? 5.2 : 6.5))) * s;
-    const fTE = Math.min(wTE + (isModernGulfWing ? 6.5 : (isGulf ? 4.5 : 4.2)) * s, fuse.bellySweepX + 1.8 * s);
+    const isG280Wing = p === 'gulf_g280';
+    const fLE = wLE - (isModernGulfWing ? 13.0 : (isG280Wing ? 9.5 : (isGulf ? 10.5 : (ac.isUnderwing ? 5.2 : 6.5)))) * s;
+    const fTE = Math.min(wTE + (isModernGulfWing ? 6.5 : (isG280Wing ? 5.2 : (isGulf ? 4.5 : 4.2))) * s, fuse.bellySweepX + 1.8 * s);
     const halfOutFt = Math.max(8, (ac.span - ac.fusW) * 0.5);
     const tanLE = Math.tan((ac.wingSweep * Math.PI) / 180) + 0.06 * (ac.wingRootChord - ac.wingTipChord) / halfOutFt;
     const tipSweepPx = tanLE * halfOutFt * s;
@@ -540,19 +549,19 @@ function drawSideAircraft(ac, datumX, groundY, s, theme, opts = {}) {
       out += drawSideWingtip(tipX, hwTipY);
       if (mainGearOverlay) { out += mainGearOverlay; mainGearOverlay = ''; }
     } else {
-      // Sculpted wing-to-body fairing upper crease (flush flat keel on underwing airliners; iconic deep drop-belly canoe on modern Gulfstream GVI/GVII/GVIII!)
+      // Sculpted wing-to-body fairing upper crease (flush flat keel on underwing airliners; iconic deep drop-belly canoe on modern Gulfstream & IAI G280!)
       const isFalconWing = p.startsWith('falcon_');
-      const canoeRise = H * (isModernGulfWing ? 0.24 : (isGulf ? 0.26 : (ac.isUnderwing ? 0.25 : (isFalconWing ? 0.21 : 0.16))));
-      const canoeDip = H * (isModernGulfWing ? 0.155 : (isGulf ? 0.052 : (ac.isUnderwing ? 0.010 : (isFalconWing ? 0.044 : 0.036))));
+      const canoeRise = H * (isModernGulfWing ? 0.24 : (isG280Wing ? 0.22 : (isGulf ? 0.26 : (ac.isUnderwing ? 0.25 : (isFalconWing ? 0.21 : 0.16)))));
+      const canoeDip = H * (isModernGulfWing ? 0.155 : (isG280Wing ? 0.115 : (isGulf ? 0.052 : (ac.isUnderwing ? 0.010 : (isFalconWing ? 0.044 : 0.036)))));
       const visWLE = wLE - (isGulf ? 2.6 : 0.6) * s;
       const sobLEX = ac.isUnderwing ? (wLE + wChord * 0.18) : visWLE;
       const sobTEX = ac.isUnderwing ? (wLE + wChord * 0.78) : wTE;
       const fairStart = ac.isUnderwing ? (sobLEX - 4.8 * s) : fLE;
       const fairEnd = isGulf ? Math.max(fTE, tipX + tipC * 0.85) : (ac.isUnderwing ? Math.min(fuse.bellySweepX + 1.0 * s, sobTEX + 4.4 * s) : fTE);
-      if (isModernGulfWing) {
-        // Signature Gulfstream G500/G600/G700/G800 sculpted deep swooping belly fairing canoe (`OO-WEG` g700_1.jpg, `N5456W` g600_1.jpg, `g700_2.jpg`)!
+      if (isModernGulfWing || isG280Wing) {
+        // Signature Gulfstream G500/G600/G700/G800 & IAI G280 sculpted drop-belly wing fairing canoe (`OO-WEG`, `N28GL`, `N45KK`)!
         // Evaluate exact aft tailcone belly Y at fairEnd using fuse.bellyBez so the canoe blends 100% flush with zero floating tip!
-        const mFairEnd = Math.min(wTE + 12.0 * s, fuse.bellySweepX + tl * 0.42);
+        const mFairEnd = Math.min(wTE + (isG280Wing ? 9.0 : 12.0) * s, fuse.bellySweepX + tl * 0.42);
         const evalAftBellyY = (xT) => {
           const bb = fuse.bellyBez;
           if (!bb || xT <= bb.x3) return bellyY;
@@ -637,7 +646,7 @@ function drawSideAircraft(ac, datumX, groundY, s, theme, opts = {}) {
   const drawSideNacPod = (px, py, pH, pL, pylonHtml, isFlatBot = false, tiltDeg = 0) => {
     let seg = pylonHtml || '';
     const isFalconNac = p.startsWith('falcon_') && !isRearGTF;
-    const isModernGulfNac = (p === 'gulf_g7' || p === 'gulf_g8');
+    const isModernGulfNac = (p === 'gulf_g7' || p === 'gulf_g8' || p === 'gulf_g280');
     const isCrispLipNac = isFalconNac || isModernGulfNac || p === 'praetor';
     const lipX = px + pL * (isLongRear ? (isCrispLipNac ? 0.058 : 0.068) : (isModernGulfNac ? 0.068 : 0.105));
     const aftTopY = py + pH * (isLongRear ? (isFalconNac ? 0.18 : (isModernGulfNac ? 0.17 : 0.16)) : 0.11);
@@ -790,8 +799,8 @@ function drawSideAircraft(ac, datumX, groundY, s, theme, opts = {}) {
           `L ${(nx + nacLBase * 0.94).toFixed(1)} ${(ny + nacH * 0.24).toFixed(1)} Z" fill="${theme.surface2}" stroke="${strokeCol}" stroke-width="0.82"/>`;
       }
     }
-    // +2.0° clockwise = nose-UP / tail-DOWN incidence on classic Gulfstream/CRJ/717 rear nacelles; Dassault Falcons, Praetor & modern Gulfstreams mount nacelles horizontally (0°)!
-    const rearTilt = (!ac.isUnderwing && !isFalconFam && p !== 'gulf_g7' && p !== 'gulf_g8' && p !== 'praetor') ? 2.0 : 0;
+    // +2.0° clockwise = nose-UP / tail-DOWN incidence on classic Gulfstream/CRJ/717 rear nacelles; Dassault Falcons, Praetor, G280 & modern Gulfstreams mount nacelles horizontally (0°)!
+    const rearTilt = (!ac.isUnderwing && !isFalconFam && p !== 'gulf_g7' && p !== 'gulf_g8' && p !== 'gulf_g280' && p !== 'praetor') ? 2.0 : 0;
     if (ac.isUnderwing && !ac.isHighWing) {
       out += pyl;
       if (rearWingOverlay) { out += rearWingOverlay; rearWingOverlay = ''; }

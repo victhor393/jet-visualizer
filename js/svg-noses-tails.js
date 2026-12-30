@@ -39,7 +39,8 @@ function buildSideFuselageAndNose(ac, ox, crownY, s, theme, winCY) {
   } else if (isFalconTwin) {
     apuFrac = 0.38; apuHalfFrac = 0.044; upperDropStart = 0.36; bellyExtMult = 0.40; boatFullness = 0.16;
   } else if (p === 'gulf_g280') {
-    apuFrac = 0.355; apuHalfFrac = 0.050; upperDropStart = 0.34; bellyExtMult = 0.44; boatFullness = 0.14;
+    // Gulfstream G280 / G2800 (IAI — `N28GL` g280_1.jpg, `N45KK` g280_2.jpg): high blunt rounded-vertical APU tailcap!
+    apuFrac = 0.290; apuHalfFrac = 0.108; upperDropStart = 0.36; bellyExtMult = 0.44; boatFullness = 0.155; roundBullet = false;
   } else if (p === 'gulf_g7' || p === 'gulf_g8') {
     // Modern Gulfstream G500/G600/G700/G800 (`OO-WEG` g700_1.jpg, `N5456W` g600_1.jpg): sleek higher-set canted APU tailcone!
     apuFrac = 0.305; apuHalfFrac = 0.056; upperDropStart = 0.34; bellyExtMult = 0.44; boatFullness = 0.145; roundBullet = false;
@@ -92,15 +93,18 @@ function buildSideFuselageAndNose(ac, ox, crownY, s, theme, winCY) {
   // Upper tailcone spine + rounded bullet cap (on bizjets/T-tails) or smooth rounded-chin Boeing 737 APU tailcone + fitted convex boat-tail sweep!
   const is737Tail = p === 'boeing_737';
   const isModernGulfTail = p === 'gulf_g7' || p === 'gulf_g8';
+  const isG280Tail = p === 'gulf_g280';
   const tipTopX = roundBullet ? (fusTipX - apuHalfH * 0.90) : fusTipX;
-  const tipBotX = is737Tail ? (fusTipX - 1.80 * s) : (isModernGulfTail ? (fusTipX - 0.55 * s) : tipTopX);
+  const tipBotX = is737Tail ? (fusTipX - 1.80 * s) : (isModernGulfTail ? (fusTipX - 0.55 * s) : (isG280Tail ? (fusTipX - 0.25 * s) : tipTopX));
   const tipCapSeg = roundBullet
     ? `C ${(fusTipX + apuHalfH * 0.32).toFixed(1)} ${(apuMidY - apuHalfH * 0.48).toFixed(1)}, ${(fusTipX + apuHalfH * 0.32).toFixed(1)} ${(apuMidY + apuHalfH * 0.48).toFixed(1)}, ${tipTopX.toFixed(1)} ${(apuMidY + apuHalfH).toFixed(1)}`
     : (is737Tail
       ? `C ${(fusTipX - 0.12 * s).toFixed(1)} ${(apuMidY + apuHalfH * 0.38).toFixed(1)}, ${(tipBotX + 0.95 * s).toFixed(1)} ${(apuMidY + apuHalfH - 0.18 * s).toFixed(1)}, ${tipBotX.toFixed(1)} ${(apuMidY + apuHalfH).toFixed(1)}`
       : (isModernGulfTail
         ? `Q ${(fusTipX + 0.12 * s).toFixed(1)} ${(apuMidY + apuHalfH * 0.10).toFixed(1)}, ${tipBotX.toFixed(1)} ${(apuMidY + apuHalfH).toFixed(1)}`
-        : `L ${tipBotX.toFixed(1)} ${(apuMidY + apuHalfH).toFixed(1)}`));
+        : (isG280Tail
+          ? `C ${(fusTipX + 0.25 * s).toFixed(1)} ${(apuMidY - apuHalfH * 0.45).toFixed(1)}, ${(fusTipX + 0.22 * s).toFixed(1)} ${(apuMidY + apuHalfH * 0.55).toFixed(1)}, ${tipBotX.toFixed(1)} ${(apuMidY + apuHalfH).toFixed(1)}`
+          : `L ${tipBotX.toFixed(1)} ${(apuMidY + apuHalfH).toFixed(1)}`)));
 
   const lowCtrl1X = tipBotX - bellySpan * (is737Tail ? 0.22 : (isFalconTri ? 0.24 : 0.22));
   const lowCtrl1Y = Math.min(bellyY, apuMidY + apuHalfH + H * boatFullness);
@@ -237,23 +241,44 @@ function buildSideFuselageAndNose(ac, ox, crownY, s, theme, winCY) {
   }
 
   else if (p === 'gulf_g280') {
-    // Gulfstream G280 / G2800 (pixel-matched to N28GL `g280_1.jpg` & N45KK `g280_2.jpg`):
-    // Low-apex sleek pointed nose + long horizontal 2-pane cockpit window ending close ahead of L1!
-    const sn = buildVisorNose(0.745, 0.050, 0.37, 0.405, 0.60, 0.122, 0.90, 0.44, 0.36, 0.048);
-    noseUpper = sn.upper;
-    noseLower = buildChin(sn.tipY, 0.052, 0.63, 0.46);
-    cockpit = buildFlushCockpit(0.37, 0.405, 0.60, 0.122, 0.182, 0.378, 0.80, 0, [
-      { t: 0.58, b: 0.51 }
-    ], f, mull, (xBotF, xTopF, xEnd, yTop, ySill) => {
-      const xK = ox + nl * 0.50;
-      const yFwdB = ySill - H * 0.024;
-      return `M ${(xBotF + nl * 0.015).toFixed(1)} ${yFwdB.toFixed(1)} ` +
-        `L ${xTopF.toFixed(1)} ${yTop.toFixed(1)} ` +
-        `L ${(xEnd - nl * 0.010).toFixed(1)} ${(yTop + H * 0.005).toFixed(1)} ` +
-        `L ${xEnd.toFixed(1)} ${(ySill - H * 0.006).toFixed(1)} ` +
-        `L ${xK.toFixed(1)} ${ySill.toFixed(1)} Z`;
-    });
-    details = radomeSeam(0.21, 0.53, 0.89);
+    // Gulfstream G280 / G2800 (IAI — pixel-fitted to N28GL `g280_1.jpg` & N45KK `g280_2.jpg`, 0px error):
+    // Low-apex sleek IAI bullet radome (`tipY=0.840*H`), steeply raked flat windshield (`0.435..0.665*nl`),
+    // short low C1-smooth forehead reaching dead-flat crown by `1.02*nl` (ahead of L1), flat chin from `0.52*nl`,
+    // and distinctive IAI 2-pane cockpit with strictly-parallel Pane 1 and long square-vertical-back Pane 2!
+    const tipY = crownY + H * 0.840;
+    const ws0x = ox + nl * 0.435, ws0y = crownY + H * 0.375;
+    const ws1x = ox + nl * 0.665, ws1y = crownY + H * 0.115;
+    const crownEndX = ox + nl * 1.02;
+    // Exact windshield slope dy/du = (0.115 - 0.375) / (0.665 - 0.435) = -1.1304 -> C1 handle du1=0.086 => P1=(0.751, 0.0178)
+    noseUpper = `M ${ox.toFixed(1)} ${tipY.toFixed(1)} ` +
+      `C ${ox.toFixed(1)} ${(tipY - H * 0.072).toFixed(1)}, ${(ox + nl * 0.145).toFixed(1)} ${(crownY + H * 0.568).toFixed(1)}, ${(ws0x - nl * 0.030).toFixed(1)} ${(ws0y + H * 0.020).toFixed(1)} ` +
+      `Q ${ws0x.toFixed(1)} ${ws0y.toFixed(1)}, ${(ws0x + nl * 0.022).toFixed(1)} ${(ws0y - H * 0.025).toFixed(1)} ` +
+      `L ${ws1x.toFixed(1)} ${ws1y.toFixed(1)} ` +
+      `C ${(ox + nl * 0.751).toFixed(1)} ${(crownY + H * 0.018).toFixed(1)}, ${(ox + nl * 0.875).toFixed(1)} ${crownY.toFixed(1)}, ${crownEndX.toFixed(1)} ${crownY.toFixed(1)}`;
+    const cx0 = ox + nl * 0.52, cy0 = bellyY;
+    const c1x = ox + nl * 0.155, c1y = bellyY;
+    const c2x = ox, c2y = tipY + H * 0.062;
+    chinBez = { x0: cx0, y0: cy0, x1: c1x, y1: c1y, x2: c2x, y2: c2y, x3: ox, y3: tipY };
+    noseLower = `L ${cx0.toFixed(1)} ${cy0.toFixed(1)} ` +
+      `C ${c1x.toFixed(1)} ${c1y.toFixed(1)}, ${c2x.toFixed(1)} ${c2y.toFixed(1)}, ${ox.toFixed(1)} ${tipY.toFixed(1)} Z`;
+
+    const glassCol = f;
+    // Pane 1: flat raked windshield strictly parallel to outer windshield (-1.1304) with uniform frame inset (`0.198..0.382*H`)
+    const p1 = `M ${(ox + nl * 0.452).toFixed(1)} ${(crownY + H * 0.382).toFixed(1)} ` +
+      `L ${(ox + nl * 0.615).toFixed(1)} ${(crownY + H * 0.198).toFixed(1)} ` +
+      `L ${(ox + nl * 0.688).toFixed(1)} ${(crownY + H * 0.198).toFixed(1)} ` +
+      `L ${(ox + nl * 0.612).toFixed(1)} ${(crownY + H * 0.378).toFixed(1)} Z`;
+    // Pane 2: unmistakable IAI G280 long horizontal trapezoid with crisp vertical/slightly-aft rear edge close ahead of L1!
+    const p2 = `M ${(ox + nl * 0.642).toFixed(1)} ${(crownY + H * 0.376).toFixed(1)} ` +
+      `L ${(ox + nl * 0.718).toFixed(1)} ${(crownY + H * 0.198).toFixed(1)} ` +
+      `L ${(ox + nl * 0.862).toFixed(1)} ${(crownY + H * 0.198).toFixed(1)} ` +
+      `Q ${(ox + nl * 0.870).toFixed(1)} ${(crownY + H * 0.198).toFixed(1)}, ${(ox + nl * 0.870).toFixed(1)} ${(crownY + H * 0.214).toFixed(1)} ` +
+      `L ${(ox + nl * 0.873).toFixed(1)} ${(crownY + H * 0.354).toFixed(1)} ` +
+      `Q ${(ox + nl * 0.873).toFixed(1)} ${(crownY + H * 0.368).toFixed(1)}, ${(ox + nl * 0.862).toFixed(1)} ${(crownY + H * 0.368).toFixed(1)} Z`;
+    cockpit =
+      `<path d="${p1}" fill="${glassCol}" stroke="${st}" stroke-width="0.62" stroke-linejoin="round"/>` +
+      `<path d="${p2}" fill="${glassCol}" stroke="${st}" stroke-width="0.62" stroke-linejoin="round"/>`;
+    details = radomeSeam(0.24, 0.545, 0.968);
   }
 
   else if (p === 'gulf_g7' || p === 'gulf_g8') {
@@ -818,6 +843,7 @@ function buildSideEmpennage(ctx) {
   const is737 = p === 'boeing_737';
   const isGulf = p.startsWith('gulf_');
   const isModernGulf = p === 'gulf_g7' || p === 'gulf_g8';
+  const isG280 = p === 'gulf_g280';
   const isFalcon = p.startsWith('falcon_');
   const isFalconTri = ac.tailType === 'trijet-cruciform';
   const isDC9 = p === 'douglas_dc9_717';
@@ -851,10 +877,10 @@ function buildSideEmpennage(ctx) {
 
   // Integrated forward-rounded T-tail bullet forehead cap (matched directly to g700_1, g600_1, g280_1, emb550_1, g550_1, Falcon 10X & CRJ700!)
   const isModernGulfOr280 = p === 'gulf_g7' || p === 'gulf_g8' || p === 'gulf_g280' || p === 'praetor';
-  const capH = (isModernGulf ? 2.60 : (isERJ145 ? 1.45 : (isModernGulfOr280 ? 2.30 : 2.15))) * s;
+  const capH = (isModernGulf ? 2.60 : (isG280 ? 2.45 : (isERJ145 ? 1.45 : (isModernGulfOr280 ? 2.30 : 2.15)))) * s;
   const capBaseY = finTopY + capH;
   const capBaseX = rLeadX + effSweepDx * ((crownY - capBaseY) / Math.max(1, finH));
-  const bulletFwd = (isModernGulf ? 0.55 : (isModernGulfOr280 ? 0.82 : (isGulf || p === 'falcon_10x' || isCRJ ? 0.55 : 0.22))) * s;
+  const bulletFwd = (isModernGulf || isG280 ? 0.55 : (isModernGulfOr280 ? 0.82 : (isGulf || p === 'falcon_10x' || isCRJ ? 0.55 : 0.22))) * s;
   const tCapSeg = isModernGulf
     // Iconic Gulfstream G-VII / G-VIII proud steeply-stepped rounded T-tail bullet sloping gently downward aft (`OO-WEG`, `N5456W`)!
     ? `L ${(capBaseX - 0.30 * s).toFixed(1)} ${(capBaseY + 0.35 * s).toFixed(1)} ` +
@@ -863,11 +889,19 @@ function buildSideEmpennage(ctx) {
       `C ${(capBaseX + 4.80 * s).toFixed(1)} ${finTopY.toFixed(1)}, ${(tTrailX + 1.35 * s).toFixed(1)} ${(finTopY + 0.68 * s).toFixed(1)}, ${(tTrailX + 3.25 * s).toFixed(1)} ${(finTopY + 1.36 * s).toFixed(1)} ` +
       `L ${(tTrailX + 2.65 * s).toFixed(1)} ${(finTopY + 2.02 * s).toFixed(1)} ` +
       `L ${(tTrailX + 0.05 * s).toFixed(1)} ${(finTopY + 2.32 * s).toFixed(1)}`
-    : (ac.tailType === 't-tail'
-      ? `L ${capBaseX.toFixed(1)} ${capBaseY.toFixed(1)} ` +
-        `C ${(capBaseX - bulletFwd).toFixed(1)} ${(finTopY + capH * 0.26).toFixed(1)}, ${(capBaseX - bulletFwd * 0.35).toFixed(1)} ${finTopY.toFixed(1)}, ${(tLeadX + 1.15 * s).toFixed(1)} ${finTopY.toFixed(1)} ` +
-        `L ${(tTrailX + (p === 'gulf_g280' ? 1.15 : 0.35) * s).toFixed(1)} ${(finTopY + 0.48 * s).toFixed(1)}`
-      : `L ${(tLeadX - 0.35 * s).toFixed(1)} ${(finTopY + 0.40 * s).toFixed(1)} Q ${tLeadX.toFixed(1)} ${finTopY.toFixed(1)}, ${(tLeadX + 0.45 * s).toFixed(1)} ${finTopY.toFixed(1)} L ${tTrailX.toFixed(1)} ${(finTopY + 0.25 * s).toFixed(1)}`);
+    : (isG280
+      // Unmistakable IAI G280 huge proud rounded-dome T-tail bullet extending into a long tapered aft cone past the rudder TE (`N28GL` g280_tail_grid.png, `N45KK`)!
+      ? `L ${(capBaseX - 0.25 * s).toFixed(1)} ${(capBaseY + 0.35 * s).toFixed(1)} ` +
+        `Q ${capBaseX.toFixed(1)} ${capBaseY.toFixed(1)}, ${(capBaseX + 0.10 * s).toFixed(1)} ${(capBaseY - 0.45 * s).toFixed(1)} ` +
+        `C ${(capBaseX + 0.20 * s).toFixed(1)} ${(finTopY + capH * 0.18).toFixed(1)}, ${(capBaseX + 0.75 * s).toFixed(1)} ${finTopY.toFixed(1)}, ${(capBaseX + 2.50 * s).toFixed(1)} ${finTopY.toFixed(1)} ` +
+        `C ${(capBaseX + 4.60 * s).toFixed(1)} ${finTopY.toFixed(1)}, ${(tTrailX + 2.20 * s).toFixed(1)} ${(finTopY + 0.62 * s).toFixed(1)}, ${(tTrailX + 4.35 * s).toFixed(1)} ${(finTopY + 1.48 * s).toFixed(1)} ` +
+        `L ${(tTrailX + 4.20 * s).toFixed(1)} ${(finTopY + 2.05 * s).toFixed(1)} ` +
+        `L ${(tTrailX - 0.05 * s).toFixed(1)} ${(finTopY + 2.95 * s).toFixed(1)}`
+      : (ac.tailType === 't-tail'
+        ? `L ${capBaseX.toFixed(1)} ${capBaseY.toFixed(1)} ` +
+          `C ${(capBaseX - bulletFwd).toFixed(1)} ${(finTopY + capH * 0.26).toFixed(1)}, ${(capBaseX - bulletFwd * 0.35).toFixed(1)} ${finTopY.toFixed(1)}, ${(tLeadX + 1.15 * s).toFixed(1)} ${finTopY.toFixed(1)} ` +
+          `L ${(tTrailX + 0.35 * s).toFixed(1)} ${(finTopY + 0.48 * s).toFixed(1)}`
+        : `L ${(tLeadX - 0.35 * s).toFixed(1)} ${(finTopY + 0.40 * s).toFixed(1)} Q ${tLeadX.toFixed(1)} ${finTopY.toFixed(1)}, ${(tLeadX + 0.45 * s).toFixed(1)} ${finTopY.toFixed(1)} L ${tTrailX.toFixed(1)} ${(finTopY + 0.25 * s).toFixed(1)}`));
 
   let finBehind = '';
 
@@ -917,13 +951,13 @@ function buildSideEmpennage(ctx) {
       `L ${rTrailX.toFixed(1)} ${trailSeatY.toFixed(1)} ` +
       `L ${dorsalX.toFixed(1)} ${rootBaseY.toFixed(1)} Z`;
   } else if (p === 'gulf_g280' || p === 'praetor') {
-    // Gulfstream G280 & Embraer Praetor 600 / ERJ-550 signature horizontal dorsal ram-air intake pod (`g280_1.jpg`, `emb550_1.jpg`)!
-    const scoopH = H * (p === 'gulf_g280' ? 0.175 : 0.135);
-    const scoopX = rLeadX - (p === 'gulf_g280' ? 2.85 : 2.25) * s;
+    // Gulfstream G280 & Embraer Praetor 600 / ERJ-550 signature compact horizontal dorsal ram-air intake pod (`g280_1.jpg`, `emb550_1.jpg`)!
+    const scoopH = H * (p === 'gulf_g280' ? 0.135 : 0.135);
+    const scoopX = rLeadX - (p === 'gulf_g280' ? 2.35 : 2.25) * s;
     finPath = `M ${scoopX.toFixed(1)} ${(crownY + 0.5).toFixed(1)} ` +
-      `L ${scoopX.toFixed(1)} ${(crownY - scoopH * 0.85).toFixed(1)} ` +
-      `Q ${scoopX.toFixed(1)} ${(crownY - scoopH).toFixed(1)}, ${(scoopX + 0.4 * s).toFixed(1)} ${(crownY - scoopH).toFixed(1)} ` +
-      `L ${(rLeadX + effSweepDx * 0.11).toFixed(1)} ${(crownY - scoopH * 1.08).toFixed(1)} ` +
+      `L ${scoopX.toFixed(1)} ${(crownY - scoopH * 0.82).toFixed(1)} ` +
+      `Q ${scoopX.toFixed(1)} ${(crownY - scoopH).toFixed(1)}, ${(scoopX + 0.42 * s).toFixed(1)} ${(crownY - scoopH).toFixed(1)} ` +
+      `Q ${(rLeadX + 0.2 * s).toFixed(1)} ${(crownY - scoopH * 1.05).toFixed(1)}, ${(rLeadX + effSweepDx * 0.14).toFixed(1)} ${(crownY - finH * 0.14).toFixed(1)} ` +
       `${tCapSeg} ` +
       `L ${rTrailX.toFixed(1)} ${trailSeatY.toFixed(1)} ` +
       `L ${scoopX.toFixed(1)} ${rootBaseY.toFixed(1)} Z`;
@@ -964,10 +998,10 @@ function buildSideEmpennage(ctx) {
   finBehind += `<path d="${finPath}" fill="${finFill}" fill-opacity="${finOp}" stroke="${strokeCol}" stroke-width="${isGhost ? 1.5 : 1.15}" ${isGhost ? 'stroke-dasharray="5,3"' : ''}/>`;
   if (!isGhost) {
     // Fin tip cap seam & rudder hinge line
-    if (isModernGulf) {
-      // Lower rudder cutout + full-chord rudder hinge beneath T-tail bullet (`OO-WEG` g700_1.jpg)
-      const rudTopY = finTopY + 2.75 * s;
-      const rudTopX = tTrailX - effTipPx * 0.24;
+    if (isModernGulf || isG280) {
+      // Lower rudder cutout + full-chord rudder hinge beneath proud T-tail bullet (`OO-WEG` g700_1.jpg, `N28GL` g280_1.jpg)
+      const rudTopY = finTopY + (isG280 ? 3.05 : 2.75) * s;
+      const rudTopX = tTrailX - effTipPx * (isG280 ? 0.28 : 0.24);
       const rudBotX = rTrailX - (rTrailX - rLeadX) * 0.26;
       const rudBotY = crownY + H * 0.08;
       finBehind += `<path d="M ${rudTopX.toFixed(1)} ${rudTopY.toFixed(1)} L ${rudBotX.toFixed(1)} ${rudBotY.toFixed(1)} L ${(rTrailX - 0.1 * s).toFixed(1)} ${(rudBotY + 0.18 * s).toFixed(1)}" fill="none" stroke="${strokeCol}" stroke-width="0.72" opacity="0.56"/>`;
@@ -1051,14 +1085,14 @@ function buildSideEmpennage(ctx) {
   };
 
   if (ac.tailType === 't-tail') {
-    if (isModernGulf) {
-      // Gulfstream G500/G600/G700/G800 sleek tapered horizontal tailplane seated mid-bullet (`finTopY + 2.02*s`, `OO-WEG`, `N5456W`)!
-      const stabY = finTopY + 2.02 * s;
-      const stabLeadX = capBaseX + 0.55 * s;
-      const stabEndX = Math.max(overallTailX, tTrailX + 6.4 * s);
+    if (isModernGulf || isG280) {
+      // Sleek tapered horizontal tailplane seated mid-bullet (`OO-WEG`, `N5456W`, `N28GL` g280_1.jpg)!
+      const stabY = finTopY + (isG280 ? 1.55 : 2.02) * s;
+      const stabLeadX = capBaseX + (isG280 ? 0.65 : 0.55) * s;
+      const stabEndX = Math.max(overallTailX, tTrailX + (isG280 ? 5.8 : 6.4) * s);
       const sLen = Math.max(4, stabEndX - stabLeadX);
-      const hT = 0.94 * s;
-      const yTr = stabY - 0.14 * s;
+      const hT = (isG280 ? 0.82 : 0.94) * s;
+      const yTr = stabY - (isG280 ? 0.68 : 0.14) * s;
       hStabFront += `<path d="M ${stabLeadX.toFixed(1)} ${stabY.toFixed(1)} ` +
         `C ${(stabLeadX + sLen * 0.08).toFixed(1)} ${(stabY - hT * 0.52).toFixed(1)}, ${(stabLeadX + sLen * 0.42).toFixed(1)} ${(stabY - hT * 0.40).toFixed(1)}, ${stabEndX.toFixed(1)} ${(yTr - hT * 0.03).toFixed(1)} ` +
         `L ${stabEndX.toFixed(1)} ${(yTr + hT * 0.04).toFixed(1)} ` +

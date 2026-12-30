@@ -18,6 +18,7 @@ const FAMILY_COLORS = {
 // =========================================================================
 const WIN_SPECS = {
   gulf_oval:   { w: 2.33, h: 1.56, r: 0.75, desc: '2.33\' × 1.56\'' },
+  g280_oval:   { w: 1.12, h: 1.44, r: 0.56, desc: '1.12\' × 1.44\'' },
   falcon_6x:   { w: 1.56, h: 2.02, r: 0.36, desc: '1.56\' × 2.02\'' },
   falcon_8x:   { w: 1.04, h: 1.40, r: 0.34, desc: '1.04\' × 1.40\'' },
   falcon_10x:  { w: 1.62, h: 2.12, r: 0.38, desc: '1.62\' × 2.12\'' },
@@ -109,9 +110,9 @@ const FLEET = [
   // --- GULFSTREAM MODERN VIP DONORS (4) & RJs (8) ---
   {
     id: 'G2800', name: 'Gulfstream G2800', family: 'gulfstream', eis: 2026, isVip: false, isUnderwing: false, raisedFloor: false,
-    len: 96.5, tailOverhang: 6.4, span: 63.0, fusH: 7.60, fusW: 7.60, gearH: 3.5, finAboveCrown: 9.7,
+    len: 96.5, tailOverhang: 6.4, span: 63.0, fusH: 7.60, fusW: 7.60, gearH: 3.4, finAboveCrown: 10.3,
     noseProfile: 'gulf_g280', noseLen: 12.8, tailLen: 18.0, tailType: 't-tail', finRoot: 11.0, finTip: 5.5, finSweep: 38, hStabSpan: 23.5,
-    winStyle: 'gulf_oval', l1X: 15.2, startX: 20.4, pitch: 4.45, doorW: 2.40, chain: 'L1,' + repW(7) + ',E,' + repW(4),
+    winStyle: 'g280_oval', l1X: 14.6, startX: 19.2, pitch: 2.55, doorW: 2.40, chain: 'L1,' + repW(12) + ',E,' + repW(6),
     wingCenter: 50.8, wingRootChord: 13.4, wingTipChord: 3.5, wingSweep: 27, wingtips: 'blended', wArea: 495,
     nacX: 70.9, nacOD: 4.2, ventralCanoe: false, tailSkid: false, stretchPlugs: [{ x: 24, w: 18.0, lbl: '+18\' FWD' }, { x: 54, w: 11.7, lbl: '+11.7\' AFT' }],
     cabW: 83, cabH: 73, usableCab: 50.0, layout: '1+2', maxPax: 60, exitsDesc: 'L1/R1 + 1×III',
@@ -465,9 +466,9 @@ const FLEET = [
   },
   {
     id: 'G280', name: 'Gulfstream G280 (VIP)', family: 'vip', eis: 2012, isVip: true, isUnderwing: false, raisedFloor: false,
-    len: 66.8, tailOverhang: 6.4, span: 63.0, fusH: 7.60, fusW: 7.60, gearH: 3.5, finAboveCrown: 9.7,
+    len: 66.8, tailOverhang: 6.4, span: 63.0, fusH: 7.60, fusW: 7.60, gearH: 3.4, finAboveCrown: 10.3,
     noseProfile: 'gulf_g280', noseLen: 12.8, tailLen: 15.5, tailType: 't-tail', finRoot: 11.0, finTip: 5.5, finSweep: 38, hStabSpan: 23.5,
-    winStyle: 'gulf_oval', l1X: 15.2, startX: 20.4, pitch: 3.6, doorW: 2.40, chain: 'L1,' + repW(7),
+    winStyle: 'g280_oval', l1X: 14.2, startX: 18.8, pitch: 2.55, doorW: 2.40, chain: 'L1,' + repW(9),
     wingCenter: 35.4, wingRootChord: 13.4, wingTipChord: 3.5, wingSweep: 27, wingtips: 'blended', wArea: 495,
     nacX: 43.9, nacOD: 4.2, ventralCanoe: false, tailSkid: false, stretchPlugs: null,
     cabW: 83, cabH: 73, usableCab: 25.8, layout: '1+1', maxPax: 10, exitsDesc: 'L1 + Type IV',

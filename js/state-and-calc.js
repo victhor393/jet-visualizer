@@ -1022,7 +1022,7 @@ function getVerticalRatios(ac) {
     };
   }
   return {
-    winCYRatio: ac.winCYRatio ?? (ac.winStyle === 'gulf_oval' ? 0.40 : 0.42),
+    winCYRatio: ac.winCYRatio ?? (ac.winStyle === 'gulf_oval' ? 0.40 : (ac.winStyle === 'g280_oval' ? 0.375 : 0.42)),
     floorRatio: 0.78,
     doorTopRatio: 0.21,
     doorBotRatio: 0.80,
