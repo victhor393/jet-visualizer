@@ -63,8 +63,8 @@ function buildSideFuselageAndNose(ac, ox, crownY, s, theme, winCY) {
     // Dornier 328JET (`do328jet_1.jpg`, `do328jet_2.jpg`): long slender pointed tailcone bullet protruding well past rudder!
     apuFrac = 0.35; apuHalfFrac = 0.032; upperDropStart = 0.40; bellyExtMult = 0.42; boatFullness = 0.12; roundBullet = true;
   } else if (p === 'boeing_737') {
-    // On Boeing 737 (`b736_dual_overlay3.png`), upper spine tapers smoothly beneath the fin (0.56*tl) and APU exhaust sits BELOW the horizontal stabilizer at 0.31*H!
-    apuFrac = 0.31; apuHalfFrac = 0.065; upperDropStart = 0.56; bellyExtMult = 0.52; boatFullness = 0.070; roundBullet = false;
+    // On Boeing 737 (`zoom_tail_736.png`), upper spine stays nearly straight through rudder base into horizontal stab root, with APU port tucked snugly directly under stab TE!
+    apuFrac = 0.205; apuHalfFrac = 0.046; upperDropStart = 0.38; bellyExtMult = 0.52; boatFullness = 0.072; roundBullet = false;
   } else if (p === 'airbus_a320') {
     apuFrac = 0.205; apuHalfFrac = 0.056; upperDropStart = 0.56; bellyExtMult = 0.52; boatFullness = 0.075; roundBullet = false;
   } else if (p === 'a220') {
@@ -105,10 +105,17 @@ function buildSideFuselageAndNose(ac, ox, crownY, s, theme, winCY) {
     `C ${lowCtrl1X.toFixed(1)} ${lowCtrl1Y.toFixed(1)}, ${lowCtrl2X.toFixed(1)} ${bellyY.toFixed(1)}, ${bellySweepX.toFixed(1)} ${bellyY.toFixed(1)}`
   ].join(' ');
 
-  // Lower chin levels off to flat horizontal bellyY at chinStartF ≈ 0.63-0.66 (AHEAD of nose gear at 0.65*nl!)
-  const buildChin = (tipY, tipDnR = 0.052, chinStartF = 0.64, bellyPullF = 0.46) =>
-    `L ${(ox + nl * chinStartF).toFixed(1)} ${bellyY.toFixed(1)} ` +
-    `C ${(ox + nl * (chinStartF * bellyPullF)).toFixed(1)} ${bellyY.toFixed(1)}, ${ox.toFixed(1)} ${(tipY + H * tipDnR).toFixed(1)}, ${ox.toFixed(1)} ${tipY.toFixed(1)} Z`;
+  // Lower chin cubic Bezier from chinStartX -> nose tip (returns path segment and stores geometry for flush nose-gear doors)
+  let chinBez = null;
+  const buildChin = (tipY, tipDnR = 0.052, chinStartF = 0.64, bellyPullF = 0.46) => {
+    const x0 = ox + nl * chinStartF, y0 = bellyY;
+    const x1 = ox + nl * (chinStartF * bellyPullF), y1 = bellyY;
+    const x2 = ox, y2 = tipY + H * tipDnR;
+    const x3 = ox, y3 = tipY;
+    chinBez = { x0, y0, x1, y1, x2, y2, x3, y3 };
+    return `L ${x0.toFixed(1)} ${y0.toFixed(1)} ` +
+      `C ${x1.toFixed(1)} ${y1.toFixed(1)}, ${x2.toFixed(1)} ${y2.toFixed(1)}, ${x3.toFixed(1)} ${y3.toFixed(1)} Z`;
+  };
 
   // Continuous convex ogive (787)
   const buildContinuousOgive = (tipFrac, tipUpR, jx, jy, midSlope, crownX) => {
@@ -325,25 +332,49 @@ function buildSideFuselageAndNose(ac, ox, crownY, s, theme, winCY) {
   }
 
   else if (p === 'boeing_737') {
-    // Boeing 737-600 (direct dual-overlay calibrated against `boeing_737_600.png` & `ref_736_crop.png`):
-    // Full convex Boeing radome (tipUpR=0.086, radC2Lift=0.28) + crisp flat windshield crease at 5.0 ft +
-    // gradual Boeing brow arch to L1 + realistic 16"-tall V-sill 6-pane flight-deck windows!
-    const sn = buildVisorNose(0.675, 0.086, 0.295, 0.405, 0.415, 0.260, 0.98, 0.38, 0.28, 0.032);
-    noseUpper = sn.upper;
-    noseLower = buildChin(sn.tipY, 0.072, 0.68, 0.44);
-    cockpit = buildFlushCockpit(0.295, 0.405, 0.415, 0.260, 0.292, 0.385, 0.59, 0, [
-      { t: 0.41, b: 0.375, yB: 0.385 },
-      { t: 0.50, b: 0.485, yB: 0.425 }
-    ], f, mull, (xBotF, xTopF, xEnd, yTop, ySill) => {
-      const xDrop = ox + nl * 0.385;
-      const xDeep = ox + nl * 0.485;
-      const yDeep = ySill + H * 0.042;
-      const yAftB = ySill + H * 0.006;
-      return `M ${xBotF.toFixed(1)} ${ySill.toFixed(1)} L ${xTopF.toFixed(1)} ${yTop.toFixed(1)} ` +
-        `L ${(xEnd - nl * 0.012).toFixed(1)} ${(yTop + H * 0.008).toFixed(1)} L ${xEnd.toFixed(1)} ${yAftB.toFixed(1)} ` +
-        `L ${xDeep.toFixed(1)} ${yDeep.toFixed(1)} L ${xDrop.toFixed(1)} ${ySill.toFixed(1)} Z`;
-    });
-    details = radomeSeam(0.18, 0.49, 0.87);
+    // Boeing 737-600 (3x zoom-matched to `zoom_nose_736.png` — both `ref_736_crop` and `boeing_737_600.png`):
+    // Smooth parabolic Boeing radome tip (`0.650*H`, vertical tangents top & bottom — no pointy corner!) + straight-convex upper radome +
+    // crisp flat 46° windshield + long continuous sweeping brow arch extending PAST L1 (`1.24*nl`) + sleek 2-segment sloping lower chin (`0.88*nl`)!
+    const tipY = crownY + H * 0.650;
+    const ws0x = ox + nl * 0.275, ws0y = crownY + H * 0.398;
+    const ws1x = ox + nl * 0.405, ws1y = crownY + H * 0.228;
+    const crownEndX = ox + nl * 1.24;
+    noseUpper = `M ${ox.toFixed(1)} ${tipY.toFixed(1)} ` +
+      `C ${ox.toFixed(1)} ${(tipY - H * 0.054).toFixed(1)}, ${(ox + nl * 0.11).toFixed(1)} ${(crownY + H * 0.488).toFixed(1)}, ${(ws0x - nl * 0.014).toFixed(1)} ${(ws0y + H * 0.008).toFixed(1)} ` +
+      `Q ${ws0x.toFixed(1)} ${ws0y.toFixed(1)}, ${(ws0x + nl * 0.012).toFixed(1)} ${(ws0y - H * 0.015).toFixed(1)} ` +
+      `L ${ws1x.toFixed(1)} ${ws1y.toFixed(1)} ` +
+      `C ${(ox + nl * 0.56).toFixed(1)} ${(crownY + H * 0.105).toFixed(1)}, ${(ox + nl * 0.88).toFixed(1)} ${(crownY + H * 0.012).toFixed(1)}, ${crownEndX.toFixed(1)} ${crownY.toFixed(1)}`;
+    // Smooth 2-segment lower chin: straight-convex sweep from 0.88*nl to radome seam, then smooth vertical-tangent parabolic nosecap into tipY!
+    const cx0 = ox + nl * 0.88, cy0 = bellyY;
+    const cxMid = ox + nl * 0.22, cyMid = crownY + H * 0.858;
+    const c1x = ox + nl * 0.58, c1y = bellyY;
+    const c2x = ox + nl * 0.37, c2y = crownY + H * 0.922;
+    const c3x = ox + nl * 0.095, c3y = crownY + H * 0.805;
+    const c4x = ox, c4y = tipY + H * 0.054;
+    chinBez = { x0: cx0, y0: cy0, x1: c1x, y1: c1y, x2: c2x, y2: c2y, x3: cxMid, y3: cyMid };
+    noseLower = `L ${cx0.toFixed(1)} ${cy0.toFixed(1)} ` +
+      `C ${c1x.toFixed(1)} ${c1y.toFixed(1)}, ${c2x.toFixed(1)} ${c2y.toFixed(1)}, ${cxMid.toFixed(1)} ${cyMid.toFixed(1)} ` +
+      `C ${c3x.toFixed(1)} ${c3y.toFixed(1)}, ${c4x.toFixed(1)} ${c4y.toFixed(1)}, ${ox.toFixed(1)} ${tipY.toFixed(1)} Z`;
+
+    // Authentic framed Boeing 737-600 6-pane flight-deck glazing + subtle 1998 eyebrow windows, cleanly inset from outer nose outline
+    // and positioned ABOVE the cabin window centerline (sill at 0.332*H, middle V-vertex at 0.370*H, rear pane sloping sharply UP to 0.334*H)!
+    const wTop = crownY + H * 0.252;
+    const wSill = crownY + H * 0.330;
+    const wDeep = crownY + H * 0.370;
+    const wAftB = crownY + H * 0.332;
+    const x1F = ox + nl * 0.328, x1T = ox + nl * 0.404;
+    const x1B = ox + nl * 0.388, x2T = ox + nl * 0.466;
+    const x2B = ox + nl * 0.482, x3T = ox + nl * 0.562;
+    const x3E = ox + nl * 0.586;
+    const glassCol = f;
+    cockpit =
+      `<path d="M ${x1F.toFixed(1)} ${wSill.toFixed(1)} L ${x1T.toFixed(1)} ${wTop.toFixed(1)} L ${(x3T + nl * 0.014).toFixed(1)} ${(wTop + H * 0.005).toFixed(1)} L ${x3E.toFixed(1)} ${(wTop + H * 0.022).toFixed(1)} L ${x3E.toFixed(1)} ${wAftB.toFixed(1)} L ${x2B.toFixed(1)} ${wDeep.toFixed(1)} L ${x1B.toFixed(1)} ${wSill.toFixed(1)} Z" fill="${glassCol}" stroke="${st}" stroke-width="0.62"/>` +
+      `<line x1="${(x1T + nl * 0.014).toFixed(1)}" y1="${wTop.toFixed(1)}" x2="${x1B.toFixed(1)}" y2="${wSill.toFixed(1)}" stroke="${mull}" stroke-width="${mullW}" opacity="${mullOp}"/>` +
+      `<line x1="${(x2T + nl * 0.016).toFixed(1)}" y1="${wTop.toFixed(1)}" x2="${x2B.toFixed(1)}" y2="${wDeep.toFixed(1)}" stroke="${mull}" stroke-width="${mullW}" opacity="${mullOp}"/>` +
+      // Signature 1998 Boeing 737-600 eyebrow windows just above panes 1 & 2
+      `<path d="M ${(ox + nl * 0.420).toFixed(1)} ${(crownY + H * 0.232).toFixed(1)} L ${(ox + nl * 0.458).toFixed(1)} ${(crownY + H * 0.209).toFixed(1)} L ${(ox + nl * 0.474).toFixed(1)} ${(crownY + H * 0.215).toFixed(1)} L ${(ox + nl * 0.438).toFixed(1)} ${(crownY + H * 0.236).toFixed(1)} Z" fill="${glassCol}" stroke="${st}" stroke-width="0.38" opacity="0.88"/>` +
+      `<path d="M ${(ox + nl * 0.480).toFixed(1)} ${(crownY + H * 0.234).toFixed(1)} L ${(ox + nl * 0.518).toFixed(1)} ${(crownY + H * 0.221).toFixed(1)} L ${(ox + nl * 0.528).toFixed(1)} ${(crownY + H * 0.232).toFixed(1)} L ${(ox + nl * 0.488).toFixed(1)} ${(crownY + H * 0.240).toFixed(1)} Z" fill="${glassCol}" stroke="${st}" stroke-width="0.38" opacity="0.88"/>`;
+    details = radomeSeam(0.18, 0.455, 0.840);
   }
 
   else if (p === 'airbus_a320') {
@@ -567,6 +598,7 @@ function buildSideFuselageAndNose(ac, ox, crownY, s, theme, winCY) {
   const d = `${noseUpper} ${tailAndBellyBack} ${noseLower}`;
   return {
     d, cockpit, details, tailTipY: apuMidY, fusTipX, tailStartX, bellySweepX, roundBullet,
+    chinBez,
     bellyBez: { x0: tipTopX, y0: apuMidY + apuHalfH, x1: lowCtrl1X, y1: lowCtrl1Y, x2: lowCtrl2X, y2: bellyY, x3: bellySweepX, y3: bellyY }
   };
 }
@@ -635,16 +667,16 @@ function buildSideEmpennage(ctx) {
   // 1. Vertical Tail Fin
   let finPath;
   if (is737) {
-    // Boeing 737 signature sloped dorsal strake with smooth radiused quadratic fillet into swept fin LE (`boeing_737_600.png`, `ref_736_crop.png`)
+    // Boeing 737NG signature long shallow dorsal strake sweeping with a smooth wide concave blend into main vertical fin (`zoom_tail_736.png`)
     const kX = rLeadX + effSweepDx * 0.16;
     const kY = crownY - finH * 0.16;
-    const dJoinX = dorsalX + (kX - dorsalX) * 0.84;
-    const dJoinY = crownY + 0.5 + (kY - (crownY + 0.5)) * 0.84;
-    const fJoinX = rLeadX + effSweepDx * 0.23;
-    const fJoinY = crownY - finH * 0.23;
+    const dJoinX = dorsalX + (kX - dorsalX) * 0.62;
+    const dJoinY = crownY + 0.5 + (kY - (crownY + 0.5)) * 0.58;
+    const fJoinX = rLeadX + effSweepDx * 0.29;
+    const fJoinY = crownY - finH * 0.29;
     finPath = `M ${dorsalX.toFixed(1)} ${(crownY + 0.5).toFixed(1)} ` +
       `L ${dJoinX.toFixed(1)} ${dJoinY.toFixed(1)} ` +
-      `Q ${(kX + 0.25 * s).toFixed(1)} ${(kY + 0.15 * s).toFixed(1)}, ${fJoinX.toFixed(1)} ${fJoinY.toFixed(1)} ` +
+      `C ${(kX - 0.1 * s).toFixed(1)} ${(kY + 0.55 * s).toFixed(1)}, ${(rLeadX + effSweepDx * 0.20).toFixed(1)} ${(crownY - finH * 0.18).toFixed(1)}, ${fJoinX.toFixed(1)} ${fJoinY.toFixed(1)} ` +
       `${tCapSeg} ` +
       `L ${rTrailX.toFixed(1)} ${trailSeatY.toFixed(1)} ` +
       `L ${dorsalX.toFixed(1)} ${rootBaseY.toFixed(1)} Z`;
@@ -726,9 +758,14 @@ function buildSideEmpennage(ctx) {
       finBehind += `<line x1="${(tLeadX - 0.35 * s).toFixed(1)}" y1="${(finTopY + 0.90 * s).toFixed(1)}" x2="${(tTrailX - 0.15 * s).toFixed(1)}" y2="${(finTopY + 0.95 * s).toFixed(1)}" stroke="${strokeCol}" stroke-width="0.58" opacity="0.40"/>`;
     }
     const rudTopY = ac.tailType === 't-tail' ? (finTopY + 1.55 * s) : (finTopY + 1.15 * s);
-    const rudTopX = tTrailX - effTipPx * 0.30;
-    const rudBotX = rTrailX - (rTrailX - rLeadX) * 0.25;
-    finBehind += `<line x1="${rudTopX.toFixed(1)}" y1="${rudTopY.toFixed(1)}" x2="${rudBotX.toFixed(1)}" y2="${(crownY + H * 0.12).toFixed(1)}" stroke="${strokeCol}" stroke-width="0.72" opacity="0.55"/>`;
+    const rudTopX = tTrailX - effTipPx * (is737 ? 0.28 : 0.30);
+    const rudBotX = rTrailX - (rTrailX - rLeadX) * (is737 ? 0.28 : 0.25);
+    if (is737) {
+      // Classic Boeing 737 rudder top setback line & full-span rudder hinge down into stabilizer root
+      finBehind += `<path d="M ${(tTrailX - 0.15 * s).toFixed(1)} ${(finTopY + 1.45 * s).toFixed(1)} L ${(rudTopX - 0.15 * s).toFixed(1)} ${(finTopY + 1.45 * s).toFixed(1)} L ${rudBotX.toFixed(1)} ${(crownY + H * 0.14).toFixed(1)}" fill="none" stroke="${strokeCol}" stroke-width="0.72" opacity="0.58"/>`;
+    } else {
+      finBehind += `<line x1="${rudTopX.toFixed(1)}" y1="${rudTopY.toFixed(1)}" x2="${rudBotX.toFixed(1)}" y2="${(crownY + H * 0.12).toFixed(1)}" stroke="${strokeCol}" stroke-width="0.72" opacity="0.55"/>`;
+    }
   }
 
   // 2. Tri-jet Dorsal #2 S-Duct (sculpted to VN-A489 `falcon_8x_1.jpg` & N943MR `falcon_900ex_1.jpg`)
@@ -796,25 +833,25 @@ function buildSideEmpennage(ctx) {
     const fTrail = rTrailX + (tTrailX - rTrailX) * frac;
     hStabFront += drawAirfoilStab(hY, fLead - 2.2 * s, Math.max(overallTailX, fTrail + 2.4 * s), 0.92, 1.15 * s);
   } else {
-    // 3D swept dihedral horizontal tailplane for conventional-tail airliners (`b736_dual_overlay3.png`, `airbus_a318.png`, `a220_100_1.jpg`):
-    // Root sits at ~0.21-0.24*H mid-upper tailcone, and ~6° tailplane dihedral carries the swept tip ABOVE and PAST the APU exhaust cone!
-    const rLEX = fusTipX - tl * (is737 ? 0.46 : 0.45);
-    const rTEX = fusTipX - tl * (is737 ? 0.04 : 0.06);
-    const rY = crownY + H * (is737 ? 0.21 : 0.235);
+    // 3D swept dihedral horizontal tailplane for conventional-tail airliners (`zoom_tail_736.png`, `airbus_a318.png`, `a220_100_1.jpg`):
+    // Rounded elliptical root airfoil sits high on the tailcone (`0.145*H` on 737, directly under rudder base!) and dihedral carries
+    // the slim swept tip past the APU exhaust port (tucked snugly beneath stabilizer TE!).
+    const rLEX = fusTipX - tl * (is737 ? 0.44 : 0.45);
+    const rTEX = is737 ? (fusTipX + 0.1 * s) : (fusTipX - tl * 0.06);
+    const rY = crownY + H * (is737 ? 0.140 : 0.235);
     const tEndX = Math.max(overallTailX, fusTipX + 2.2 * s);
-    const tLEX = tEndX - Math.max(2.3 * s, tl * 0.12);
-    const tY = crownY + H * (is737 ? -0.015 : 0.032);
-    const rThick = H * 0.048;
-    const stabD = `M ${rLEX.toFixed(1)} ${rY.toFixed(1)} ` +
-      `C ${(rLEX - 0.38 * s).toFixed(1)} ${(rY + rThick * 0.25).toFixed(1)}, ${(rLEX - 0.22 * s).toFixed(1)} ${(rY + rThick * 0.90).toFixed(1)}, ${(rLEX + 1.2 * s).toFixed(1)} ${(rY + rThick).toFixed(1)} ` +
-      `Q ${(rLEX + (rTEX - rLEX) * 0.55).toFixed(1)} ${(rY + rThick * 0.92).toFixed(1)}, ${rTEX.toFixed(1)} ${(rY + rThick * 0.12).toFixed(1)} ` +
-      `L ${tEndX.toFixed(1)} ${(tY + 0.18 * s).toFixed(1)} ` +
+    const tLEX = tEndX - Math.max(2.1 * s, tl * 0.105);
+    const tY = crownY + H * (is737 ? 0.028 : 0.032);
+    const rThick = H * (is737 ? 0.056 : 0.048);
+    const stabD = `M ${(rLEX + 0.2 * s).toFixed(1)} ${rY.toFixed(1)} ` +
+      `C ${(rLEX - 0.52 * s).toFixed(1)} ${(rY + rThick * 0.22).toFixed(1)}, ${(rLEX - 0.42 * s).toFixed(1)} ${(rY + rThick * 0.96).toFixed(1)}, ${(rLEX + 1.4 * s).toFixed(1)} ${(rY + rThick).toFixed(1)} ` +
+      `Q ${(rLEX + (rTEX - rLEX) * 0.55).toFixed(1)} ${(rY + rThick * 0.94).toFixed(1)}, ${rTEX.toFixed(1)} ${(rY + rThick * 0.18).toFixed(1)} ` +
+      `L ${tEndX.toFixed(1)} ${(tY + 0.16 * s).toFixed(1)} ` +
       `L ${tEndX.toFixed(1)} ${tY.toFixed(1)} ` +
-      `L ${tLEX.toFixed(1)} ${(tY + 0.10 * s).toFixed(1)} Z`;
+      `L ${tLEX.toFixed(1)} ${(tY + 0.08 * s).toFixed(1)} Z`;
     hStabFront += `<path d="${stabD}" fill="${isGhost ? 'none' : fillCol}" stroke="${strokeCol}" stroke-width="1.0" ${isGhost ? 'stroke-dasharray="4,2"' : ''}/>`;
     if (!isGhost) {
-      // Subtle lower root-chord / elevator crease line giving crisp 3D depth
-      hStabFront += `<line x1="${(rLEX + 1.0 * s).toFixed(1)}" y1="${(rY + rThick * 0.35).toFixed(1)}" x2="${(tEndX - 0.4 * s).toFixed(1)}" y2="${(tY + 0.14 * s).toFixed(1)}" stroke="${strokeCol}" stroke-width="0.55" opacity="0.45"/>`;
+      hStabFront += `<line x1="${(rLEX + 1.2 * s).toFixed(1)}" y1="${(rY + rThick * 0.36).toFixed(1)}" x2="${(tEndX - 0.4 * s).toFixed(1)}" y2="${(tY + 0.12 * s).toFixed(1)}" stroke="${strokeCol}" stroke-width="0.55" opacity="0.45"/>`;
     }
   }
 

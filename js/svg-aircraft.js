@@ -82,13 +82,14 @@ function drawSideAircraft(ac, datumX, groundY, s, theme, opts = {}) {
     sweepDx = Math.tan((42.5 * Math.PI) / 180) * finH;
     finRootLeadX = finTipLeadX - sweepDx;
   } else {
-    // Conventional-tail airliners (`b736_dual_overlay2.png`: rudder trailing edge meets spine ~2.7-4.0' ahead of fusTipX, TE sweep ~15.8°)!
-    const convOffset = (p === 'boeing_737' ? 2.7 : (p === 'ejet' || p === 'e195_e2' || p === 'airbus_a320' ? 3.2 : (p === 'a220' ? 3.8 : 5.0))) * s;
-    const convTeDeg = p === 'boeing_737' ? 15.8 : 14.5;
+    // Conventional-tail airliners (`zoom_tail_736.png`: 737NG rudder TE meets spine ~3.2' ahead of fusTipX, TE sweep ~12.8°, LE sweep ~38.8°)!
+    const convOffset = (p === 'boeing_737' ? 3.2 : (p === 'ejet' || p === 'e195_e2' || p === 'airbus_a320' ? 3.2 : (p === 'a220' ? 3.8 : 5.0))) * s;
+    const convTeDeg = p === 'boeing_737' ? 12.8 : 14.5;
+    const convLeDeg = p === 'boeing_737' ? 38.8 : 40.8;
     finRootTrailX = fusTipX - convOffset;
     finTipTrailX = finRootTrailX + Math.tan((convTeDeg * Math.PI) / 180) * finH;
     finTipLeadX = finTipTrailX - finTipPx;
-    sweepDx = Math.tan((40.8 * Math.PI) / 180) * finH;
+    sweepDx = Math.tan((convLeDeg * Math.PI) / 180) * finH;
     finRootLeadX = finTipLeadX - sweepDx;
   }
 
@@ -110,10 +111,11 @@ function drawSideAircraft(ac, datumX, groundY, s, theme, opts = {}) {
   // 3. Fuselage Barrel, Lofted Nose & Metallic APU Exhaust Nozzle Collar
   out += `<path d="${fuse.d}" fill="${fillCol}" stroke="${strokeCol}" stroke-width="${isGhost ? 1.65 : 1.35}" ${isGhost ? 'stroke-dasharray="5,3"' : ''}/>`;
   if (!isGhost && !fuse.roundBullet && ac.tailType === 'conventional') {
-    const apuR = H * (p === 'boeing_737' ? 0.055 : 0.038);
-    const apuL = (p === 'boeing_737' ? 0.48 : 0.72) * s;
-    const botDx = p === 'boeing_737' ? (-apuR * 0.65) : 0;
-    out += `<path d="M ${(fusTipX - 0.2).toFixed(1)} ${(fuse.tailTipY - apuR).toFixed(1)} L ${(fusTipX + apuL).toFixed(1)} ${(fuse.tailTipY - apuR * 0.75).toFixed(1)} L ${(fusTipX + botDx + apuL * 0.85).toFixed(1)} ${(fuse.tailTipY + apuR * 0.82).toFixed(1)} L ${(fusTipX + botDx - 0.2).toFixed(1)} ${(fuse.tailTipY + apuR).toFixed(1)} Z" fill="${theme.surface2}" stroke="${strokeCol}" stroke-width="0.78"/>`;
+    const apuR = H * (p === 'boeing_737' ? 0.044 : 0.038);
+    const apuL = (p === 'boeing_737' ? 0.34 : 0.72) * s;
+    const botDx = p === 'boeing_737' ? (-apuR * 0.75) : 0;
+    const apuFill = p === 'boeing_737' ? theme.winFill : theme.surface2;
+    out += `<path d="M ${(fusTipX - 0.2).toFixed(1)} ${(fuse.tailTipY - apuR).toFixed(1)} L ${(fusTipX + apuL).toFixed(1)} ${(fuse.tailTipY - apuR * 0.72).toFixed(1)} L ${(fusTipX + botDx + apuL * 0.70).toFixed(1)} ${(fuse.tailTipY + apuR * 0.85).toFixed(1)} L ${(fusTipX + botDx - 0.2).toFixed(1)} ${(fuse.tailTipY + apuR).toFixed(1)} Z" fill="${apuFill}" fill-opacity="${p === 'boeing_737' ? 0.72 : 1}" stroke="${strokeCol}" stroke-width="0.78"/>`;
   } else if (!isGhost && !fuse.roundBullet && ac.tailType !== 'trijet-cruciform') {
     out += `<line x1="${fusTipX.toFixed(1)}" y1="${(fuse.tailTipY - H * 0.032).toFixed(1)}" x2="${(fusTipX - 1.2 * s).toFixed(1)}" y2="${(fuse.tailTipY - H * 0.022).toFixed(1)}" stroke="${strokeCol}" stroke-width="0.9" opacity="0.72"/>`;
   }
@@ -275,17 +277,39 @@ function drawSideAircraft(ac, datumX, groundY, s, theme, opts = {}) {
     }
   }
 
-  // 6. Crisp CAD Landing Gear (true tire diameters + nose/main gear doors + forward-raked `/` nose oleo!)
+  // 6. Ground Datum, Nose Gear & Main Gear Prep
+  //    (Main gear is rendered AFTER the wing-to-body belly fairing so the wing-mounted leg, strut door & scissors aren't erased by the fairing!)
+  let mainGearOverlay = '';
   if (!isGhost) {
     const isConvUw = ac.isUnderwing && !ac.isHighWing;
+    const isAirlinerGear = isConvUw || p === 'douglas_dc9_717' || p === 'fokker_70_100';
     const isWideAirliner = ac.fusH >= 10.5;
     const ngX = ox + nl * (p === 'douglas_dc9_717' ? 0.48 : (p === 'boeing_737' ? 0.71 : (p === 'crj' ? 0.58 : (isWideAirliner ? 0.60 : 0.65))));
-    const mgX = wingX + (ac.isUnderwing ? (ac.isHighWing ? 1.4 : 2.85) : 2.8) * s;
-    const wheelR = getWheelRadiusFt(ac) * s * 0.95;
-    const ngR = wheelR * 0.74;
-    const ngTopY = bellyY - H * 0.02;
+    const mgX = wingX + (ac.isUnderwing ? (ac.isHighWing ? 1.4 : (p === 'boeing_737' ? 3.65 : 2.95)) : 2.8) * s;
+    const wheelR = getWheelRadiusFt(ac) * s * (p === 'boeing_737' ? 1.0 : 0.95);
+    const ngR = wheelR * (p === 'boeing_737' ? 0.70 : (isConvUw ? 0.68 : 0.72));
     const ngCY = groundY - ngR;
     const mgCY = groundY - wheelR;
+
+    // Exact chin elevation helper at any x along the lower nose Bezier (so airliner nose gear doors hug the sloping chin flush!)
+    const evalChinY = (xTarget) => {
+      const cb = fuse.chinBez;
+      if (!cb || xTarget >= cb.x0) return bellyY;
+      if (xTarget <= cb.x3) return cb.y3;
+      let lo = 0, hi = 1;
+      for (let i = 0; i < 14; i++) {
+        const u = (lo + hi) * 0.5, m = 1 - u;
+        const x = m * m * m * cb.x0 + 3 * m * m * u * cb.x1 + 3 * m * u * u * cb.x2 + u * u * u * cb.x3;
+        if (x > xTarget) lo = u; else hi = u;
+      }
+      const u = (lo + hi) * 0.5, m = 1 - u;
+      return m * m * m * cb.y0 + 3 * m * m * u * cb.y1 + 3 * m * u * u * cb.y2 + u * u * u * cb.y3;
+    };
+
+    const drawWheel = (cx, cy, r, sw = 1.15) =>
+      `<circle cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="${r.toFixed(1)}" fill="${theme.winFill}" stroke="${strokeCol}" stroke-width="${sw}"/>` +
+      `<circle cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="${(r * 0.52).toFixed(1)}" fill="${theme.surface2}" stroke="${strokeCol}" stroke-width="0.68"/>` +
+      `<circle cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="${Math.max(0.9, r * 0.19).toFixed(1)}" fill="${strokeCol}" opacity="0.72"/>`;
 
     // Ground datum line
     out += `<line x1="${(ox - 10).toFixed(1)}" y1="${groundY.toFixed(1)}" x2="${(overallTailX + 10).toFixed(1)}" y2="${groundY.toFixed(1)}" stroke="${theme.border}" stroke-width="1"/>`;
@@ -297,29 +321,66 @@ function drawSideAircraft(ac, datumX, groundY, s, theme, opts = {}) {
       out += `<path d="M ${spX1.toFixed(1)} ${(bellyY - H * 0.04).toFixed(1)} Q ${(spX1 + (spX2 - spX1) * 0.45).toFixed(1)} ${(bellyY + H * 0.18).toFixed(1)}, ${spX2.toFixed(1)} ${(bellyY - H * 0.06).toFixed(1)} Z" fill="${fillCol}" stroke="${strokeCol}" stroke-width="0.95"/>`;
     }
 
-    // Nose Gear: forward-raked `/` oleo strut + aft drag brace + subtle nose-wheel bay door on airliners
-    const ngTopX = ngX + 0.58 * s;
-    const ngMidX = ngX + 0.26 * s;
-    const ngMidY = ngTopY + (ngCY - ngTopY) * 0.54;
-    out += `<line x1="${ngTopX.toFixed(1)}" y1="${ngTopY.toFixed(1)}" x2="${ngX.toFixed(1)}" y2="${ngCY.toFixed(1)}" stroke="${strokeCol}" stroke-width="1.35"/>`;
-    out += `<line x1="${(ngTopX + 1.10 * s).toFixed(1)}" y1="${ngTopY.toFixed(1)}" x2="${ngMidX.toFixed(1)}" y2="${ngMidY.toFixed(1)}" stroke="${strokeCol}" stroke-width="0.82" opacity="0.78"/>`;
-    if (isConvUw || p === 'douglas_dc9_717' || p === 'fokker_70_100') {
-      const ndH = Math.min(0.62 * s, (ngCY - ngR - bellyY) * 0.55);
-      if (ndH > 1.2) {
-        out += `<path d="M ${(ngX - 1.5 * s).toFixed(1)} ${(bellyY - 0.3).toFixed(1)} L ${(ngX - 1.4 * s).toFixed(1)} ${(bellyY + ndH * 0.72).toFixed(1)} L ${(ngTopX + 0.65 * s).toFixed(1)} ${(bellyY + ndH).toFixed(1)} L ${(ngTopX + 0.75 * s).toFixed(1)} ${(bellyY - 0.2).toFixed(1)} Z" fill="${fillCol}" stroke="${strokeCol}" stroke-width="0.85"/>`;
+    // Nose Gear: airliners get a flush chin-hugging forward bay door + vertical/trailing oleo cylinder + torque scissors (`zoom_nose_736.png`);
+    // bizjets & regional T-tails keep their sleek forward-raked `/` oleo strut + aft drag brace!
+    const ngChinY = evalChinY(ngX);
+    const ngTopY = ngChinY - 0.18 * s;
+    if (isAirlinerGear) {
+      const ngTopX = ngX + (p === 'boeing_737' ? -0.10 : 0.12) * s;
+      const doorFwdX = Math.max(ox + 2.5 * s, ngX - (p === 'boeing_737' ? 4.4 : 3.2) * s);
+      const doorAftX = ngX + 0.52 * s;
+      const yFwd = evalChinY(doorFwdX) - 0.15 * s;
+      const yAft = evalChinY(doorAftX) - 0.15 * s;
+      const availClear = (ngCY - ngR) - yAft;
+      const ndH = Math.min((p === 'boeing_737' ? 1.15 : 0.90) * s, Math.max(0.55 * s, availClear * 0.52));
+      // Upper oleo shock strut + lower chrome piston + aft scissor torque link (`>`)
+      const midY = ngTopY + (ngCY - ngTopY) * 0.56;
+      const midX = ngTopX + (ngX - ngTopX) * 0.56;
+      out += `<line x1="${ngTopX.toFixed(1)}" y1="${ngTopY.toFixed(1)}" x2="${midX.toFixed(1)}" y2="${midY.toFixed(1)}" stroke="${strokeCol}" stroke-width="2.1"/>`;
+      out += `<line x1="${midX.toFixed(1)}" y1="${midY.toFixed(1)}" x2="${ngX.toFixed(1)}" y2="${ngCY.toFixed(1)}" stroke="${strokeCol}" stroke-width="1.35"/>`;
+      // Aft torque link (`>`) + drag strut brace
+      const scTopY = yAft + ndH * 0.85;
+      const scBotY = ngCY - ngR * 0.72;
+      if (scBotY > scTopY + 1.5) {
+        const scMidY = (scTopY + scBotY) * 0.5;
+        out += `<polyline points="${(midX + 0.1 * s).toFixed(1)},${scTopY.toFixed(1)} ${(midX + 0.95 * s).toFixed(1)},${scMidY.toFixed(1)} ${(ngX + 0.1 * s).toFixed(1)},${scBotY.toFixed(1)}" fill="none" stroke="${strokeCol}" stroke-width="0.90"/>`;
       }
+      // Forward chin-hugging nose wheel bay door (`zoom_nose_736.png`)
+      out += `<path d="M ${doorFwdX.toFixed(1)} ${yFwd.toFixed(1)} L ${(doorFwdX - 0.18 * s).toFixed(1)} ${(yFwd + ndH * 0.92).toFixed(1)} L ${(doorAftX - 0.12 * s).toFixed(1)} ${(yAft + ndH).toFixed(1)} L ${doorAftX.toFixed(1)} ${yAft.toFixed(1)} Z" fill="${fillCol}" stroke="${strokeCol}" stroke-width="0.90"/>`;
+      if (p === 'boeing_737') {
+        // Subtle aft strut door seam panel on nose gear bay (`zoom_nose_736.png` TOP)
+        out += `<line x1="${(doorAftX - 0.85 * s).toFixed(1)}" y1="${(yAft + 0.05 * s).toFixed(1)}" x2="${(doorAftX - 0.95 * s).toFixed(1)}" y2="${(yAft + ndH).toFixed(1)}" stroke="${strokeCol}" stroke-width="0.72" opacity="0.72"/>`;
+      }
+    } else {
+      const ngTopX = ngX + 0.58 * s;
+      const ngMidX = ngX + 0.26 * s;
+      const ngMidY = ngTopY + (ngCY - ngTopY) * 0.54;
+      out += `<line x1="${ngTopX.toFixed(1)}" y1="${ngTopY.toFixed(1)}" x2="${ngX.toFixed(1)}" y2="${ngCY.toFixed(1)}" stroke="${strokeCol}" stroke-width="1.35"/>`;
+      out += `<line x1="${(ngTopX + 1.10 * s).toFixed(1)}" y1="${ngTopY.toFixed(1)}" x2="${ngMidX.toFixed(1)}" y2="${ngMidY.toFixed(1)}" stroke="${strokeCol}" stroke-width="0.82" opacity="0.78"/>`;
     }
-    out += `<circle cx="${ngX.toFixed(1)}" cy="${ngCY.toFixed(1)}" r="${ngR.toFixed(1)}" fill="${theme.winFill}" stroke="${strokeCol}" stroke-width="1.10"/>`;
-    out += `<circle cx="${ngX.toFixed(1)}" cy="${ngCY.toFixed(1)}" r="${(ngR * 0.44).toFixed(1)}" fill="${theme.surface2}" stroke="${strokeCol}" stroke-width="0.65"/>`;
+    out += drawWheel(ngX, ngCY, ngR, 1.10);
 
-    // Main Gear: clean oleo strut + outer strut gear door + tire(s) / bogie truck
-    out += `<line x1="${mgX.toFixed(1)}" y1="${bellyY.toFixed(1)}" x2="${mgX.toFixed(1)}" y2="${mgCY.toFixed(1)}" stroke="${strokeCol}" stroke-width="1.65"/>`;
-    out += `<line x1="${(mgX - 2.4).toFixed(1)}" y1="${bellyY.toFixed(1)}" x2="${mgX.toFixed(1)}" y2="${(bellyY + (mgCY - bellyY) * 0.56).toFixed(1)}" stroke="${strokeCol}" stroke-width="0.85" opacity="0.72"/>`;
-    const mgLegLen = mgCY - wheelR - bellyY;
-    if (mgLegLen > 1.8 && p !== 'dornier_328') {
-      const mdBotY = bellyY + (mgCY - bellyY) * 0.58;
-      const mdW = Math.max(2.2, 0.95 * s);
-      out += `<path d="M ${(mgX - mdW * 0.78).toFixed(1)} ${(bellyY - 0.2).toFixed(1)} L ${(mgX - mdW * 0.58).toFixed(1)} ${mdBotY.toFixed(1)} L ${(mgX + mdW * 0.32).toFixed(1)} ${(mdBotY - 0.25 * s).toFixed(1)} L ${(mgX + mdW * 0.42).toFixed(1)} ${(bellyY - 0.2).toFixed(1)} Z" fill="${theme.surface2}" stroke="${strokeCol}" stroke-width="0.82"/>`;
+    // Build Main Gear HTML (appended AFTER wing-to-body belly fairing and BEFORE the swept wing blade!)
+    let mgSvg = '';
+    const mgAttachY = isConvUw ? (bellyY - H * (p === 'boeing_737' ? 0.19 : 0.17)) : bellyY;
+    const mgMidY = bellyY + (mgCY - bellyY) * 0.42;
+    // Upper wing-mounted main landing gear leg + lower chrome oleo piston + aft scissor torque link
+    mgSvg += `<line x1="${mgX.toFixed(1)}" y1="${mgAttachY.toFixed(1)}" x2="${mgX.toFixed(1)}" y2="${mgMidY.toFixed(1)}" stroke="${strokeCol}" stroke-width="2.2"/>`;
+    mgSvg += `<line x1="${mgX.toFixed(1)}" y1="${mgMidY.toFixed(1)}" x2="${mgX.toFixed(1)}" y2="${mgCY.toFixed(1)}" stroke="${strokeCol}" stroke-width="1.50"/>`;
+    if (!isConvUw) {
+      mgSvg += `<line x1="${(mgX - 2.4).toFixed(1)}" y1="${bellyY.toFixed(1)}" x2="${mgX.toFixed(1)}" y2="${(bellyY + (mgCY - bellyY) * 0.56).toFixed(1)}" stroke="${strokeCol}" stroke-width="0.85" opacity="0.72"/>`;
+    } else {
+      // Sculpted outboard main-gear strut fairing door descending from under the wing across the belly fairing (`zoom_gear_736.png`)!
+      const dTopY = mgAttachY + 0.10 * s;
+      const dBotY = Math.min(mgCY - wheelR - 0.50 * s, bellyY + 0.12 * s);
+      const dW = Math.max(2.4, (p === 'boeing_737' ? 1.68 : 1.45) * s);
+      mgSvg += `<path d="M ${(mgX - dW * 0.56).toFixed(1)} ${dTopY.toFixed(1)} L ${(mgX + dW * 0.46).toFixed(1)} ${(dTopY - 0.18 * s).toFixed(1)} L ${(mgX + dW * 0.36).toFixed(1)} ${(dBotY - 0.28 * s).toFixed(1)} L ${(mgX - dW * 0.42).toFixed(1)} ${dBotY.toFixed(1)} Z" fill="${fillCol}" stroke="${strokeCol}" stroke-width="0.88"/>`;
+      // Visible torque scissor link (`>`) between strut door bottom and tire axle
+      const sTopY = dBotY - 0.06 * s;
+      const sBotY = mgCY - wheelR * 0.58;
+      if (sBotY > sTopY + 1.4) {
+        mgSvg += `<polyline points="${(mgX - 0.15 * s).toFixed(1)},${sTopY.toFixed(1)} ${(mgX - 0.85 * s).toFixed(1)},${((sTopY + sBotY) * 0.5).toFixed(1)} ${(mgX - 0.15 * s).toFixed(1)},${sBotY.toFixed(1)}" fill="none" stroke="${strokeCol}" stroke-width="0.88"/>`;
+      }
     }
     const bogieWheels = ac.mainBogie || 2;
     if (bogieWheels >= 4) {
@@ -328,20 +389,18 @@ function drawSideAircraft(ac, datumX, groundY, s, theme, opts = {}) {
       const bCY = groundY - bR;
       const spacing = bR * 2.35;
       const startX = mgX - ((axles - 1) * spacing) / 2;
-      out += `<line x1="${startX.toFixed(1)}" y1="${bCY.toFixed(1)}" x2="${(startX + (axles - 1) * spacing).toFixed(1)}" y2="${bCY.toFixed(1)}" stroke="${strokeCol}" stroke-width="1.6"/>`;
+      mgSvg += `<line x1="${startX.toFixed(1)}" y1="${bCY.toFixed(1)}" x2="${(startX + (axles - 1) * spacing).toFixed(1)}" y2="${bCY.toFixed(1)}" stroke="${strokeCol}" stroke-width="1.6"/>`;
       for (let i = 0; i < axles; i++) {
-        const wx = startX + i * spacing;
-        out += `<circle cx="${wx.toFixed(1)}" cy="${bCY.toFixed(1)}" r="${bR.toFixed(1)}" fill="${theme.winFill}" stroke="${strokeCol}" stroke-width="1.1"/>`;
-        out += `<circle cx="${wx.toFixed(1)}" cy="${bCY.toFixed(1)}" r="${(bR * 0.42).toFixed(1)}" fill="${theme.surface2}" stroke="${strokeCol}" stroke-width="0.7"/>`;
+        mgSvg += drawWheel(startX + i * spacing, bCY, bR, 1.10);
       }
     } else {
-      out += `<circle cx="${mgX.toFixed(1)}" cy="${mgCY.toFixed(1)}" r="${wheelR.toFixed(1)}" fill="${theme.winFill}" stroke="${strokeCol}" stroke-width="1.20"/>`;
-      out += `<circle cx="${mgX.toFixed(1)}" cy="${mgCY.toFixed(1)}" r="${(wheelR * 0.44).toFixed(1)}" fill="${theme.surface2}" stroke="${strokeCol}" stroke-width="0.72"/>`;
+      mgSvg += drawWheel(mgX, mgCY, wheelR, 1.18);
     }
 
     if (state.layers.tailstrike) {
-      out += `<line x1="${mgX.toFixed(1)}" y1="${groundY.toFixed(1)}" x2="${(fuse.tailStartX + tl * 0.10).toFixed(1)}" y2="${bellyY.toFixed(1)}" stroke="#f43f5e" stroke-width="1" stroke-dasharray="3,2" opacity="0.85"/>`;
+      mgSvg += `<line x1="${mgX.toFixed(1)}" y1="${groundY.toFixed(1)}" x2="${(fuse.tailStartX + tl * 0.10).toFixed(1)}" y2="${bellyY.toFixed(1)}" stroke="#f43f5e" stroke-width="1" stroke-dasharray="3,2" opacity="0.85"/>`;
     }
+    mainGearOverlay = mgSvg;
   }
 
   // 6b. Sleek Wing-to-Body Belly Fairings, Blueprint-Calibrated Wing Sweep & Slender Tapered Winglets
@@ -402,14 +461,15 @@ function drawSideAircraft(ac, datumX, groundY, s, theme, opts = {}) {
         `fill="${fillCol}" stroke="${strokeCol}" stroke-width="0.92"/>`;
       out += `<path d="M ${wLE.toFixed(1)} ${hwRootY.toFixed(1)} L ${tipX.toFixed(1)} ${hwTipY.toFixed(1)} L ${(tipX + tipC).toFixed(1)} ${(hwTipY + H * 0.035).toFixed(1)} L ${wTE.toFixed(1)} ${(hwRootY + H * 0.055).toFixed(1)} Z" fill="${fillCol}" stroke="${strokeCol}" stroke-width="0.88"/>`;
       out += drawSideWingtip(tipX, hwTipY);
+      if (mainGearOverlay) { out += mainGearOverlay; mainGearOverlay = ''; }
     } else {
-      // Sculpted wing-to-body fairing upper crease & rounded teardrop belly blister + sleek side-of-body 3D swept wing blade!
-      const canoeRise = H * (isGulf ? 0.26 : (ac.isUnderwing ? 0.27 : 0.16));
-      const canoeDip = H * (isGulf ? 0.052 : (ac.isUnderwing ? 0.048 : 0.036));
+      // Sculpted wing-to-body fairing upper crease (flush flat keel on underwing airliners — NO downward tumor below bellyY!)
+      const canoeRise = H * (isGulf ? 0.26 : (ac.isUnderwing ? 0.25 : 0.16));
+      const canoeDip = H * (isGulf ? 0.052 : (ac.isUnderwing ? 0.010 : 0.036));
       const visWLE = wLE - (isGulf ? 2.6 : 0.6) * s;
       const sobLEX = ac.isUnderwing ? (wLE + wChord * 0.18) : visWLE;
       const sobTEX = ac.isUnderwing ? (wLE + wChord * 0.78) : wTE;
-      const fairStart = ac.isUnderwing ? (sobLEX - 5.2 * s) : fLE;
+      const fairStart = ac.isUnderwing ? (sobLEX - 4.8 * s) : fLE;
       const fairEnd = isGulf ? Math.max(fTE, tipX + tipC * 0.85) : (ac.isUnderwing ? Math.min(fuse.bellySweepX + 1.0 * s, sobTEX + 4.4 * s) : fTE);
       out += `<path d="M ${fairStart.toFixed(1)} ${(bellyY - 0.5).toFixed(1)} ` +
         `C ${(fairStart + (fairEnd - fairStart) * 0.12).toFixed(1)} ${(bellyY - canoeRise).toFixed(1)}, ${(fairEnd - (fairEnd - fairStart) * 0.18).toFixed(1)} ${(bellyY - canoeRise * 0.88).toFixed(1)}, ${fairEnd.toFixed(1)} ${(bellyY - H * 0.03).toFixed(1)} ` +
@@ -417,6 +477,8 @@ function drawSideAircraft(ac, datumX, groundY, s, theme, opts = {}) {
         `fill="${fillCol}" stroke="none"/>`;
       out += `<path d="M ${fairStart.toFixed(1)} ${(bellyY - 0.5).toFixed(1)} C ${(fairStart + (fairEnd - fairStart) * 0.12).toFixed(1)} ${(bellyY - canoeRise).toFixed(1)}, ${(fairEnd - (fairEnd - fairStart) * 0.18).toFixed(1)} ${(bellyY - canoeRise * 0.88).toFixed(1)}, ${fairEnd.toFixed(1)} ${(bellyY - H * 0.03).toFixed(1)}" fill="none" stroke="${strokeCol}" stroke-width="0.62" opacity="0.48"/>`;
       out += `<path d="M ${fairStart.toFixed(1)} ${(bellyY - 0.2).toFixed(1)} C ${(fairStart + (fairEnd - fairStart) * 0.24).toFixed(1)} ${(bellyY + canoeDip).toFixed(1)}, ${(fairEnd - (fairEnd - fairStart) * 0.22).toFixed(1)} ${(bellyY + canoeDip * 0.85).toFixed(1)}, ${fairEnd.toFixed(1)} ${(bellyY - H * 0.02).toFixed(1)}" fill="none" stroke="${strokeCol}" stroke-width="1.25"/>`;
+      // Draw wing-mounted main landing gear RIGHT HERE (in front of belly fairing, behind swept wing & engine!)
+      if (mainGearOverlay) { out += mainGearOverlay; mainGearOverlay = ''; }
 
       // Family-calibrated side-of-body wing root & dihedral (`b736_dual_overlay3.png`, `airbus_a318.png`, `embraer_erj_170.gif`, `a220_100_1.jpg`):
       // 737NG has steeper 6° dihedral (tip right below cabin windows); A320, A220, E-Jets & widebodies sit lower so wingtips stay cleanly below windows and winglets stay below crown!
@@ -428,13 +490,13 @@ function drawSideAircraft(ac, datumX, groundY, s, theme, opts = {}) {
       const tipY = rootY - Math.tan((dihedDeg * Math.PI) / 180) * halfOutFt * s;
       let wingSvg = '';
       if (ac.isUnderwing || p === 'douglas_dc9_717') {
-        // Horizontal streamlined torpedo flap-track fairing canoes under the swept trailing edge (`b736_dual_overlay.png`)
+        // Horizontal streamlined torpedo flap-track fairing canoes under the swept trailing edge (`zoom_gear_736.png`)
         const ftFracs = [0.18, 0.44, 0.70];
         for (const ff of ftFracs) {
           const fx = sobTEX + (tipX + tipC * 0.88 - sobTEX) * ff;
-          const fy = (rootY + H * 0.022) + (tipY + H * 0.028 - (rootY + H * 0.022)) * ff;
-          const cLen = (ac.isUnderwing ? 4.8 : 2.8) * s;
-          const cH = (ac.isUnderwing ? 0.72 : 0.50) * s;
+          const fy = (rootY + H * 0.052) + (tipY + H * 0.052 - (rootY + H * 0.052)) * ff;
+          const cLen = (ac.isUnderwing ? 5.6 : 2.8) * s;
+          const cH = (ac.isUnderwing ? 0.85 : 0.50) * s;
           wingSvg += `<path d="M ${(fx - cLen * 0.62).toFixed(1)} ${(fy - cH * 0.10).toFixed(1)} Q ${(fx - cLen * 0.18).toFixed(1)} ${(fy + cH).toFixed(1)}, ${(fx + cLen * 0.38).toFixed(1)} ${(fy + cH * 0.10).toFixed(1)} Q ${(fx + cLen * 0.08).toFixed(1)} ${(fy - cH * 0.42).toFixed(1)}, ${(fx - cLen * 0.62).toFixed(1)} ${(fy - cH * 0.10).toFixed(1)} Z" fill="${theme.surface2}" stroke="${strokeCol}" stroke-width="0.68"/>`;
         }
       }

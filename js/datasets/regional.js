@@ -754,8 +754,8 @@ const FLEET = [
   },
   {
     id: 'B736', name: 'Boeing 737-600', family: 'benchmark', eis: 1998, isVip: false, isUnderwing: true, raisedFloor: false,
-    len: 102.5, tailOverhang: 4.1, span: 112.6, fusH: 13.16, fusW: 12.33, gearH: 3.7, finAboveCrown: 23.3,
-    noseProfile: 'boeing_737', noseLen: 17.2, tailLen: 23.5, tailType: 'conventional', finRoot: 18.5, finTip: 4.2, finSweep: 35, hStabSpan: 47.1,
+    len: 102.5, tailOverhang: 3.6, span: 112.6, fusH: 13.16, fusW: 12.33, gearH: 4.05, finAboveCrown: 23.2,
+    noseProfile: 'boeing_737', noseLen: 17.2, tailLen: 23.5, tailType: 'conventional', finRoot: 18.5, finTip: 5.1, finSweep: 35, hStabSpan: 47.1,
     winStyle: 'airliner_lg', l1X: 16.2, startX: 20.8, pitch: 2.50, doorW: 2.80, chain: 'L1,' + repW(10) + ',E,' + repW(11) + ',L2',
     wingCenter: 44.8, wingRootChord: 20.8, wingTipChord: 4.5, wingSweep: 25, wingtips: 'none', wArea: 1346,
     nacX: 30.0, nacOD: 6.5, ventralCanoe: false, tailSkid: false, stretchPlugs: null,

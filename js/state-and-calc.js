@@ -849,8 +849,9 @@ function calcTotalH(ac) { return ac.gearH + ac.fusH + ac.finAboveCrown; }
 function calcLD(ac) { return calcFusLen(ac) / ac.fusW; }
 
 function getWheelRadiusFt(ac) {
-  const base = ac.mtow > 350000 ? 2.05 : (ac.mtow > 200000 ? 1.75 : (ac.mtow > 120000 ? 1.45 : (ac.mtow > 70000 ? 1.18 : 0.98)));
-  return Math.min(base, ac.gearH * 0.44);
+  if (ac.id === 'B736') return 1.54;
+  const base = ac.mtow > 350000 ? 2.05 : (ac.mtow > 200000 ? 1.75 : (ac.mtow > 120000 ? 1.48 : (ac.mtow > 70000 ? 1.18 : 0.98)));
+  return Math.min(base, ac.gearH * 0.42);
 }
 
 // 3D wing-dihedral pylon & close-coupled nacelle height for low-wing underwing jets
@@ -860,10 +861,10 @@ function getUnderwingNacGeom(ac, spanFrac = 0.30) {
   const d = halfSpan * spanFrac;
   const dOut = Math.max(0, d - halfW * 0.72);
   const wingRiseFt = ac.fusH * 0.24 + Math.tan((4.8 * Math.PI) / 180) * dOut;
-  // 737NG CFM56-7B has a flattened lower cowl (~94% vertical-to-horizontal ratio) slung high & forward ahead of the wing!
+  // 737NG CFM56-7B has a flattened lower cowl (~94% vertical-to-horizontal ratio) slung forward with ~1.8 ft ground clearance!
   const nacVertFt = ac.id === 'B736' ? ac.nacOD * 0.94 : ac.nacOD;
   const nacTopAboveBellyFt = ac.id === 'B736'
-    ? ac.fusH * 0.35
+    ? ac.fusH * 0.305
     : (wingRiseFt + (ac.id === 'A318' ? 0.02 : 0.08) * nacVertFt);
   return { d, dOut, wingRiseFt, nacVertFt, nacTopAboveBellyFt };
 }
@@ -1007,14 +1008,14 @@ function getVerticalRatios(ac) {
     };
   }
   if (ac.isUnderwing) {
-    const hiWin = ac.noseProfile === 'boeing_737' || ac.noseProfile === 'ejet';
+    const hiWin = ac.noseProfile === 'ejet';
     return {
-      winCYRatio: ac.winCYRatio ?? (hiWin ? 0.355 : 0.385),
+      winCYRatio: ac.winCYRatio ?? (hiWin ? 0.365 : 0.385),
       floorRatio: 0.62,
-      doorTopRatio: hiWin ? 0.16 : 0.18,
+      doorTopRatio: hiWin ? 0.16 : 0.165,
       doorBotRatio: hiWin ? 0.60 : 0.62,
-      exitTopRatio: hiWin ? 0.21 : 0.23,
-      exitBotRatio: hiWin ? 0.57 : 0.59,
+      exitTopRatio: hiWin ? 0.21 : 0.225,
+      exitBotRatio: hiWin ? 0.57 : 0.585,
       wingRootTopRatio: 0.68,
       cheatTopRatio: 0.56,
       cheatBotRatio: 0.65
