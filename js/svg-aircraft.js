@@ -82,8 +82,8 @@ function drawSideAircraft(ac, datumX, groundY, s, theme, opts = {}) {
     sweepDx = Math.tan((42.5 * Math.PI) / 180) * finH;
     finRootLeadX = finTipLeadX - sweepDx;
   } else {
-    // Conventional-tail airliners (`zoom_tail_736.png`: 737NG rudder TE meets spine ~3.2' ahead of fusTipX, TE sweep ~12.8°, LE sweep ~38.8°)!
-    const convOffset = (p === 'boeing_737' ? 3.2 : (p === 'ejet' || p === 'e195_e2' || p === 'airbus_a320' ? 3.2 : (p === 'a220' ? 3.8 : 5.0))) * s;
+    // Conventional-tail airliners (`zoom_tail_736.png`: 737NG rudder TE meets spine ~2.8' ahead of fusTipX (x=95.2'), TE sweep ~12.8°, LE sweep ~38.8°)!
+    const convOffset = (p === 'boeing_737' ? 2.8 : (p === 'ejet' || p === 'e195_e2' || p === 'airbus_a320' ? 3.2 : (p === 'a220' ? 3.8 : 5.0))) * s;
     const convTeDeg = p === 'boeing_737' ? 12.8 : 14.5;
     const convLeDeg = p === 'boeing_737' ? 38.8 : 40.8;
     finRootTrailX = fusTipX - convOffset;
@@ -111,11 +111,16 @@ function drawSideAircraft(ac, datumX, groundY, s, theme, opts = {}) {
   // 3. Fuselage Barrel, Lofted Nose & Metallic APU Exhaust Nozzle Collar
   out += `<path d="${fuse.d}" fill="${fillCol}" stroke="${strokeCol}" stroke-width="${isGhost ? 1.65 : 1.35}" ${isGhost ? 'stroke-dasharray="5,3"' : ''}/>`;
   if (!isGhost && !fuse.roundBullet && ac.tailType === 'conventional') {
-    const apuR = H * (p === 'boeing_737' ? 0.044 : 0.038);
-    const apuL = (p === 'boeing_737' ? 0.34 : 0.72) * s;
-    const botDx = p === 'boeing_737' ? (-apuR * 0.75) : 0;
-    const apuFill = p === 'boeing_737' ? theme.winFill : theme.surface2;
-    out += `<path d="M ${(fusTipX - 0.2).toFixed(1)} ${(fuse.tailTipY - apuR).toFixed(1)} L ${(fusTipX + apuL).toFixed(1)} ${(fuse.tailTipY - apuR * 0.72).toFixed(1)} L ${(fusTipX + botDx + apuL * 0.70).toFixed(1)} ${(fuse.tailTipY + apuR * 0.85).toFixed(1)} L ${(fusTipX + botDx - 0.2).toFixed(1)} ${(fuse.tailTipY + apuR).toFixed(1)} Z" fill="${apuFill}" fill-opacity="${p === 'boeing_737' ? 0.72 : 1}" stroke="${strokeCol}" stroke-width="0.78"/>`;
+    if (p === 'boeing_737') {
+      // Recessed Boeing 737 APU exhaust port tucked flush inside the lower-aft blunt chisel face (`zoom_tail_736.png`)
+      const exTopX = fusTipX - 0.55 * s, exTopY = fuse.tailTipY + H * 0.015;
+      const exBotX = fusTipX - 1.15 * s, exBotY = fuse.tailTipY + H * 0.095;
+      out += `<path d="M ${exTopX.toFixed(1)} ${exTopY.toFixed(1)} L ${(exTopX + 0.14 * s).toFixed(1)} ${(exTopY + 0.06 * s).toFixed(1)} L ${(exBotX + 0.14 * s).toFixed(1)} ${(exBotY + 0.04 * s).toFixed(1)} L ${exBotX.toFixed(1)} ${exBotY.toFixed(1)} Z" fill="${theme.winFill}" fill-opacity="0.78" stroke="${strokeCol}" stroke-width="0.65"/>`;
+    } else {
+      const apuR = H * 0.038;
+      const apuL = 0.72 * s;
+      out += `<path d="M ${(fusTipX - 0.2).toFixed(1)} ${(fuse.tailTipY - apuR).toFixed(1)} L ${(fusTipX + apuL).toFixed(1)} ${(fuse.tailTipY - apuR * 0.75).toFixed(1)} L ${(fusTipX + apuL * 0.85).toFixed(1)} ${(fuse.tailTipY + apuR * 0.82).toFixed(1)} L ${(fusTipX - 0.2).toFixed(1)} ${(fuse.tailTipY + apuR).toFixed(1)} Z" fill="${theme.surface2}" stroke="${strokeCol}" stroke-width="0.78"/>`;
+    }
   } else if (!isGhost && !fuse.roundBullet && ac.tailType !== 'trijet-cruciform') {
     out += `<line x1="${fusTipX.toFixed(1)}" y1="${(fuse.tailTipY - H * 0.032).toFixed(1)}" x2="${(fusTipX - 1.2 * s).toFixed(1)}" y2="${(fuse.tailTipY - H * 0.022).toFixed(1)}" stroke="${strokeCol}" stroke-width="0.9" opacity="0.72"/>`;
   }
