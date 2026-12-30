@@ -127,10 +127,11 @@ function drawSideAircraft(ac, datumX, groundY, s, theme, opts = {}) {
       out += `<g clip-path="url(#${clipId})"><ellipse cx="${apuCX.toFixed(1)}" cy="${apuCY.toFixed(1)}" rx="${(0.28 * s).toFixed(1)}" ry="${(0.64 * s).toFixed(1)}" transform="rotate(28, ${apuCX.toFixed(1)}, ${apuCY.toFixed(1)})" fill="${theme.winFill}" fill-opacity="0.78" stroke="${strokeCol}" stroke-width="0.65"/></g>`;
     } else if (p === 'ejet' || p === 'e195_e2') {
       // Signature Embraer E-Jet long tapered bare-titanium APU exhaust cone clipped flush inside tailcone (drawn behind horizontal stabilizer!)
-      const apuStartX = fusTipX - 5.6 * s;
+      const apuTopX = fusTipX - 5.6 * s;
+      const apuBotX = fusTipX - 4.7 * s;
       out += `<g clip-path="url(#${clipId})">` +
-        `<rect x="${apuStartX.toFixed(1)}" y="${(crownY - 1).toFixed(1)}" width="${(6.5 * s).toFixed(1)}" height="${(H * 0.52).toFixed(1)}" fill="${theme.surface2}" fill-opacity="0.90" stroke="none"/>` +
-        `<line x1="${apuStartX.toFixed(1)}" y1="${crownY.toFixed(1)}" x2="${apuStartX.toFixed(1)}" y2="${(bellyY - H * 0.45).toFixed(1)}" stroke="${strokeCol}" stroke-width="0.78" opacity="0.72"/>` +
+        `<polygon points="${apuTopX.toFixed(1)},${(crownY - 1).toFixed(1)} ${(fusTipX + 1.5 * s).toFixed(1)},${(crownY - 1).toFixed(1)} ${(fusTipX + 1.5 * s).toFixed(1)},${(crownY + H * 0.45).toFixed(1)} ${apuBotX.toFixed(1)},${(crownY + H * 0.45).toFixed(1)}" fill="${theme.surface2}" fill-opacity="0.90" stroke="none"/>` +
+        `<line x1="${apuTopX.toFixed(1)}" y1="${crownY.toFixed(1)}" x2="${apuBotX.toFixed(1)}" y2="${(crownY + H * 0.45).toFixed(1)}" stroke="${strokeCol}" stroke-width="0.78" opacity="0.72"/>` +
         `</g>`;
       out += `<path d="${fuse.d}" fill="none" stroke="${strokeCol}" stroke-width="1.35"/>`;
     } else {

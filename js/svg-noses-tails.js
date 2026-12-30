@@ -75,9 +75,9 @@ function buildSideFuselageAndNose(ac, ox, crownY, s, theme, winCY) {
   } else if (p === 'a220') {
     apuFrac = 0.210; apuHalfFrac = 0.058; upperDropStart = 0.56; bellyExtMult = 0.52; boatFullness = 0.080; roundBullet = false;
   } else if (p === 'ejet' || p === 'e195_e2') {
-    // Embraer E170-E195 & E2 (`erj195_1.jpg` HB-JVZ, `erj195_2.jpg` ZS-YDG):
-    // Sleek continuously-tapered tailcone ending in the signature long bare-titanium conical APU exhaust nozzle!
-    apuFrac = 0.195; apuHalfFrac = 0.055; upperDropStart = 0.62; bellyExtMult = 0.56; boatFullness = 0.085; roundBullet = false;
+    // Embraer E170-E195 & E2 (`erj195_2.jpg` ZS-YDG, `erj195_1.jpg` HB-JVZ):
+    // Straight gentle-taper upper spine starting under the dorsal strake -> ZERO droop behind rudder into bare-titanium APU cone!
+    apuFrac = 0.160; apuHalfFrac = 0.060; upperDropStart = 0.04; bellyExtMult = 0.56; boatFullness = 0.085; roundBullet = false;
   } else if (isWidebody) {
     apuFrac = 0.205; apuHalfFrac = 0.050; upperDropStart = 0.58; bellyExtMult = 0.42; boatFullness = 0.095; roundBullet = false;
   }
@@ -122,8 +122,12 @@ function buildSideFuselageAndNose(ac, ox, crownY, s, theme, winCY) {
     ? `L ${(fusTipX - 4.0 * s).toFixed(1)} ${crownY.toFixed(1)} ` +
       `C ${(fusTipX - 3.6 * s).toFixed(1)} ${(crownY + H * 0.08).toFixed(1)}, ${(fusTipX - 3.1 * s).toFixed(1)} ${(apuMidY - apuHalfH - H * 0.032).toFixed(1)}, ${(fusTipX - 2.0 * s).toFixed(1)} ${(apuMidY - apuHalfH - H * 0.025).toFixed(1)} ` +
       `C ${(fusTipX - 0.9 * s).toFixed(1)} ${(apuMidY - apuHalfH - H * 0.018).toFixed(1)}, ${(fusTipX - 0.25 * s).toFixed(1)} ${(apuMidY - apuHalfH - H * 0.008).toFixed(1)}, ${tipTopX.toFixed(1)} ${(apuMidY - apuHalfH).toFixed(1)}`
-    : `L ${(tailStartX + tl * upperDropStart).toFixed(1)} ${crownY.toFixed(1)} ` +
-      `C ${(tailStartX + tl * (upperDropStart + (1 - upperDropStart) * 0.45)).toFixed(1)} ${(crownY + (apuMidY - apuHalfH - crownY) * (is737Tail ? 0.28 : 0.22)).toFixed(1)}, ${(tipTopX - tl * 0.08).toFixed(1)} ${(apuMidY - apuHalfH - H * (is737Tail ? 0.01 : 0.02)).toFixed(1)}, ${tipTopX.toFixed(1)} ${(apuMidY - apuHalfH).toFixed(1)}`;
+    : (isEJetTail
+      // Embraer E-Jet straight gentle-taper upper spine (`ZS-YDG`): smoothly straight from L2 under the fin to the titanium APU cone (NO sudden droop!)
+      ? `L ${(tailStartX + tl * 0.04).toFixed(1)} ${crownY.toFixed(1)} ` +
+        `C ${(tailStartX + tl * 0.36).toFixed(1)} ${(crownY + (apuMidY - apuHalfH - crownY) * 0.33).toFixed(1)}, ${(tailStartX + tl * 0.72).toFixed(1)} ${(crownY + (apuMidY - apuHalfH - crownY) * 0.72).toFixed(1)}, ${tipTopX.toFixed(1)} ${(apuMidY - apuHalfH).toFixed(1)}`
+      : `L ${(tailStartX + tl * upperDropStart).toFixed(1)} ${crownY.toFixed(1)} ` +
+        `C ${(tailStartX + tl * (upperDropStart + (1 - upperDropStart) * 0.45)).toFixed(1)} ${(crownY + (apuMidY - apuHalfH - crownY) * (is737Tail ? 0.28 : 0.22)).toFixed(1)}, ${(tipTopX - tl * 0.08).toFixed(1)} ${(apuMidY - apuHalfH - H * (is737Tail ? 0.01 : 0.02)).toFixed(1)}, ${tipTopX.toFixed(1)} ${(apuMidY - apuHalfH).toFixed(1)}`);
   const tailAndBellyBack = [
     upperTailSeg,
     tipCapSeg,
@@ -1311,8 +1315,8 @@ function buildSideEmpennage(ctx) {
     const rY = crownY + H * (is737 ? 0.092 : (isEJet ? 0.255 : 0.235));
     const tEndX = Math.max(overallTailX, fusTipX + (isEJet ? 2.6 : 2.2) * s);
     const tLEX = tEndX - Math.max(2.4 * s, tl * 0.115);
-    const tY = crownY + H * (is737 ? -0.015 : (isEJet ? 0.205 : 0.032));
-    const rThick = H * (is737 ? 0.072 : (isEJet ? 0.048 : 0.048));
+    const tY = crownY + H * (is737 ? -0.015 : (isEJet ? 0.225 : 0.032));
+    const rThick = H * (is737 ? 0.072 : (isEJet ? 0.046 : 0.048));
     const stabD = `M ${(rLEX + 0.3 * s).toFixed(1)} ${rY.toFixed(1)} ` +
       `C ${(rLEX - 0.55 * s).toFixed(1)} ${(rY + rThick * 0.22).toFixed(1)}, ${(rLEX - 0.45 * s).toFixed(1)} ${(rY + rThick * 0.96).toFixed(1)}, ${(rLEX + 1.5 * s).toFixed(1)} ${(rY + rThick).toFixed(1)} ` +
       `Q ${(rLEX + (rTEX - rLEX) * 0.56).toFixed(1)} ${(rY + rThick * 0.96).toFixed(1)}, ${rTEX.toFixed(1)} ${(rY + rThick * 0.52).toFixed(1)} ` +
