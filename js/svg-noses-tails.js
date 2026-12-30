@@ -354,16 +354,45 @@ function buildSideFuselageAndNose(ac, ox, crownY, s, theme, winCY) {
   }
 
   else if (p === 'falcon_10x') {
-    // Dassault Falcon 10X / 100X / 130X (`falcon_10x.png` & `df9808` Falcon 100X)
-    const sn = buildVisorNose(0.705, 0.046, 0.38, 0.362, 0.61, 0.105, 0.90, 0.44, 0.36, 0.048);
-    noseUpper = sn.upper;
-    noseLower = buildChin(sn.tipY, 0.050, 0.64, 0.46);
-    const glassCol = isLightSurface ? f : '#030917';
-    cockpit = buildFlushCockpit(0.38, 0.362, 0.61, 0.105, 0.150, 0.318, 0.81, 0.028, [
-      { t: 0.59, b: 0.54 },
-      { t: 0.70, b: 0.68 }
-    ], glassCol, mull);
-    details = radomeSeam(0.23, 0.49, 0.89);
+    // Dassault Falcon 10X / 100X / 130X (calibrated to FlightGlobal GA 3-view `falcon_10x.png`):
+    // Sleek balanced parabolic bullet radome (`tipY=0.772*H`), flat belly from `0.42*nl`, cleanly raked windshield (`0.375..0.542*nl`),
+    // signature long swooping low-curvature C1-continuous Dassault forehead sweeping past L1 (`1.26*nl`, ZERO brow knuckle!),
+    // and authentic 2-pane wraparound cockpit (raked curved front windshield + rounded-D side window with `/` pillar).
+    const tipY = crownY + H * 0.772;
+    const ws0x = ox + nl * 0.375, ws0y = crownY + H * 0.476;
+    const ws1x = ox + nl * 0.542, ws1y = crownY + H * 0.256;
+    const crownEndX = ox + nl * 1.26;
+    // Exact windshield slope dy/du = (0.256 - 0.476) / (0.542 - 0.375) = -1.3174 -> C1 handle du1=0.135 => P1=(0.677, 0.078)
+    noseUpper = `M ${ox.toFixed(1)} ${tipY.toFixed(1)} ` +
+      `C ${ox.toFixed(1)} ${(tipY - H * 0.060).toFixed(1)}, ${(ox + nl * 0.155).toFixed(1)} ${(crownY + H * 0.640).toFixed(1)}, ${(ws0x - nl * 0.028).toFixed(1)} ${(ws0y + H * 0.022).toFixed(1)} ` +
+      `Q ${ws0x.toFixed(1)} ${ws0y.toFixed(1)}, ${(ws0x + nl * 0.022).toFixed(1)} ${(ws0y - H * 0.029).toFixed(1)} ` +
+      `L ${ws1x.toFixed(1)} ${ws1y.toFixed(1)} ` +
+      `C ${(ox + nl * 0.677).toFixed(1)} ${(crownY + H * 0.078).toFixed(1)}, ${(ox + nl * 0.985).toFixed(1)} ${crownY.toFixed(1)}, ${crownEndX.toFixed(1)} ${crownY.toFixed(1)}`;
+    // Sleek rapidly-swept chin reaching dead-flat belly at `0.42*nl` (well ahead of nose gear!)
+    const cx0 = ox + nl * 0.42, cy0 = bellyY;
+    const c1x = ox + nl * 0.155, c1y = bellyY;
+    const c2x = ox, c2y = tipY + H * 0.064;
+    chinBez = { x0: cx0, y0: cy0, x1: c1x, y1: c1y, x2: c2x, y2: c2y, x3: ox, y3: tipY };
+    noseLower = `L ${cx0.toFixed(1)} ${cy0.toFixed(1)} ` +
+      `C ${c1x.toFixed(1)} ${c1y.toFixed(1)}, ${c2x.toFixed(1)} ${c2y.toFixed(1)}, ${ox.toFixed(1)} ${tipY.toFixed(1)} Z`;
+
+    const glassCol = f;
+    // Pane 1: steeply raked curved front windshield parallel to outer windshield ray (`0.398..0.584*nl`, `0.286..0.448*H`)
+    const p1 = `M ${(ox + nl * 0.398).toFixed(1)} ${(crownY + H * 0.448).toFixed(1)} ` +
+      `L ${(ox + nl * 0.518).toFixed(1)} ${(crownY + H * 0.286).toFixed(1)} ` +
+      `L ${(ox + nl * 0.584).toFixed(1)} ${(crownY + H * 0.286).toFixed(1)} ` +
+      `L ${(ox + nl * 0.532).toFixed(1)} ${(crownY + H * 0.448).toFixed(1)} Z`;
+    // Pane 2: expansive modern Dassault rounded-D side cockpit window (`0.562..0.710*nl`)
+    const p2 = `M ${(ox + nl * 0.562).toFixed(1)} ${(crownY + H * 0.444).toFixed(1)} ` +
+      `L ${(ox + nl * 0.612).toFixed(1)} ${(crownY + H * 0.286).toFixed(1)} ` +
+      `L ${(ox + nl * 0.676).toFixed(1)} ${(crownY + H * 0.286).toFixed(1)} ` +
+      `Q ${(ox + nl * 0.710).toFixed(1)} ${(crownY + H * 0.286).toFixed(1)}, ${(ox + nl * 0.710).toFixed(1)} ${(crownY + H * 0.326).toFixed(1)} ` +
+      `L ${(ox + nl * 0.710).toFixed(1)} ${(crownY + H * 0.400).toFixed(1)} ` +
+      `Q ${(ox + nl * 0.710).toFixed(1)} ${(crownY + H * 0.438).toFixed(1)}, ${(ox + nl * 0.672).toFixed(1)} ${(crownY + H * 0.441).toFixed(1)} Z`;
+    cockpit =
+      `<path d="${p1}" fill="${glassCol}" stroke="${st}" stroke-width="0.62" stroke-linejoin="round"/>` +
+      `<path d="${p2}" fill="${glassCol}" stroke="${st}" stroke-width="0.62" stroke-linejoin="round"/>`;
+    details = radomeSeam(0.28, 0.545, 0.975);
   }
 
   else if (p === 'praetor') {
@@ -1040,7 +1069,7 @@ function buildTopFuselageAndNose(ac, ox, cy, s, theme, isGhost, strokeCol, fillC
   if (!isGhost) {
     const isLightSurface = theme.livery || theme.fuseFill === '#ffffff' || theme.fuseFill === '#f8fafc';
     const mull = isLightSurface ? theme.fuseFill : theme.fuseStroke;
-    const isSmoothWrap = p === 'gulf_g7' || p === 'gulf_g8' || p === 'a220' || p === 'boeing_787';
+    const isSmoothWrap = p === 'gulf_g7' || p === 'gulf_g8' || p === 'falcon_10x' || p === 'a220' || p === 'boeing_787';
     const isBlunt = p === 'airbus_a320' || p === 'bae_146' || p === 'crj';
     const gx = ox + nl * (isBlunt ? 0.35 : 0.43);
     const gw = nl * (isSmoothWrap ? 0.18 : 0.16);
