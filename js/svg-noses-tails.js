@@ -257,44 +257,45 @@ function buildSideFuselageAndNose(ac, ox, crownY, s, theme, winCY) {
   }
 
   else if (p === 'gulf_g7' || p === 'gulf_g8') {
-    // Modern Gulfstream G500/G600/G650/G700/G800 (photo-fitted to OO-WEG `g700_1.jpg` & N5456W `g600_1.jpg`):
-    // Ultra-sleek near-continuous radome-to-windshield contour (`tipY=0.788*H`), single C1-smooth low forehead sweeping past L1 (`1.26*nl`),
-    // flat belly ahead of forward-mounted nose gear (`0.56*nl`), and iconic 2-pane Symmetry cockpit with `/` A-pillar & `/` swept-back chevron aft edge!
-    const tipY = crownY + H * 0.788;
-    const ws0x = ox + nl * 0.450, ws0y = crownY + H * 0.395;
-    const ws1x = ox + nl * 0.665, ws1y = crownY + H * 0.175;
-    const crownEndX = ox + nl * 1.26;
-    // Exact windshield slope dy/du = (0.175 - 0.395) / (0.665 - 0.450) = -1.0233 -> C1 handle du1=0.145 => P1=(0.810, 0.0266)
+    // Modern Gulfstream G500/G600/G650/G700/G800 (photo-fitted to deskewed white G700 `g700_2.jpg`, OO-WEG `g700_1.jpg` & N5456W `g600_1.jpg`):
+    // Ultra-sleek continuous radome-to-windshield contour (`tipY=0.695*H`), low athletic C1-smooth forehead reaching full crown by `1.03*nl`,
+    // flat belly ahead of forward-mounted nose gear (`0.58*nl`), and iconic high-set 2-pane Symmetry cockpit (`0.148..0.308*H`)
+    // whose front edge runs strictly parallel to the outer windshield with uniform frame margin, `/` A-pillar & `/` swept-back chevron aft edge!
+    const tipY = crownY + H * 0.695;
+    const ws0x = ox + nl * 0.415, ws0y = crownY + H * 0.326;
+    const ws1x = ox + nl * 0.605, ws1y = crownY + H * 0.122;
+    const crownEndX = ox + nl * 1.03;
+    // Exact windshield slope dy/du = (0.122 - 0.326) / (0.605 - 0.415) = -1.0737 -> C1 handle du1=0.095 => P1=(0.700, 0.0200)
     noseUpper = `M ${ox.toFixed(1)} ${tipY.toFixed(1)} ` +
-      `C ${ox.toFixed(1)} ${(tipY - H * 0.056).toFixed(1)}, ${(ox + nl * 0.165).toFixed(1)} ${(crownY + H * 0.614).toFixed(1)}, ${(ws0x - nl * 0.028).toFixed(1)} ${(ws0y + H * 0.024).toFixed(1)} ` +
-      `Q ${ws0x.toFixed(1)} ${ws0y.toFixed(1)}, ${(ws0x + nl * 0.024).toFixed(1)} ${(ws0y - H * 0.025).toFixed(1)} ` +
+      `C ${ox.toFixed(1)} ${(tipY - H * 0.056).toFixed(1)}, ${(ox + nl * 0.145).toFixed(1)} ${(crownY + H * 0.505).toFixed(1)}, ${(ws0x - nl * 0.028).toFixed(1)} ${(ws0y + H * 0.024).toFixed(1)} ` +
+      `Q ${ws0x.toFixed(1)} ${ws0y.toFixed(1)}, ${(ws0x + nl * 0.020).toFixed(1)} ${(ws0y - H * 0.021).toFixed(1)} ` +
       `L ${ws1x.toFixed(1)} ${ws1y.toFixed(1)} ` +
-      `C ${(ox + nl * 0.810).toFixed(1)} ${(crownY + H * 0.027).toFixed(1)}, ${(ox + nl * 1.020).toFixed(1)} ${crownY.toFixed(1)}, ${crownEndX.toFixed(1)} ${crownY.toFixed(1)}`;
-    // Crisp lower chin reaching dead-flat horizontal belly right at the nose gear station (`0.56*nl`)
-    const cx0 = ox + nl * 0.56, cy0 = bellyY;
+      `C ${(ox + nl * 0.700).toFixed(1)} ${(crownY + H * 0.020).toFixed(1)}, ${(ox + nl * 0.840).toFixed(1)} ${crownY.toFixed(1)}, ${crownEndX.toFixed(1)} ${crownY.toFixed(1)}`;
+    // Crisp lower chin reaching dead-flat horizontal belly right at the nose gear station (`0.58*nl`)
+    const cx0 = ox + nl * 0.58, cy0 = bellyY;
     const c1x = ox + nl * 0.21, c1y = bellyY;
-    const c2x = ox, c2y = tipY + H * 0.056;
+    const c2x = ox, c2y = tipY + H * 0.058;
     chinBez = { x0: cx0, y0: cy0, x1: c1x, y1: c1y, x2: c2x, y2: c2y, x3: ox, y3: tipY };
     noseLower = `L ${cx0.toFixed(1)} ${cy0.toFixed(1)} ` +
       `C ${c1x.toFixed(1)} ${c1y.toFixed(1)}, ${c2x.toFixed(1)} ${c2y.toFixed(1)}, ${ox.toFixed(1)} ${tipY.toFixed(1)} Z`;
 
     const glassCol = f;
-    // Pane 1: sleek curved raked front windshield (`0.448..0.648*nl`, `0.250..0.440*H`)
-    const p1 = `M ${(ox + nl * 0.448).toFixed(1)} ${(crownY + H * 0.440).toFixed(1)} ` +
-      `L ${(ox + nl * 0.580).toFixed(1)} ${(crownY + H * 0.250).toFixed(1)} ` +
-      `L ${(ox + nl * 0.648).toFixed(1)} ${(crownY + H * 0.250).toFixed(1)} ` +
-      `L ${(ox + nl * 0.560).toFixed(1)} ${(crownY + H * 0.440).toFixed(1)} Z`;
+    // Pane 1: sleek curved raked front windshield strictly parallel to outer windshield slope (-1.0737), uniform frame inset (`0.148..0.308*H`)
+    const p1 = `M ${(ox + nl * 0.449).toFixed(1)} ${(crownY + H * 0.308).toFixed(1)} ` +
+      `L ${(ox + nl * 0.598).toFixed(1)} ${(crownY + H * 0.148).toFixed(1)} ` +
+      `L ${(ox + nl * 0.674).toFixed(1)} ${(crownY + H * 0.148).toFixed(1)} ` +
+      `L ${(ox + nl * 0.580).toFixed(1)} ${(crownY + H * 0.308).toFixed(1)} Z`;
     // Pane 2: iconic Gulfstream GVI/GVII/GVIII swept-back chevron side window (horizontal top & bottom, `/` aft edge!)
-    const p2 = `M ${(ox + nl * 0.592).toFixed(1)} ${(crownY + H * 0.440).toFixed(1)} ` +
-      `L ${(ox + nl * 0.680).toFixed(1)} ${(crownY + H * 0.250).toFixed(1)} ` +
-      `L ${(ox + nl * 0.858).toFixed(1)} ${(crownY + H * 0.250).toFixed(1)} ` +
-      `Q ${(ox + nl * 0.870).toFixed(1)} ${(crownY + H * 0.250).toFixed(1)}, ${(ox + nl * 0.862).toFixed(1)} ${(crownY + H * 0.268).toFixed(1)} ` +
-      `L ${(ox + nl * 0.782).toFixed(1)} ${(crownY + H * 0.422).toFixed(1)} ` +
-      `Q ${(ox + nl * 0.772).toFixed(1)} ${(crownY + H * 0.440).toFixed(1)}, ${(ox + nl * 0.752).toFixed(1)} ${(crownY + H * 0.440).toFixed(1)} Z`;
+    const p2 = `M ${(ox + nl * 0.610).toFixed(1)} ${(crownY + H * 0.308).toFixed(1)} ` +
+      `L ${(ox + nl * 0.704).toFixed(1)} ${(crownY + H * 0.148).toFixed(1)} ` +
+      `L ${(ox + nl * 0.864).toFixed(1)} ${(crownY + H * 0.148).toFixed(1)} ` +
+      `Q ${(ox + nl * 0.876).toFixed(1)} ${(crownY + H * 0.148).toFixed(1)}, ${(ox + nl * 0.868).toFixed(1)} ${(crownY + H * 0.164).toFixed(1)} ` +
+      `L ${(ox + nl * 0.794).toFixed(1)} ${(crownY + H * 0.292).toFixed(1)} ` +
+      `Q ${(ox + nl * 0.784).toFixed(1)} ${(crownY + H * 0.308).toFixed(1)}, ${(ox + nl * 0.766).toFixed(1)} ${(crownY + H * 0.308).toFixed(1)} Z`;
     cockpit =
       `<path d="${p1}" fill="${glassCol}" stroke="${st}" stroke-width="0.62" stroke-linejoin="round"/>` +
       `<path d="${p2}" fill="${glassCol}" stroke="${st}" stroke-width="0.62" stroke-linejoin="round"/>`;
-    details = radomeSeam(0.24, 0.555, 0.945);
+    details = radomeSeam(0.24, 0.475, 0.905);
   }
 
   else if (p === 'falcon_900' || p === 'falcon_8x') {
