@@ -370,15 +370,49 @@ function buildSideFuselageAndNose(ac, ox, crownY, s, theme, winCY) {
   }
 
   else if (p === 'falcon_6x') {
-    // Dassault Falcon 6X / 60X / 75X (`falcon_6x.jpeg` & `df9808` Falcon 60X)
-    const sn = buildVisorNose(0.705, 0.048, 0.37, 0.372, 0.59, 0.110, 0.88, 0.44, 0.36, 0.046);
-    noseUpper = sn.upper;
-    noseLower = buildChin(sn.tipY, 0.052, 0.63, 0.46);
-    cockpit = buildFlushCockpit(0.37, 0.372, 0.59, 0.110, 0.152, 0.326, 0.82, 0.016, [
-      { t: 0.57, b: 0.52 },
-      { t: 0.69, b: 0.68 }
-    ]);
-    details = radomeSeam(0.22, 0.50, 0.89);
+    // Dassault Falcon 6X / 60X / 75X (pixel-fitted to FlightGlobal GA 3-view `falcon_6x.jpeg`):
+    // Balanced parabolic bullet radome (`tipY=0.695*H`), flat raked windshield (`0.455..0.640*nl`),
+    // single C1-smooth Dassault forehead arching cleanly past L1 (`1.22*nl`, ZERO brow knuckle!),
+    // C1 lower chin reaching flat belly at nose gear (`0.84*nl`), and authentic 3-pane Falcon 6X cockpit (`0.220..0.372*H`)!
+    const tipY = crownY + H * 0.695;
+    const ws0x = ox + nl * 0.455, ws0y = crownY + H * 0.365;
+    const ws1x = ox + nl * 0.640, ws1y = crownY + H * 0.175;
+    const crownEndX = ox + nl * 1.22;
+    // Exact windshield slope dy/du = (0.175 - 0.365) / (0.640 - 0.455) = -1.0270 -> C1 handle du1=0.110 => P1=(0.750, 0.0620)
+    noseUpper = `M ${ox.toFixed(1)} ${tipY.toFixed(1)} ` +
+      `C ${ox.toFixed(1)} ${(tipY - H * 0.068).toFixed(1)}, ${(ox + nl * 0.135).toFixed(1)} ${(crownY + H * 0.498).toFixed(1)}, ${(ws0x - nl * 0.028).toFixed(1)} ${(ws0y + H * 0.015).toFixed(1)} ` +
+      `Q ${ws0x.toFixed(1)} ${ws0y.toFixed(1)}, ${(ws0x + nl * 0.022).toFixed(1)} ${(ws0y - H * 0.023).toFixed(1)} ` +
+      `L ${ws1x.toFixed(1)} ${ws1y.toFixed(1)} ` +
+      `C ${(ox + nl * 0.750).toFixed(1)} ${(crownY + H * 0.062).toFixed(1)}, ${(ox + nl * 0.960).toFixed(1)} ${crownY.toFixed(1)}, ${crownEndX.toFixed(1)} ${crownY.toFixed(1)}`;
+    // C1 lower chin sweeping smoothly from nose gear station (`0.84*nl`) to parabolic bullet tip
+    const cx0 = ox + nl * 0.84, cy0 = bellyY;
+    const c1x = ox + nl * 0.32, c1y = bellyY;
+    const c2x = ox, c2y = tipY + H * 0.072;
+    chinBez = { x0: cx0, y0: cy0, x1: c1x, y1: c1y, x2: c2x, y2: c2y, x3: ox, y3: tipY };
+    noseLower = `L ${cx0.toFixed(1)} ${cy0.toFixed(1)} ` +
+      `C ${c1x.toFixed(1)} ${c1y.toFixed(1)}, ${c2x.toFixed(1)} ${c2y.toFixed(1)}, ${ox.toFixed(1)} ${tipY.toFixed(1)} Z`;
+
+    const glassCol = f;
+    // Authentic Dassault Falcon 6X 3-pane side flight deck (`0.220..0.372*H`, Pane 1 strictly parallel to outer windshield slope -1.027!)
+    const p1 = `M ${(ox + nl * 0.470).toFixed(1)} ${(crownY + H * 0.372).toFixed(1)} ` +
+      `L ${(ox + nl * 0.618).toFixed(1)} ${(crownY + H * 0.220).toFixed(1)} ` +
+      `L ${(ox + nl * 0.668).toFixed(1)} ${(crownY + H * 0.220).toFixed(1)} ` +
+      `L ${(ox + nl * 0.568).toFixed(1)} ${(crownY + H * 0.372).toFixed(1)} Z`;
+    const p2 = `M ${(ox + nl * 0.592).toFixed(1)} ${(crownY + H * 0.372).toFixed(1)} ` +
+      `L ${(ox + nl * 0.692).toFixed(1)} ${(crownY + H * 0.220).toFixed(1)} ` +
+      `L ${(ox + nl * 0.764).toFixed(1)} ${(crownY + H * 0.220).toFixed(1)} ` +
+      `L ${(ox + nl * 0.696).toFixed(1)} ${(crownY + H * 0.372).toFixed(1)} Z`;
+    const p3 = `M ${(ox + nl * 0.720).toFixed(1)} ${(crownY + H * 0.372).toFixed(1)} ` +
+      `L ${(ox + nl * 0.788).toFixed(1)} ${(crownY + H * 0.220).toFixed(1)} ` +
+      `L ${(ox + nl * 0.858).toFixed(1)} ${(crownY + H * 0.220).toFixed(1)} ` +
+      `Q ${(ox + nl * 0.878).toFixed(1)} ${(crownY + H * 0.220).toFixed(1)}, ${(ox + nl * 0.878).toFixed(1)} ${(crownY + H * 0.246).toFixed(1)} ` +
+      `L ${(ox + nl * 0.878).toFixed(1)} ${(crownY + H * 0.348).toFixed(1)} ` +
+      `Q ${(ox + nl * 0.878).toFixed(1)} ${(crownY + H * 0.372).toFixed(1)}, ${(ox + nl * 0.858).toFixed(1)} ${(crownY + H * 0.372).toFixed(1)} Z`;
+    cockpit =
+      `<path d="${p1}" fill="${glassCol}" stroke="${st}" stroke-width="0.62" stroke-linejoin="round"/>` +
+      `<path d="${p2}" fill="${glassCol}" stroke="${st}" stroke-width="0.62" stroke-linejoin="round"/>` +
+      `<path d="${p3}" fill="${glassCol}" stroke="${st}" stroke-width="0.62" stroke-linejoin="round"/>`;
+    details = radomeSeam(0.24, 0.485, 0.880);
   }
 
   else if (p === 'falcon_10x') {
