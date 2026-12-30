@@ -63,9 +63,9 @@ function buildSideFuselageAndNose(ac, ox, crownY, s, theme, winCY) {
     // Dornier 328JET (`do328jet_1.jpg`, `do328jet_2.jpg`): long slender pointed tailcone bullet protruding well past rudder!
     apuFrac = 0.35; apuHalfFrac = 0.032; upperDropStart = 0.40; bellyExtMult = 0.42; boatFullness = 0.12; roundBullet = true;
   } else if (p === 'boeing_737') {
-    // On Boeing 737 (`zoom_tail_736.png`), upper fuselage spine stays nearly straight across the vertical fin base
-    // (`top ~ 0.078*H` hidden behind horizontal stab root -> `bot ~ 0.305*H` blunt chisel corner at `fusTipX - 1.45 ft`)!
-    apuFrac = 0.192; apuHalfFrac = 0.114; upperDropStart = 0.46; bellyExtMult = 0.56; boatFullness = 0.225; roundBullet = false;
+    // On Boeing 737 (`grid_tail_ref.png`), upper spine stays nearly straight (`top ~ 0.078*H` behind horizontal stab root)
+    // and lower belly sweeps smoothly along the exact fitted convex arc (`x=58..96.2'`, max err < 0.007*H) into a softly rounded APU chin at `0.375*H`!
+    apuFrac = 0.226; apuHalfFrac = 0.148; upperDropStart = 0.46; bellyExtMult = 0.70; boatFullness = 0.235; roundBullet = false;
   } else if (p === 'airbus_a320') {
     apuFrac = 0.205; apuHalfFrac = 0.056; upperDropStart = 0.56; bellyExtMult = 0.52; boatFullness = 0.075; roundBullet = false;
   } else if (p === 'a220') {
@@ -88,19 +88,19 @@ function buildSideFuselageAndNose(ac, ox, crownY, s, theme, winCY) {
   const mullOp = isLightSurface ? '0.96' : '0.86';
   const mullW = Math.max(0.85, Math.min(1.65, 0.16 * s)).toFixed(2);
 
-  // Upper tailcone spine + rounded bullet cap (on bizjets/T-tails) or solid blunt forward-slanted Boeing 737 APU chisel face + full convex boat-tail lower sweep!
+  // Upper tailcone spine + rounded bullet cap (on bizjets/T-tails) or smooth rounded-chin Boeing 737 APU tailcone + fitted convex boat-tail sweep!
   const is737Tail = p === 'boeing_737';
   const tipTopX = roundBullet ? (fusTipX - apuHalfH * 0.90) : fusTipX;
-  const tipBotX = is737Tail ? (fusTipX - 1.45 * s) : tipTopX;
+  const tipBotX = is737Tail ? (fusTipX - 1.80 * s) : tipTopX;
   const tipCapSeg = roundBullet
     ? `C ${(fusTipX + apuHalfH * 0.32).toFixed(1)} ${(apuMidY - apuHalfH * 0.48).toFixed(1)}, ${(fusTipX + apuHalfH * 0.32).toFixed(1)} ${(apuMidY + apuHalfH * 0.48).toFixed(1)}, ${tipTopX.toFixed(1)} ${(apuMidY + apuHalfH).toFixed(1)}`
     : (is737Tail
-      ? `L ${(tipBotX + 0.32 * s).toFixed(1)} ${(apuMidY + apuHalfH - 0.38 * s).toFixed(1)} Q ${(tipBotX + 0.18 * s).toFixed(1)} ${(apuMidY + apuHalfH).toFixed(1)}, ${tipBotX.toFixed(1)} ${(apuMidY + apuHalfH + 0.08 * s).toFixed(1)}`
+      ? `C ${(fusTipX - 0.12 * s).toFixed(1)} ${(apuMidY + apuHalfH * 0.38).toFixed(1)}, ${(tipBotX + 0.95 * s).toFixed(1)} ${(apuMidY + apuHalfH - 0.18 * s).toFixed(1)}, ${tipBotX.toFixed(1)} ${(apuMidY + apuHalfH).toFixed(1)}`
       : `L ${tipBotX.toFixed(1)} ${(apuMidY + apuHalfH).toFixed(1)}`);
 
-  const lowCtrl1X = tipBotX - bellySpan * (is737Tail ? 0.28 : 0.22);
+  const lowCtrl1X = tipBotX - bellySpan * (is737Tail ? 0.22 : 0.22);
   const lowCtrl1Y = Math.min(bellyY, apuMidY + apuHalfH + H * boatFullness);
-  const lowCtrl2X = bellySweepX + bellySpan * (is737Tail ? 0.44 : 0.36);
+  const lowCtrl2X = bellySweepX + bellySpan * (is737Tail ? 0.29 : 0.36);
   const tailAndBellyBack = [
     `L ${(tailStartX + tl * upperDropStart).toFixed(1)} ${crownY.toFixed(1)}`,
     `C ${(tailStartX + tl * (upperDropStart + (1 - upperDropStart) * 0.45)).toFixed(1)} ${(crownY + (apuMidY - apuHalfH - crownY) * (is737Tail ? 0.28 : 0.22)).toFixed(1)}, ${(tipTopX - tl * 0.08).toFixed(1)} ${(apuMidY - apuHalfH - H * (is737Tail ? 0.01 : 0.02)).toFixed(1)}, ${tipTopX.toFixed(1)} ${(apuMidY - apuHalfH).toFixed(1)}`,
@@ -360,23 +360,25 @@ function buildSideFuselageAndNose(ac, ox, crownY, s, theme, winCY) {
       `C ${c1x.toFixed(1)} ${c1y.toFixed(1)}, ${c2x.toFixed(1)} ${c2y.toFixed(1)}, ${cxMid.toFixed(1)} ${cyMid.toFixed(1)} ` +
       `C ${c3x.toFixed(1)} ${c3y.toFixed(1)}, ${c4x.toFixed(1)} ${c4y.toFixed(1)}, ${ox.toFixed(1)} ${tipY.toFixed(1)} Z`;
 
-    // Authentic Boeing 737 3-pane side flight-deck glazing (`zoom_nose_736.png` TOP & MID):
-    // Cleanly inset inside the smoothed windshield contour so Pane 1 never crowds the outer black nose stroke!
+    // Boeing 737-600 3-pane side flight-deck glazing traced directly off 600% grids (`grid_cockpit_ref.png` & `grid_cockpit_bp.png`):
+    // - Pane 1: wide skewed front windshield hugging the nose windshield slope with a DEAD-HORIZONTAL bottom sill (`0.382*H`)!
+    // - Pane 2: downward-sloping center sliding window to the iconic Boeing V-point (`0.412*H`), flat horizontal top (`0.298*H`)!
+    // - Pane 3: sleek upward-tapering aft window (`0.410*H -> 0.366*H`) with crisp rounded rear corners (`0.558*nl`)!
     const glassCol = f;
-    const pane1 = `M ${(ox + nl * 0.348).toFixed(1)} ${(crownY + H * 0.328).toFixed(1)} ` +
-      `L ${(ox + nl * 0.408).toFixed(1)} ${(crownY + H * 0.264).toFixed(1)} ` +
-      `L ${(ox + nl * 0.442).toFixed(1)} ${(crownY + H * 0.264).toFixed(1)} ` +
-      `L ${(ox + nl * 0.392).toFixed(1)} ${(crownY + H * 0.336).toFixed(1)} Z`;
-    const pane2 = `M ${(ox + nl * 0.410).toFixed(1)} ${(crownY + H * 0.339).toFixed(1)} ` +
-      `L ${(ox + nl * 0.460).toFixed(1)} ${(crownY + H * 0.264).toFixed(1)} ` +
-      `L ${(ox + nl * 0.530).toFixed(1)} ${(crownY + H * 0.266).toFixed(1)} ` +
-      `L ${(ox + nl * 0.488).toFixed(1)} ${(crownY + H * 0.374).toFixed(1)} Z`;
-    const pane3 = `M ${(ox + nl * 0.506).toFixed(1)} ${(crownY + H * 0.372).toFixed(1)} ` +
-      `L ${(ox + nl * 0.546).toFixed(1)} ${(crownY + H * 0.266).toFixed(1)} ` +
-      `L ${(ox + nl * 0.606).toFixed(1)} ${(crownY + H * 0.270).toFixed(1)} ` +
-      `Q ${(ox + nl * 0.620).toFixed(1)} ${(crownY + H * 0.272).toFixed(1)}, ${(ox + nl * 0.620).toFixed(1)} ${(crownY + H * 0.292).toFixed(1)} ` +
-      `L ${(ox + nl * 0.620).toFixed(1)} ${(crownY + H * 0.318).toFixed(1)} ` +
-      `Q ${(ox + nl * 0.620).toFixed(1)} ${(crownY + H * 0.330).toFixed(1)}, ${(ox + nl * 0.604).toFixed(1)} ${(crownY + H * 0.337).toFixed(1)} Z`;
+    const pane1 = `M ${(ox + nl * 0.272).toFixed(1)} ${(crownY + H * 0.382).toFixed(1)} ` +
+      `L ${(ox + nl * 0.334).toFixed(1)} ${(crownY + H * 0.298).toFixed(1)} ` +
+      `L ${(ox + nl * 0.386).toFixed(1)} ${(crownY + H * 0.298).toFixed(1)} ` +
+      `L ${(ox + nl * 0.340).toFixed(1)} ${(crownY + H * 0.382).toFixed(1)} Z`;
+    const pane2 = `M ${(ox + nl * 0.358).toFixed(1)} ${(crownY + H * 0.385).toFixed(1)} ` +
+      `L ${(ox + nl * 0.404).toFixed(1)} ${(crownY + H * 0.298).toFixed(1)} ` +
+      `L ${(ox + nl * 0.468).toFixed(1)} ${(crownY + H * 0.298).toFixed(1)} ` +
+      `L ${(ox + nl * 0.432).toFixed(1)} ${(crownY + H * 0.412).toFixed(1)} Z`;
+    const pane3 = `M ${(ox + nl * 0.450).toFixed(1)} ${(crownY + H * 0.410).toFixed(1)} ` +
+      `L ${(ox + nl * 0.486).toFixed(1)} ${(crownY + H * 0.298).toFixed(1)} ` +
+      `L ${(ox + nl * 0.544).toFixed(1)} ${(crownY + H * 0.298).toFixed(1)} ` +
+      `Q ${(ox + nl * 0.558).toFixed(1)} ${(crownY + H * 0.298).toFixed(1)}, ${(ox + nl * 0.558).toFixed(1)} ${(crownY + H * 0.314).toFixed(1)} ` +
+      `L ${(ox + nl * 0.558).toFixed(1)} ${(crownY + H * 0.352).toFixed(1)} ` +
+      `Q ${(ox + nl * 0.558).toFixed(1)} ${(crownY + H * 0.365).toFixed(1)}, ${(ox + nl * 0.542).toFixed(1)} ${(crownY + H * 0.371).toFixed(1)} Z`;
     cockpit =
       `<path d="${pane1}" fill="${glassCol}" stroke="${st}" stroke-width="0.62" stroke-linejoin="round"/>` +
       `<path d="${pane2}" fill="${glassCol}" stroke="${st}" stroke-width="0.62" stroke-linejoin="round"/>` +

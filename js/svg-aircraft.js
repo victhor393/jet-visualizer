@@ -112,10 +112,10 @@ function drawSideAircraft(ac, datumX, groundY, s, theme, opts = {}) {
   out += `<path d="${fuse.d}" fill="${fillCol}" stroke="${strokeCol}" stroke-width="${isGhost ? 1.65 : 1.35}" ${isGhost ? 'stroke-dasharray="5,3"' : ''}/>`;
   if (!isGhost && !fuse.roundBullet && ac.tailType === 'conventional') {
     if (p === 'boeing_737') {
-      // Recessed Boeing 737 APU exhaust port tucked flush inside the lower-aft blunt chisel face (`zoom_tail_736.png`)
-      const exTopX = fusTipX - 0.62 * s, exTopY = fuse.tailTipY + H * 0.028;
-      const exBotX = fusTipX - 1.20 * s, exBotY = fuse.tailTipY + H * 0.102;
-      out += `<path d="M ${exTopX.toFixed(1)} ${exTopY.toFixed(1)} L ${(exTopX + 0.14 * s).toFixed(1)} ${(exTopY + 0.06 * s).toFixed(1)} L ${(exBotX + 0.14 * s).toFixed(1)} ${(exBotY + 0.04 * s).toFixed(1)} L ${exBotX.toFixed(1)} ${exBotY.toFixed(1)} Z" fill="${theme.winFill}" fill-opacity="0.78" stroke="${strokeCol}" stroke-width="0.65"/>`;
+      // Recessed oval Boeing 737 APU exhaust port clipped strictly flush inside the softly rounded lower-aft tailcone (`grid_tail_ref.png`)
+      const apuCX = fusTipX - 0.84 * s;
+      const apuCY = fuse.tailTipY + H * 0.088;
+      out += `<g clip-path="url(#${clipId})"><ellipse cx="${apuCX.toFixed(1)}" cy="${apuCY.toFixed(1)}" rx="${(0.28 * s).toFixed(1)}" ry="${(0.64 * s).toFixed(1)}" transform="rotate(28, ${apuCX.toFixed(1)}, ${apuCY.toFixed(1)})" fill="${theme.winFill}" fill-opacity="0.78" stroke="${strokeCol}" stroke-width="0.65"/></g>`;
     } else {
       const apuR = H * 0.038;
       const apuL = 0.72 * s;
