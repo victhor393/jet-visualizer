@@ -685,7 +685,7 @@ const FLEET = [
   },
   {
     id: 'E170', name: 'Embraer E170', family: 'benchmark', eis: 2004, isVip: false, isUnderwing: true, raisedFloor: false,
-    len: 98.1, tailOverhang: 2.2, span: 85.3, fusH: 11.00, fusW: 9.90, gearH: 4.2, finAboveCrown: 16.7,
+    len: 98.1, tailOverhang: 2.2, span: 85.3, fusH: 11.00, fusW: 9.90, gearH: 4.2, finAboveCrown: 17.1,
     noseProfile: 'ejet', noseLen: 14.8, tailLen: 22.0, tailType: 'conventional', finRoot: 16.0, finTip: 5.0, finSweep: 36, hStabSpan: 32.8,
     winStyle: 'airliner_lg', l1X: 17.8, startX: 22, pitch: 2.48, doorW: 2.60, chain: 'L1,' + repW(8) + ',E,' + repW(12) + ',L2',
     wingCenter: 42.5, wingRootChord: 17.2, wingTipChord: 4.0, wingSweep: 23.5, wingtips: 'winglet', wArea: 783,
@@ -721,7 +721,7 @@ const FLEET = [
   },
   {
     id: 'E190E1', name: 'Embraer E190-E1', family: 'benchmark', eis: 2005, isVip: false, isUnderwing: true, raisedFloor: false,
-    len: 118.9, tailOverhang: 2.3, span: 94.2, fusH: 11.00, fusW: 9.90, gearH: 4.6, finAboveCrown: 18.9,
+    len: 118.9, tailOverhang: 2.3, span: 94.2, fusH: 11.00, fusW: 9.90, gearH: 4.6, finAboveCrown: 19.1,
     noseProfile: 'ejet', noseLen: 15.0, tailLen: 24.0, tailType: 'conventional', finRoot: 17.2, finTip: 5.3, finSweep: 36, hStabSpan: 34.5,
     winStyle: 'airliner_lg', l1X: 18.4, startX: 23, pitch: 2.38, doorW: 2.65, chain: 'L1,' + repW(12) + ',E,E,' + repW(15) + ',L2',
     wingCenter: 52.5, wingRootChord: 18.8, wingTipChord: 4.0, wingSweep: 24, wingtips: 'winglet', wArea: 996,
@@ -733,7 +733,7 @@ const FLEET = [
   },
   {
     id: 'E190E2', name: 'Embraer E190-E2', family: 'benchmark', eis: 2018, isVip: false, isUnderwing: true, raisedFloor: false,
-    len: 118.9, tailOverhang: 2.3, span: 110.6, fusH: 11.00, fusW: 9.90, gearH: 5.1, finAboveCrown: 19.2,
+    len: 118.9, tailOverhang: 2.3, span: 110.6, fusH: 11.00, fusW: 9.90, gearH: 5.1, finAboveCrown: 19.8,
     noseProfile: 'ejet', noseLen: 15.2, tailLen: 24.5, tailType: 'conventional', finRoot: 17.6, finTip: 5.4, finSweep: 36, hStabSpan: 35.0,
     winStyle: 'airliner_lg', l1X: 18.8, startX: 23.4, pitch: 2.38, doorW: 2.65, chain: 'L1,' + repW(12) + ',E,E,' + repW(15) + ',L2',
     wingCenter: 52.5, wingRootChord: 19.5, wingTipChord: 3.6, wingSweep: 26, wingtips: 'raked', wArea: 1109,
@@ -817,7 +817,7 @@ const FLEET = [
   },
   {
     id: 'E195E2', name: 'Embraer E195-E2', family: 'benchmark', eis: 2019, isVip: false, isUnderwing: true, raisedFloor: false,
-    len: 136.2, tailOverhang: 2.3, span: 115.2, fusH: 11.00, fusW: 9.90, gearH: 5.1, finAboveCrown: 19.3,
+    len: 136.2, tailOverhang: 2.3, span: 115.2, fusH: 11.00, fusW: 9.90, gearH: 5.1, finAboveCrown: 19.7,
     noseProfile: 'ejet', noseLen: 15.2, tailLen: 25.5, tailType: 'conventional', finRoot: 17.6, finTip: 5.4, finSweep: 36, hStabSpan: 35.0,
     winStyle: 'airliner_lg', l1X: 18.8, startX: 23.4, pitch: 2.38, doorW: 2.65, chain: 'L1,' + repW(15) + ',E,E,' + repW(18) + ',L2',
     wingCenter: 61, wingRootChord: 19.5, wingTipChord: 3.6, wingSweep: 26, wingtips: 'raked', wArea: 1109,

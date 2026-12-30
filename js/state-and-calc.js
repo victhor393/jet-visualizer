@@ -862,10 +862,17 @@ function getUnderwingNacGeom(ac, spanFrac = 0.30) {
   const dOut = Math.max(0, d - halfW * 0.72);
   const wingRiseFt = ac.fusH * 0.24 + Math.tan((4.8 * Math.PI) / 180) * dOut;
   // 737NG CFM56-7B has a flattened lower cowl (~94% vertical-to-horizontal ratio) slung forward with ~1.8 ft ground clearance!
+  // Embraer E-Jet E1 (CF34-8E/10E) sits cleanly beneath the low double-bubble wing (`0.255*H`, ~1.5 ft clearance); E2 GTF sits close-coupled with ~1.55 ft clearance!
   const nacVertFt = ac.id === 'B736' ? ac.nacOD * 0.94 : ac.nacOD;
+  const isEJet = ac.noseProfile === 'ejet' || ac.noseProfile === 'e195_e2';
+  const isE2 = isEJet && ac.wingtips === 'raked';
   const nacTopAboveBellyFt = ac.id === 'B736'
     ? ac.fusH * 0.305
-    : (wingRiseFt + (ac.id === 'A318' ? 0.02 : 0.08) * nacVertFt);
+    : (isE2
+      ? Math.max(ac.fusH * 0.24, nacVertFt - (ac.gearH - 1.55))
+      : (isEJet
+        ? ac.fusH * 0.255
+        : (wingRiseFt + (ac.id === 'A318' ? 0.02 : 0.08) * nacVertFt)));
   return { d, dOut, wingRiseFt, nacVertFt, nacTopAboveBellyFt };
 }
 
