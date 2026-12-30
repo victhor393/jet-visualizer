@@ -41,7 +41,8 @@ function buildSideFuselageAndNose(ac, ox, crownY, s, theme, winCY) {
   } else if (p === 'gulf_g280') {
     apuFrac = 0.355; apuHalfFrac = 0.050; upperDropStart = 0.34; bellyExtMult = 0.44; boatFullness = 0.14;
   } else if (p === 'gulf_g7' || p === 'gulf_g8') {
-    apuFrac = 0.395; apuHalfFrac = 0.032; upperDropStart = 0.32; bellyExtMult = 0.48; boatFullness = 0.125;
+    // Modern Gulfstream G500/G600/G700/G800 (`OO-WEG` g700_1.jpg, `N5456W` g600_1.jpg): sleek higher-set canted APU tailcone!
+    apuFrac = 0.305; apuHalfFrac = 0.056; upperDropStart = 0.34; bellyExtMult = 0.44; boatFullness = 0.145; roundBullet = false;
   } else if (p.startsWith('gulf_')) {
     apuFrac = 0.390; apuHalfFrac = 0.036; upperDropStart = 0.32; bellyExtMult = 0.46; boatFullness = 0.13;
   } else if (p === 'falcon_10x') {
@@ -90,13 +91,16 @@ function buildSideFuselageAndNose(ac, ox, crownY, s, theme, winCY) {
 
   // Upper tailcone spine + rounded bullet cap (on bizjets/T-tails) or smooth rounded-chin Boeing 737 APU tailcone + fitted convex boat-tail sweep!
   const is737Tail = p === 'boeing_737';
+  const isModernGulfTail = p === 'gulf_g7' || p === 'gulf_g8';
   const tipTopX = roundBullet ? (fusTipX - apuHalfH * 0.90) : fusTipX;
-  const tipBotX = is737Tail ? (fusTipX - 1.80 * s) : tipTopX;
+  const tipBotX = is737Tail ? (fusTipX - 1.80 * s) : (isModernGulfTail ? (fusTipX - 0.55 * s) : tipTopX);
   const tipCapSeg = roundBullet
     ? `C ${(fusTipX + apuHalfH * 0.32).toFixed(1)} ${(apuMidY - apuHalfH * 0.48).toFixed(1)}, ${(fusTipX + apuHalfH * 0.32).toFixed(1)} ${(apuMidY + apuHalfH * 0.48).toFixed(1)}, ${tipTopX.toFixed(1)} ${(apuMidY + apuHalfH).toFixed(1)}`
     : (is737Tail
       ? `C ${(fusTipX - 0.12 * s).toFixed(1)} ${(apuMidY + apuHalfH * 0.38).toFixed(1)}, ${(tipBotX + 0.95 * s).toFixed(1)} ${(apuMidY + apuHalfH - 0.18 * s).toFixed(1)}, ${tipBotX.toFixed(1)} ${(apuMidY + apuHalfH).toFixed(1)}`
-      : `L ${tipBotX.toFixed(1)} ${(apuMidY + apuHalfH).toFixed(1)}`);
+      : (isModernGulfTail
+        ? `Q ${(fusTipX + 0.12 * s).toFixed(1)} ${(apuMidY + apuHalfH * 0.10).toFixed(1)}, ${tipBotX.toFixed(1)} ${(apuMidY + apuHalfH).toFixed(1)}`
+        : `L ${tipBotX.toFixed(1)} ${(apuMidY + apuHalfH).toFixed(1)}`));
 
   const lowCtrl1X = tipBotX - bellySpan * (is737Tail ? 0.22 : (isFalconTri ? 0.24 : 0.22));
   const lowCtrl1Y = Math.min(bellyY, apuMidY + apuHalfH + H * boatFullness);
@@ -253,21 +257,44 @@ function buildSideFuselageAndNose(ac, ox, crownY, s, theme, winCY) {
   }
 
   else if (p === 'gulf_g7' || p === 'gulf_g8') {
-    // Modern Gulfstream G500/G600/G650/G700/G800 (pixel-matched to OO-WEG `g700_1.jpg` & N5456W `g600_1.jpg`):
-    // Ultra-smooth continuous radome-to-windshield transition + signature Gulfstream "hawk-eye" swept-teardrop 2-pane cockpit glass!
-    const sn = buildVisorNose(0.74, 0.050, 0.37, 0.382, 0.62, 0.108, 0.92, 0.44, 0.35, 0.068);
-    noseUpper = sn.upper;
-    noseLower = buildChin(sn.tipY, 0.052, 0.62, 0.46);
-    cockpit = buildFlushCockpit(0.37, 0.382, 0.62, 0.108, 0.168, 0.362, 0.78, 0, [
-      { t: 0.56, b: 0.49 }
-    ], f, mull, (xBotF, xTopF, xEnd, yTop, ySill) =>
-      `M ${xBotF.toFixed(1)} ${ySill.toFixed(1)} ` +
-      `L ${xTopF.toFixed(1)} ${yTop.toFixed(1)} ` +
-      `L ${(xEnd - nl * 0.055).toFixed(1)} ${yTop.toFixed(1)} ` +
-      `Q ${(xEnd + nl * 0.012).toFixed(1)} ${(yTop + H * 0.015).toFixed(1)}, ${xEnd.toFixed(1)} ${(yTop + H * 0.048).toFixed(1)} ` +
-      `Q ${(ox + nl * 0.70).toFixed(1)} ${(ySill - H * 0.015).toFixed(1)}, ${(ox + nl * 0.58).toFixed(1)} ${ySill.toFixed(1)} Z`
-    );
-    details = radomeSeam(0.21, 0.52, 0.89);
+    // Modern Gulfstream G500/G600/G650/G700/G800 (photo-fitted to OO-WEG `g700_1.jpg` & N5456W `g600_1.jpg`):
+    // Ultra-sleek near-continuous radome-to-windshield contour (`tipY=0.788*H`), single C1-smooth low forehead sweeping past L1 (`1.26*nl`),
+    // flat belly ahead of forward-mounted nose gear (`0.56*nl`), and iconic 2-pane Symmetry cockpit with `/` A-pillar & `/` swept-back chevron aft edge!
+    const tipY = crownY + H * 0.788;
+    const ws0x = ox + nl * 0.450, ws0y = crownY + H * 0.395;
+    const ws1x = ox + nl * 0.665, ws1y = crownY + H * 0.175;
+    const crownEndX = ox + nl * 1.26;
+    // Exact windshield slope dy/du = (0.175 - 0.395) / (0.665 - 0.450) = -1.0233 -> C1 handle du1=0.145 => P1=(0.810, 0.0266)
+    noseUpper = `M ${ox.toFixed(1)} ${tipY.toFixed(1)} ` +
+      `C ${ox.toFixed(1)} ${(tipY - H * 0.056).toFixed(1)}, ${(ox + nl * 0.165).toFixed(1)} ${(crownY + H * 0.614).toFixed(1)}, ${(ws0x - nl * 0.028).toFixed(1)} ${(ws0y + H * 0.024).toFixed(1)} ` +
+      `Q ${ws0x.toFixed(1)} ${ws0y.toFixed(1)}, ${(ws0x + nl * 0.024).toFixed(1)} ${(ws0y - H * 0.025).toFixed(1)} ` +
+      `L ${ws1x.toFixed(1)} ${ws1y.toFixed(1)} ` +
+      `C ${(ox + nl * 0.810).toFixed(1)} ${(crownY + H * 0.027).toFixed(1)}, ${(ox + nl * 1.020).toFixed(1)} ${crownY.toFixed(1)}, ${crownEndX.toFixed(1)} ${crownY.toFixed(1)}`;
+    // Crisp lower chin reaching dead-flat horizontal belly right at the nose gear station (`0.56*nl`)
+    const cx0 = ox + nl * 0.56, cy0 = bellyY;
+    const c1x = ox + nl * 0.21, c1y = bellyY;
+    const c2x = ox, c2y = tipY + H * 0.056;
+    chinBez = { x0: cx0, y0: cy0, x1: c1x, y1: c1y, x2: c2x, y2: c2y, x3: ox, y3: tipY };
+    noseLower = `L ${cx0.toFixed(1)} ${cy0.toFixed(1)} ` +
+      `C ${c1x.toFixed(1)} ${c1y.toFixed(1)}, ${c2x.toFixed(1)} ${c2y.toFixed(1)}, ${ox.toFixed(1)} ${tipY.toFixed(1)} Z`;
+
+    const glassCol = f;
+    // Pane 1: sleek curved raked front windshield (`0.448..0.648*nl`, `0.250..0.440*H`)
+    const p1 = `M ${(ox + nl * 0.448).toFixed(1)} ${(crownY + H * 0.440).toFixed(1)} ` +
+      `L ${(ox + nl * 0.580).toFixed(1)} ${(crownY + H * 0.250).toFixed(1)} ` +
+      `L ${(ox + nl * 0.648).toFixed(1)} ${(crownY + H * 0.250).toFixed(1)} ` +
+      `L ${(ox + nl * 0.560).toFixed(1)} ${(crownY + H * 0.440).toFixed(1)} Z`;
+    // Pane 2: iconic Gulfstream GVI/GVII/GVIII swept-back chevron side window (horizontal top & bottom, `/` aft edge!)
+    const p2 = `M ${(ox + nl * 0.592).toFixed(1)} ${(crownY + H * 0.440).toFixed(1)} ` +
+      `L ${(ox + nl * 0.680).toFixed(1)} ${(crownY + H * 0.250).toFixed(1)} ` +
+      `L ${(ox + nl * 0.858).toFixed(1)} ${(crownY + H * 0.250).toFixed(1)} ` +
+      `Q ${(ox + nl * 0.870).toFixed(1)} ${(crownY + H * 0.250).toFixed(1)}, ${(ox + nl * 0.862).toFixed(1)} ${(crownY + H * 0.268).toFixed(1)} ` +
+      `L ${(ox + nl * 0.782).toFixed(1)} ${(crownY + H * 0.422).toFixed(1)} ` +
+      `Q ${(ox + nl * 0.772).toFixed(1)} ${(crownY + H * 0.440).toFixed(1)}, ${(ox + nl * 0.752).toFixed(1)} ${(crownY + H * 0.440).toFixed(1)} Z`;
+    cockpit =
+      `<path d="${p1}" fill="${glassCol}" stroke="${st}" stroke-width="0.62" stroke-linejoin="round"/>` +
+      `<path d="${p2}" fill="${glassCol}" stroke="${st}" stroke-width="0.62" stroke-linejoin="round"/>`;
+    details = radomeSeam(0.24, 0.555, 0.945);
   }
 
   else if (p === 'falcon_900' || p === 'falcon_8x') {
@@ -725,6 +752,7 @@ function buildSideEmpennage(ctx) {
 
   const is737 = p === 'boeing_737';
   const isGulf = p.startsWith('gulf_');
+  const isModernGulf = p === 'gulf_g7' || p === 'gulf_g8';
   const isFalcon = p.startsWith('falcon_');
   const isFalconTri = ac.tailType === 'trijet-cruciform';
   const isDC9 = p === 'douglas_dc9_717';
@@ -737,6 +765,7 @@ function buildSideEmpennage(ctx) {
   else if (p === 'fokker_70_100') dorsalExtFt = 11.2;
   else if (isERJ145) dorsalExtFt = 10.5;
   else if (p === 'dornier_328') dorsalExtFt = 9.5;
+  else if (isModernGulf) dorsalExtFt = 5.4;
   else if (isGulf) dorsalExtFt = 9.0;
   else if (isBAe) dorsalExtFt = 8.5;
   else if (isFalcon && !isFalconTri) dorsalExtFt = 8.5;
@@ -757,15 +786,23 @@ function buildSideEmpennage(ctx) {
 
   // Integrated forward-rounded T-tail bullet forehead cap (matched directly to g700_1, g600_1, g280_1, emb550_1, g550_1, Falcon 10X & CRJ700!)
   const isModernGulfOr280 = p === 'gulf_g7' || p === 'gulf_g8' || p === 'gulf_g280' || p === 'praetor';
-  const capH = (isERJ145 ? 1.45 : (isModernGulfOr280 ? 2.30 : 2.15)) * s;
+  const capH = (isModernGulf ? 2.60 : (isERJ145 ? 1.45 : (isModernGulfOr280 ? 2.30 : 2.15))) * s;
   const capBaseY = finTopY + capH;
   const capBaseX = rLeadX + effSweepDx * ((crownY - capBaseY) / Math.max(1, finH));
-  const bulletFwd = (isModernGulfOr280 ? 0.82 : (isGulf || p === 'falcon_10x' || isCRJ ? 0.55 : 0.22)) * s;
-  const tCapSeg = ac.tailType === 't-tail'
-    ? `L ${capBaseX.toFixed(1)} ${capBaseY.toFixed(1)} ` +
-      `C ${(capBaseX - bulletFwd).toFixed(1)} ${(finTopY + capH * 0.26).toFixed(1)}, ${(capBaseX - bulletFwd * 0.35).toFixed(1)} ${finTopY.toFixed(1)}, ${(tLeadX + 1.15 * s).toFixed(1)} ${finTopY.toFixed(1)} ` +
-      `L ${(tTrailX + (p === 'gulf_g280' ? 1.15 : 0.35) * s).toFixed(1)} ${(finTopY + 0.48 * s).toFixed(1)}`
-    : `L ${(tLeadX - 0.35 * s).toFixed(1)} ${(finTopY + 0.40 * s).toFixed(1)} Q ${tLeadX.toFixed(1)} ${finTopY.toFixed(1)}, ${(tLeadX + 0.45 * s).toFixed(1)} ${finTopY.toFixed(1)} L ${tTrailX.toFixed(1)} ${(finTopY + 0.25 * s).toFixed(1)}`;
+  const bulletFwd = (isModernGulf ? 0.55 : (isModernGulfOr280 ? 0.82 : (isGulf || p === 'falcon_10x' || isCRJ ? 0.55 : 0.22))) * s;
+  const tCapSeg = isModernGulf
+    // Iconic Gulfstream G-VII / G-VIII proud steeply-stepped rounded T-tail bullet sloping gently downward aft (`OO-WEG`, `N5456W`)!
+    ? `L ${(capBaseX - 0.30 * s).toFixed(1)} ${(capBaseY + 0.35 * s).toFixed(1)} ` +
+      `Q ${capBaseX.toFixed(1)} ${capBaseY.toFixed(1)}, ${(capBaseX + 0.10 * s).toFixed(1)} ${(capBaseY - 0.45 * s).toFixed(1)} ` +
+      `C ${(capBaseX + 0.18 * s).toFixed(1)} ${(finTopY + capH * 0.20).toFixed(1)}, ${(capBaseX + 0.72 * s).toFixed(1)} ${finTopY.toFixed(1)}, ${(capBaseX + 2.60 * s).toFixed(1)} ${finTopY.toFixed(1)} ` +
+      `C ${(capBaseX + 4.80 * s).toFixed(1)} ${finTopY.toFixed(1)}, ${(tTrailX + 1.35 * s).toFixed(1)} ${(finTopY + 0.68 * s).toFixed(1)}, ${(tTrailX + 3.25 * s).toFixed(1)} ${(finTopY + 1.36 * s).toFixed(1)} ` +
+      `L ${(tTrailX + 2.65 * s).toFixed(1)} ${(finTopY + 2.02 * s).toFixed(1)} ` +
+      `L ${(tTrailX + 0.05 * s).toFixed(1)} ${(finTopY + 2.32 * s).toFixed(1)}`
+    : (ac.tailType === 't-tail'
+      ? `L ${capBaseX.toFixed(1)} ${capBaseY.toFixed(1)} ` +
+        `C ${(capBaseX - bulletFwd).toFixed(1)} ${(finTopY + capH * 0.26).toFixed(1)}, ${(capBaseX - bulletFwd * 0.35).toFixed(1)} ${finTopY.toFixed(1)}, ${(tLeadX + 1.15 * s).toFixed(1)} ${finTopY.toFixed(1)} ` +
+        `L ${(tTrailX + (p === 'gulf_g280' ? 1.15 : 0.35) * s).toFixed(1)} ${(finTopY + 0.48 * s).toFixed(1)}`
+      : `L ${(tLeadX - 0.35 * s).toFixed(1)} ${(finTopY + 0.40 * s).toFixed(1)} Q ${tLeadX.toFixed(1)} ${finTopY.toFixed(1)}, ${(tLeadX + 0.45 * s).toFixed(1)} ${finTopY.toFixed(1)} L ${tTrailX.toFixed(1)} ${(finTopY + 0.25 * s).toFixed(1)}`);
 
   let finBehind = '';
 
@@ -862,20 +899,29 @@ function buildSideEmpennage(ctx) {
   finBehind += `<path d="${finPath}" fill="${finFill}" fill-opacity="${finOp}" stroke="${strokeCol}" stroke-width="${isGhost ? 1.5 : 1.15}" ${isGhost ? 'stroke-dasharray="5,3"' : ''}/>`;
   if (!isGhost) {
     // Fin tip cap seam & rudder hinge line
-    if (ac.tailType === 't-tail') {
-      finBehind += `<line x1="${(capBaseX + 0.1 * s).toFixed(1)}" y1="${(finTopY + 1.45 * s).toFixed(1)}" x2="${(tTrailX - 0.1 * s).toFixed(1)}" y2="${(finTopY + 1.55 * s).toFixed(1)}" stroke="${strokeCol}" stroke-width="0.60" opacity="0.38"/>`;
-    } else if (isFalconTri || (isFalcon && ac.tailType === 'cruciform')) {
-      const podY = finTopY + (isFalconTri ? 1.38 : 0.90) * s;
-      finBehind += `<line x1="${(tLeadX - 0.45 * s).toFixed(1)}" y1="${podY.toFixed(1)}" x2="${(tTrailX - 0.15 * s).toFixed(1)}" y2="${(podY + 0.06 * s).toFixed(1)}" stroke="${strokeCol}" stroke-width="0.62" opacity="0.45"/>`;
-    }
-    const rudTopY = ac.tailType === 't-tail' ? (finTopY + 1.55 * s) : (isFalconTri ? (finTopY + 1.42 * s) : (finTopY + 1.15 * s));
-    const rudTopX = tTrailX - effTipPx * (is737 ? 0.28 : (isFalconTri ? 0.28 : 0.30));
-    const rudBotX = rTrailX - (rTrailX - rLeadX) * (is737 ? 0.28 : (isFalconTri ? 0.24 : 0.25));
-    if (is737) {
-      // Classic Boeing 737 rudder top setback line & full-span rudder hinge down into stabilizer root
-      finBehind += `<path d="M ${(tTrailX - 0.15 * s).toFixed(1)} ${(finTopY + 1.45 * s).toFixed(1)} L ${(rudTopX - 0.15 * s).toFixed(1)} ${(finTopY + 1.45 * s).toFixed(1)} L ${rudBotX.toFixed(1)} ${(crownY + H * 0.14).toFixed(1)}" fill="none" stroke="${strokeCol}" stroke-width="0.72" opacity="0.58"/>`;
+    if (isModernGulf) {
+      // Lower rudder cutout + full-chord rudder hinge beneath T-tail bullet (`OO-WEG` g700_1.jpg)
+      const rudTopY = finTopY + 2.75 * s;
+      const rudTopX = tTrailX - effTipPx * 0.24;
+      const rudBotX = rTrailX - (rTrailX - rLeadX) * 0.26;
+      const rudBotY = crownY + H * 0.08;
+      finBehind += `<path d="M ${rudTopX.toFixed(1)} ${rudTopY.toFixed(1)} L ${rudBotX.toFixed(1)} ${rudBotY.toFixed(1)} L ${(rTrailX - 0.1 * s).toFixed(1)} ${(rudBotY + 0.18 * s).toFixed(1)}" fill="none" stroke="${strokeCol}" stroke-width="0.72" opacity="0.56"/>`;
     } else {
-      finBehind += `<line x1="${rudTopX.toFixed(1)}" y1="${rudTopY.toFixed(1)}" x2="${rudBotX.toFixed(1)}" y2="${(isFalconTri ? (crownY - H * 0.40) : (crownY + H * 0.12)).toFixed(1)}" stroke="${strokeCol}" stroke-width="0.72" opacity="0.55"/>`;
+      if (ac.tailType === 't-tail') {
+        finBehind += `<line x1="${(capBaseX + 0.1 * s).toFixed(1)}" y1="${(finTopY + 1.45 * s).toFixed(1)}" x2="${(tTrailX - 0.1 * s).toFixed(1)}" y2="${(finTopY + 1.55 * s).toFixed(1)}" stroke="${strokeCol}" stroke-width="0.60" opacity="0.38"/>`;
+      } else if (isFalconTri || (isFalcon && ac.tailType === 'cruciform')) {
+        const podY = finTopY + (isFalconTri ? 1.38 : 0.90) * s;
+        finBehind += `<line x1="${(tLeadX - 0.45 * s).toFixed(1)}" y1="${podY.toFixed(1)}" x2="${(tTrailX - 0.15 * s).toFixed(1)}" y2="${(podY + 0.06 * s).toFixed(1)}" stroke="${strokeCol}" stroke-width="0.62" opacity="0.45"/>`;
+      }
+      const rudTopY = ac.tailType === 't-tail' ? (finTopY + 1.55 * s) : (isFalconTri ? (finTopY + 1.42 * s) : (finTopY + 1.15 * s));
+      const rudTopX = tTrailX - effTipPx * (is737 ? 0.28 : (isFalconTri ? 0.28 : 0.30));
+      const rudBotX = rTrailX - (rTrailX - rLeadX) * (is737 ? 0.28 : (isFalconTri ? 0.24 : 0.25));
+      if (is737) {
+        // Classic Boeing 737 rudder top setback line & full-span rudder hinge down into stabilizer root
+        finBehind += `<path d="M ${(tTrailX - 0.15 * s).toFixed(1)} ${(finTopY + 1.45 * s).toFixed(1)} L ${(rudTopX - 0.15 * s).toFixed(1)} ${(finTopY + 1.45 * s).toFixed(1)} L ${rudBotX.toFixed(1)} ${(crownY + H * 0.14).toFixed(1)}" fill="none" stroke="${strokeCol}" stroke-width="0.72" opacity="0.58"/>`;
+      } else {
+        finBehind += `<line x1="${rudTopX.toFixed(1)}" y1="${rudTopY.toFixed(1)}" x2="${rudBotX.toFixed(1)}" y2="${(isFalconTri ? (crownY - H * 0.40) : (crownY + H * 0.12)).toFixed(1)}" stroke="${strokeCol}" stroke-width="0.72" opacity="0.55"/>`;
+      }
     }
   }
 
@@ -940,12 +986,27 @@ function buildSideEmpennage(ctx) {
   };
 
   if (ac.tailType === 't-tail') {
-    const stabOffsetDown = (isDC9 ? 1.35 : (isCRJ ? 0.95 : 1.02)) * s;
-    const stabY = finTopY + stabOffsetDown;
-    const stabLeadX = capBaseX + (isDC9 ? 0.30 : 0.15) * s;
-    const stabEndX = Math.max(overallTailX, tTrailX + 3.5 * s);
-    const stabDrop = (isDC9 ? 0.65 : (isGulf ? 0.42 : (isCRJ ? 0.55 : 0.40))) * s;
-    hStabFront += drawAirfoilStab(stabY, stabLeadX, stabEndX, 0.88, stabDrop);
+    if (isModernGulf) {
+      // Gulfstream G500/G600/G700/G800 sleek tapered horizontal tailplane seated mid-bullet (`finTopY + 2.02*s`, `OO-WEG`, `N5456W`)!
+      const stabY = finTopY + 2.02 * s;
+      const stabLeadX = capBaseX + 0.55 * s;
+      const stabEndX = Math.max(overallTailX, tTrailX + 6.4 * s);
+      const sLen = Math.max(4, stabEndX - stabLeadX);
+      const hT = 0.94 * s;
+      const yTr = stabY - 0.14 * s;
+      hStabFront += `<path d="M ${stabLeadX.toFixed(1)} ${stabY.toFixed(1)} ` +
+        `C ${(stabLeadX + sLen * 0.08).toFixed(1)} ${(stabY - hT * 0.52).toFixed(1)}, ${(stabLeadX + sLen * 0.42).toFixed(1)} ${(stabY - hT * 0.40).toFixed(1)}, ${stabEndX.toFixed(1)} ${(yTr - hT * 0.03).toFixed(1)} ` +
+        `L ${stabEndX.toFixed(1)} ${(yTr + hT * 0.04).toFixed(1)} ` +
+        `C ${(stabLeadX + sLen * 0.44).toFixed(1)} ${(stabY + hT * 0.44).toFixed(1)}, ${(stabLeadX + sLen * 0.08).toFixed(1)} ${(stabY + hT * 0.52).toFixed(1)}, ${stabLeadX.toFixed(1)} ${stabY.toFixed(1)} Z" ` +
+        `fill="${isGhost ? 'none' : fillCol}" stroke="${strokeCol}" stroke-width="1.0" ${isGhost ? 'stroke-dasharray="4,2"' : ''}/>`;
+    } else {
+      const stabOffsetDown = (isDC9 ? 1.35 : (isCRJ ? 0.95 : 1.02)) * s;
+      const stabY = finTopY + stabOffsetDown;
+      const stabLeadX = capBaseX + (isDC9 ? 0.30 : 0.15) * s;
+      const stabEndX = Math.max(overallTailX, tTrailX + 3.5 * s);
+      const stabDrop = (isDC9 ? 0.65 : (isGulf ? 0.42 : (isCRJ ? 0.55 : 0.40))) * s;
+      hStabFront += drawAirfoilStab(stabY, stabLeadX, stabEndX, 0.88, stabDrop);
+    }
   } else if (isFalconTri) {
     // Falcon 900/9000/7X/8X (`grid_f900_tail.png`, `photo_f8x_tail.png`):
     // 3D swept anhedral cruciform tailplane mounted right at S-duct top height (`-0.43*H`, ~27% up fin!),

@@ -121,7 +121,7 @@ const FLEET = [
   },
   {
     id: 'G500', name: 'Gulfstream G500 (VIP)', family: 'vip', eis: 2018, isVip: true, isUnderwing: false, raisedFloor: false,
-    len: 91.2, tailOverhang: 8.2, span: 86.3, fusH: 8.20, fusW: 8.42, gearH: 3.7, finAboveCrown: 11.7,
+    len: 91.2, tailOverhang: 8.2, span: 86.3, fusH: 8.20, fusW: 8.42, gearH: 3.8, finAboveCrown: 13.5,
     noseProfile: 'gulf_g7', noseLen: 14.0, tailLen: 19.5, tailType: 't-tail', finRoot: 13.4, finTip: 6.7, finSweep: 39, hStabSpan: 29.5,
     winStyle: 'gulf_oval', l1X: 16.4, startX: 22, pitch: 4.7, doorW: 2.45, chain: 'L1,' + repW(7),
     wingCenter: 45.2, wingRootChord: 17.5, wingTipChord: 4.5, wingSweep: 34, wingtips: 'blended', wArea: 910,
@@ -133,7 +133,7 @@ const FLEET = [
   },
   {
     id: 'G600', name: 'Gulfstream G600 (VIP)', family: 'vip', eis: 2019, isVip: true, isUnderwing: false, raisedFloor: false,
-    len: 96.1, tailOverhang: 8.5, span: 94.2, fusH: 8.20, fusW: 8.42, gearH: 3.7, finAboveCrown: 11.7,
+    len: 96.1, tailOverhang: 8.5, span: 94.2, fusH: 8.20, fusW: 8.42, gearH: 3.8, finAboveCrown: 13.3,
     noseProfile: 'gulf_g7', noseLen: 14.2, tailLen: 20.0, tailType: 't-tail', finRoot: 13.5, finTip: 6.8, finSweep: 39, hStabSpan: 30.5,
     winStyle: 'gulf_oval', l1X: 16.8, startX: 22.8, pitch: 4.95, doorW: 2.45, chain: 'L1,' + repW(7),
     wingCenter: 48.2, wingRootChord: 18.8, wingTipChord: 4.8, wingSweep: 35, wingtips: 'blended', wArea: 1040,
@@ -145,7 +145,7 @@ const FLEET = [
   },
   {
     id: 'G6000', name: 'Gulfstream G6000', family: 'gulfstream', eis: 2024, isVip: false, isUnderwing: false, raisedFloor: false,
-    len: 96.1, tailOverhang: 8.5, span: 86.3, fusH: 8.20, fusW: 8.42, gearH: 3.7, finAboveCrown: 11.7,
+    len: 96.1, tailOverhang: 8.5, span: 86.3, fusH: 8.20, fusW: 8.42, gearH: 3.8, finAboveCrown: 13.3,
     noseProfile: 'gulf_g7', noseLen: 14.4, tailLen: 20.0, tailType: 't-tail', finRoot: 13.4, finTip: 6.7, finSweep: 39, hStabSpan: 29.5,
     winStyle: 'gulf_oval', l1X: 18, startX: 23.6, pitch: 5.05, doorW: 2.50, chain: 'L1,W,W,W,W,W,E,W,W,W',
     wingCenter: 48, wingRootChord: 17.5, wingTipChord: 4.5, wingSweep: 34, wingtips: 'blended', wArea: 910,
@@ -157,7 +157,7 @@ const FLEET = [
   },
   {
     id: 'G6000ER', name: 'Gulfstream G6000ER', family: 'gulfstream', eis: 2024, isVip: false, isUnderwing: false, raisedFloor: false,
-    len: 96.1, tailOverhang: 8.5, span: 94.2, fusH: 8.20, fusW: 8.42, gearH: 3.7, finAboveCrown: 11.7,
+    len: 96.1, tailOverhang: 8.5, span: 94.2, fusH: 8.20, fusW: 8.42, gearH: 3.8, finAboveCrown: 13.3,
     noseProfile: 'gulf_g7', noseLen: 14.4, tailLen: 20.0, tailType: 't-tail', finRoot: 13.5, finTip: 6.8, finSweep: 39, hStabSpan: 30.5,
     winStyle: 'gulf_oval', l1X: 18, startX: 23.6, pitch: 5.05, doorW: 2.50, chain: 'L1,W,W,W,W,W,E,W,W,W',
     wingCenter: 48, wingRootChord: 18.8, wingTipChord: 4.8, wingSweep: 35, wingtips: 'blended', wArea: 1040,
@@ -169,7 +169,7 @@ const FLEET = [
   },
   {
     id: 'G800', name: 'Gulfstream G800 (VIP)', family: 'vip', eis: 2025, isVip: true, isUnderwing: false, raisedFloor: false,
-    len: 99.9, tailOverhang: 9.0, span: 103.0, fusH: 8.70, fusW: 9.00, gearH: 3.7, finAboveCrown: 12.4,
+    len: 99.9, tailOverhang: 9.0, span: 103.0, fusH: 8.70, fusW: 9.00, gearH: 3.9, finAboveCrown: 12.9,
     noseProfile: 'gulf_g8', noseLen: 14.8, tailLen: 21.0, tailType: 't-tail', finRoot: 14.4, finTip: 7.1, finSweep: 39, hStabSpan: 32.5,
     winStyle: 'gulf_oval', l1X: 17.2, startX: 23.2, pitch: 5.1, doorW: 2.50, chain: 'L1,' + repW(8),
     wingCenter: 50.2, wingRootChord: 20.4, wingTipChord: 5.0, wingSweep: 36, wingtips: 'blended', wArea: 1283,
@@ -181,7 +181,7 @@ const FLEET = [
   },
   {
     id: 'G700', name: 'Gulfstream G700 (VIP)', family: 'vip', eis: 2024, isVip: true, isUnderwing: false, raisedFloor: false,
-    len: 109.8, tailOverhang: 9.2, span: 103.0, fusH: 8.70, fusW: 9.00, gearH: 3.7, finAboveCrown: 12.4,
+    len: 109.8, tailOverhang: 9.2, span: 103.0, fusH: 8.70, fusW: 9.00, gearH: 3.9, finAboveCrown: 12.8,
     noseProfile: 'gulf_g8', noseLen: 15.0, tailLen: 21.5, tailType: 't-tail', finRoot: 14.5, finTip: 7.2, finSweep: 39, hStabSpan: 32.5,
     winStyle: 'gulf_oval', l1X: 17.4, startX: 23.6, pitch: 5.15, doorW: 2.50, chain: 'L1,' + repW(10),
     wingCenter: 55.8, wingRootChord: 20.4, wingTipChord: 5.0, wingSweep: 36, wingtips: 'blended', wArea: 1283,
@@ -193,7 +193,7 @@ const FLEET = [
   },
   {
     id: 'G7000', name: 'Gulfstream G7000', family: 'gulfstream', eis: 2026, isVip: false, isUnderwing: false, raisedFloor: false,
-    len: 109.8, tailOverhang: 9.2, span: 94.2, fusH: 8.70, fusW: 9.00, gearH: 3.7, finAboveCrown: 12.4,
+    len: 109.8, tailOverhang: 9.2, span: 94.2, fusH: 8.70, fusW: 9.00, gearH: 3.9, finAboveCrown: 12.8,
     noseProfile: 'gulf_g8', noseLen: 15.2, tailLen: 21.5, tailType: 't-tail', finRoot: 14.5, finTip: 7.2, finSweep: 39, hStabSpan: 32.5,
     winStyle: 'gulf_oval', l1X: 19, startX: 24.8, pitch: 5, doorW: 2.50, chain: 'L1,' + repW(6) + ',E,' + repW(4),
     wingCenter: 55.2, wingRootChord: 18.8, wingTipChord: 4.8, wingSweep: 35, wingtips: 'blended', wArea: 1040,
@@ -205,7 +205,7 @@ const FLEET = [
   },
   {
     id: 'G7000ER', name: 'Gulfstream G7000ER', family: 'gulfstream', eis: 2026, isVip: false, isUnderwing: false, raisedFloor: false,
-    len: 109.8, tailOverhang: 9.2, span: 103.0, fusH: 8.70, fusW: 9.00, gearH: 3.7, finAboveCrown: 12.4,
+    len: 109.8, tailOverhang: 9.2, span: 103.0, fusH: 8.70, fusW: 9.00, gearH: 3.9, finAboveCrown: 12.8,
     noseProfile: 'gulf_g8', noseLen: 15.2, tailLen: 21.5, tailType: 't-tail', finRoot: 14.5, finTip: 7.2, finSweep: 39, hStabSpan: 32.5,
     winStyle: 'gulf_oval', l1X: 19, startX: 24.8, pitch: 5, doorW: 2.50, chain: 'L1,' + repW(6) + ',E,' + repW(4),
     wingCenter: 55.2, wingRootChord: 20.4, wingTipChord: 5.0, wingSweep: 36, wingtips: 'blended', wArea: 1283,
@@ -217,7 +217,7 @@ const FLEET = [
   },
   {
     id: 'G7500', name: 'Gulfstream G7500', family: 'gulfstream', eis: 2027, isVip: false, isUnderwing: false, raisedFloor: false,
-    len: 118.5, tailOverhang: 9.3, span: 103.0, fusH: 8.70, fusW: 9.00, gearH: 3.7, finAboveCrown: 12.4,
+    len: 118.5, tailOverhang: 9.3, span: 103.0, fusH: 8.70, fusW: 9.00, gearH: 3.9, finAboveCrown: 12.8,
     noseProfile: 'gulf_g8', noseLen: 15.2, tailLen: 22.0, tailType: 't-tail', finRoot: 14.8, finTip: 7.3, finSweep: 39, hStabSpan: 32.8,
     winStyle: 'gulf_oval', l1X: 19, startX: 24.6, pitch: 4.85, doorW: 2.50, chain: 'L1,' + repW(7) + ',E,E,' + repW(4),
     wingCenter: 60.8, wingRootChord: 20.4, wingTipChord: 5.0, wingSweep: 36, wingtips: 'blended', wArea: 1283,
@@ -229,7 +229,7 @@ const FLEET = [
   },
   {
     id: 'G9000', name: 'Gulfstream G9000', family: 'gulfstream', eis: 2029, isVip: false, isUnderwing: false, raisedFloor: false,
-    len: 132.5, tailOverhang: 9.8, span: 103.0, fusH: 8.70, fusW: 9.00, gearH: 3.7, finAboveCrown: 12.4,
+    len: 132.5, tailOverhang: 9.8, span: 103.0, fusH: 8.70, fusW: 9.00, gearH: 4.0, finAboveCrown: 13.4,
     noseProfile: 'gulf_g8', noseLen: 15.2, tailLen: 22.5, tailType: 't-tail', finRoot: 15.8, finTip: 7.9, finSweep: 39, hStabSpan: 34.0,
     winStyle: 'gulf_oval', l1X: 18.8, startX: 24, pitch: 4.1, doorW: 2.50, chain: 'L1,' + repW(5) + ',L2,' + repW(6) + ',E,E,' + repW(3),
     wingCenter: 74.6, wingRootChord: 20.6, wingTipChord: 5.1, wingSweep: 36, wingtips: 'blended', wArea: 1283,
@@ -241,7 +241,7 @@ const FLEET = [
   },
   {
     id: 'G9500', name: 'Gulfstream G9500', family: 'gulfstream', eis: 2030, isVip: false, isUnderwing: false, raisedFloor: false,
-    len: 144.5, tailOverhang: 10.2, span: 103.0, fusH: 8.70, fusW: 9.00, gearH: 3.7, finAboveCrown: 12.4,
+    len: 144.5, tailOverhang: 10.2, span: 103.0, fusH: 8.70, fusW: 9.00, gearH: 4.0, finAboveCrown: 13.4,
     noseProfile: 'gulf_g8', noseLen: 15.2, tailLen: 23.0, tailType: 't-tail', finRoot: 16.6, finTip: 8.4, finSweep: 39, hStabSpan: 35.0,
     winStyle: 'gulf_oval', l1X: 18.8, startX: 24, pitch: 4.05, doorW: 2.75, chain: 'L1,' + repW(6) + ',L2C,' + repW(7) + ',E,E,' + repW(4),
     wingCenter: 82.3, wingRootChord: 20.8, wingTipChord: 5.2, wingSweep: 36, wingtips: 'blended', wArea: 1283,
