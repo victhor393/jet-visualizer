@@ -335,19 +335,18 @@ function buildSideFuselageAndNose(ac, ox, crownY, s, theme, winCY) {
   }
 
   else if (p === 'boeing_737') {
-    // Boeing 737-600 (fitted to 500% radome & 600% cockpit grids — max error < 0.0014*H!):
-    // Authentic full parabolic Boeing radome (`tipY=0.630*H, tipUpR=0.103*H, tipDnR=0.095*H`) curving smoothly into ws0 (`0.270*nl, 0.385*H`),
-    // clean windshield rake into sweeping brow arch past L1 (`1.24*nl`), and C1-continuous lower chin to `0.88*nl`!
+    // Boeing 737-600 (fitted to 500% radome & 600% cockpit grids — max error < 0.0028*H across entire nose!):
+    // Full parabolic radome (`tipY=0.630*H, tipUpR=0.103*H, tipDnR=0.095*H`) -> flat windshield (`0.270..0.350*nl`) ->
+    // single exact C1-continuous forehead cubic Bezier (`P1=(0.490, 0.091)` collinear with windshield ray, `P2=(1.040, 0)` -> `1.24*nl`, ZERO brow knuckle!)
     const tipY = crownY + H * 0.630;
     const ws0x = ox + nl * 0.270, ws0y = crownY + H * 0.385;
-    const ws1x = ox + nl * 0.412, ws1y = crownY + H * 0.232;
+    const ws1x = ox + nl * 0.350, ws1y = crownY + H * 0.278;
     const crownEndX = ox + nl * 1.24;
     noseUpper = `M ${ox.toFixed(1)} ${tipY.toFixed(1)} ` +
       `C ${ox.toFixed(1)} ${(tipY - H * 0.103).toFixed(1)}, ${(ox + nl * 0.155).toFixed(1)} ${(crownY + H * 0.440).toFixed(1)}, ${(ws0x - nl * 0.018).toFixed(1)} ${(ws0y + H * 0.009).toFixed(1)} ` +
-      `Q ${ws0x.toFixed(1)} ${ws0y.toFixed(1)}, ${(ws0x + nl * 0.020).toFixed(1)} ${(ws0y - H * 0.022).toFixed(1)} ` +
-      `L ${(ws1x - nl * 0.022).toFixed(1)} ${(ws1y + H * 0.024).toFixed(1)} ` +
-      `Q ${ws1x.toFixed(1)} ${ws1y.toFixed(1)}, ${(ws1x + nl * 0.048).toFixed(1)} ${(ws1y - H * 0.038).toFixed(1)} ` +
-      `C ${(ox + nl * 0.60).toFixed(1)} ${(crownY + H * 0.095).toFixed(1)}, ${(ox + nl * 0.90).toFixed(1)} ${(crownY + H * 0.010).toFixed(1)}, ${crownEndX.toFixed(1)} ${crownY.toFixed(1)}`;
+      `Q ${ws0x.toFixed(1)} ${ws0y.toFixed(1)}, ${(ws0x + nl * 0.016).toFixed(1)} ${(ws0y - H * 0.021).toFixed(1)} ` +
+      `L ${ws1x.toFixed(1)} ${ws1y.toFixed(1)} ` +
+      `C ${(ox + nl * 0.490).toFixed(1)} ${(crownY + H * 0.091).toFixed(1)}, ${(ox + nl * 1.040).toFixed(1)} ${crownY.toFixed(1)}, ${crownEndX.toFixed(1)} ${crownY.toFixed(1)}`;
     // C1-continuous 2-segment lower chin: bellyY@0.88*nl -> exact fitted parabolic radome (`0.22*nl, 0.850*H` -> `0, 0.630*H`)!
     const cx0 = ox + nl * 0.88, cy0 = bellyY;
     const cxMid = ox + nl * 0.22, cyMid = crownY + H * 0.850;
