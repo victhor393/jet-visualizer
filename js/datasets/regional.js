@@ -19,6 +19,7 @@ const FAMILY_COLORS = {
 const WIN_SPECS = {
   gulf_oval:   { w: 2.33, h: 1.56, r: 0.75, desc: '2.33\' × 1.56\'' },
   g280_oval:   { w: 1.12, h: 1.44, r: 0.56, desc: '1.12\' × 1.44\'' },
+  fokker_oval: { w: 0.90, h: 1.28, r: 0.45, desc: '0.90\' × 1.28\'' },
   falcon_6x:   { w: 1.56, h: 2.02, r: 0.36, desc: '1.56\' × 2.02\'' },
   falcon_8x:   { w: 1.04, h: 1.40, r: 0.34, desc: '1.04\' × 1.40\'' },
   falcon_10x:  { w: 1.62, h: 2.12, r: 0.38, desc: '1.62\' × 2.12\'' },
@@ -552,9 +553,9 @@ const FLEET = [
   },
   {
     id: 'F70', name: 'Fokker 70', family: 'benchmark', eis: 1994, isVip: false, isUnderwing: false, raisedFloor: false,
-    len: 101.4, tailOverhang: 7.4, span: 92.1, fusH: 10.83, fusW: 10.83, gearH: 3.8, finAboveCrown: 12.7,
+    len: 101.4, tailOverhang: 7.4, span: 92.1, fusH: 10.83, fusW: 10.83, gearH: 3.8, finAboveCrown: 13.3,
     noseProfile: 'fokker_70_100', noseLen: 15.0, tailLen: 20.0, tailType: 't-tail', finRoot: 13.8, finTip: 6.6, finSweep: 39, hStabSpan: 32.9,
-    winStyle: 'airliner_sm', l1X: 17.2, startX: 21.6, pitch: 2.3, doorW: 2.55, chain: 'L1,' + repW(12) + ',E,' + repW(9),
+    winStyle: 'fokker_oval', l1X: 17.2, startX: 21.6, pitch: 2.3, doorW: 2.55, chain: 'L1,' + repW(12) + ',E,' + repW(9),
     wingCenter: 51, wingRootChord: 16.5, wingTipChord: 4.4, wingSweep: 17.4, wingtips: 'none', wArea: 1006,
     nacX: 72, nacOD: 4.5, ventralCanoe: false, tailSkid: false, stretchPlugs: null,
     cabW: 122, cabH: 79, usableCab: 54.3, layout: '2+3', maxPax: 80, exitsDesc: 'L1/R1 + 1×III',
@@ -564,9 +565,9 @@ const FLEET = [
   },
   {
     id: 'F100', name: 'Fokker 100', family: 'benchmark', eis: 1988, isVip: false, isUnderwing: false, raisedFloor: false,
-    len: 116.6, tailOverhang: 7.4, span: 92.1, fusH: 10.83, fusW: 10.83, gearH: 3.9, finAboveCrown: 12.7,
+    len: 116.6, tailOverhang: 7.4, span: 92.1, fusH: 10.83, fusW: 10.83, gearH: 3.9, finAboveCrown: 13.2,
     noseProfile: 'fokker_70_100', noseLen: 15.0, tailLen: 20.0, tailType: 't-tail', finRoot: 13.8, finTip: 6.6, finSweep: 39, hStabSpan: 32.9,
-    winStyle: 'airliner_sm', l1X: 17.2, startX: 21.6, pitch: 2.3, doorW: 2.55, chain: 'L1,' + repW(14) + ',E,E,' + repW(12),
+    winStyle: 'fokker_oval', l1X: 17.2, startX: 21.6, pitch: 2.3, doorW: 2.55, chain: 'L1,' + repW(14) + ',E,E,' + repW(12),
     wingCenter: 58.6, wingRootChord: 16.5, wingTipChord: 4.4, wingSweep: 17.4, wingtips: 'none', wArea: 1006,
     nacX: 86.9, nacOD: 4.6, ventralCanoe: false, tailSkid: false, stretchPlugs: [{ x: 32.0, w: 10.3, lbl: '+10.3\' FWD' }, { x: 72.0, w: 4.9, lbl: '+4.9\' AFT' }],
     cabW: 122, cabH: 79, usableCab: 67.2, layout: '2+3', maxPax: 122, exitsDesc: 'L1/R1 + 2×III',

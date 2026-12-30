@@ -58,8 +58,9 @@ function buildSideFuselageAndNose(ac, ox, crownY, s, theme, winCY) {
   } else if (p === 'douglas_dc9_717') {
     apuFrac = 0.345; apuHalfFrac = 0.068; upperDropStart = 0.38; bellyExtMult = 0.38; boatFullness = 0.13; roundBullet = false;
   } else if (p === 'fokker_70_100') {
-    // Fokker 70 / 100 (`fokker_100.jpeg`): wide blunt vertical clamshell tailcone speedbrake!
-    apuFrac = 0.315; apuHalfFrac = 0.118; upperDropStart = 0.46; bellyExtMult = 0.46; boatFullness = 0.11; roundBullet = false;
+    // Fokker 70 / 100 (`fokker100_2.jpg` VH-UQG closed clamshell airbrake, `fokker_100.jpeg`):
+    // Flat upper spine through rudder base into wide softly-rounded vertical closed clamshell tailcone!
+    apuFrac = 0.275; apuHalfFrac = 0.140; upperDropStart = 0.64; bellyExtMult = 0.48; boatFullness = 0.13; roundBullet = false;
   } else if (p === 'bae_146') {
     apuFrac = 0.29; apuHalfFrac = 0.096; upperDropStart = 0.50; bellyExtMult = 0.36; boatFullness = 0.13; roundBullet = false;
   } else if (p === 'dornier_328') {
@@ -96,16 +97,17 @@ function buildSideFuselageAndNose(ac, ox, crownY, s, theme, winCY) {
   const isModernGulfTail = p === 'gulf_g7' || p === 'gulf_g8';
   const isG280Tail = p === 'gulf_g280';
   const isCRJTail = p === 'crj';
+  const isFokkerTail = p === 'fokker_70_100';
   const tipTopX = roundBullet ? (fusTipX - apuHalfH * 0.90) : fusTipX;
-  const tipBotX = is737Tail ? (fusTipX - 1.80 * s) : (isModernGulfTail ? (fusTipX - 0.55 * s) : ((isG280Tail || isCRJTail) ? (fusTipX - 0.25 * s) : tipTopX));
+  const tipBotX = is737Tail ? (fusTipX - 1.80 * s) : (isModernGulfTail ? (fusTipX - 0.55 * s) : ((isG280Tail || isCRJTail) ? (fusTipX - 0.25 * s) : (isFokkerTail ? (fusTipX - 0.30 * s) : tipTopX)));
   const tipCapSeg = roundBullet
     ? `C ${(fusTipX + apuHalfH * 0.32).toFixed(1)} ${(apuMidY - apuHalfH * 0.48).toFixed(1)}, ${(fusTipX + apuHalfH * 0.32).toFixed(1)} ${(apuMidY + apuHalfH * 0.48).toFixed(1)}, ${tipTopX.toFixed(1)} ${(apuMidY + apuHalfH).toFixed(1)}`
     : (is737Tail
       ? `C ${(fusTipX - 0.12 * s).toFixed(1)} ${(apuMidY + apuHalfH * 0.38).toFixed(1)}, ${(tipBotX + 0.95 * s).toFixed(1)} ${(apuMidY + apuHalfH - 0.18 * s).toFixed(1)}, ${tipBotX.toFixed(1)} ${(apuMidY + apuHalfH).toFixed(1)}`
       : (isModernGulfTail
         ? `Q ${(fusTipX + 0.12 * s).toFixed(1)} ${(apuMidY + apuHalfH * 0.10).toFixed(1)}, ${tipBotX.toFixed(1)} ${(apuMidY + apuHalfH).toFixed(1)}`
-        : ((isG280Tail || isCRJTail)
-          ? `C ${(fusTipX + 0.25 * s).toFixed(1)} ${(apuMidY - apuHalfH * 0.45).toFixed(1)}, ${(fusTipX + 0.22 * s).toFixed(1)} ${(apuMidY + apuHalfH * 0.55).toFixed(1)}, ${tipBotX.toFixed(1)} ${(apuMidY + apuHalfH).toFixed(1)}`
+        : ((isG280Tail || isCRJTail || isFokkerTail)
+          ? `C ${(fusTipX + (isFokkerTail ? 0.32 : 0.25) * s).toFixed(1)} ${(apuMidY - apuHalfH * 0.48).toFixed(1)}, ${(fusTipX + (isFokkerTail ? 0.28 : 0.22) * s).toFixed(1)} ${(apuMidY + apuHalfH * 0.55).toFixed(1)}, ${tipBotX.toFixed(1)} ${(apuMidY + apuHalfH).toFixed(1)}`
           : `L ${tipBotX.toFixed(1)} ${(apuMidY + apuHalfH).toFixed(1)}`)));
 
   const lowCtrl1X = tipBotX - bellySpan * (is737Tail ? 0.22 : (isFalconTri ? 0.24 : 0.22));
@@ -659,15 +661,48 @@ function buildSideFuselageAndNose(ac, ox, crownY, s, theme, winCY) {
   }
 
   else if (p === 'fokker_70_100') {
-    // Fokker 70 / 100 (`fokker_100.jpeg`): compact low-set Fokker flight-deck glazing beneath rounded crown!
-    const sn = buildVisorNose(0.69, 0.058, 0.31, 0.405, 0.47, 0.205, 0.88, 0.44, 0.36, 0.040);
-    noseUpper = sn.upper;
-    noseLower = buildChin(sn.tipY, 0.060, 0.56, 0.44);
-    cockpit = buildFlushCockpit(0.31, 0.405, 0.47, 0.205, 0.238, 0.360, 0.63, 0.012, [
-      { t: 0.46, b: 0.425 },
-      { t: 0.55, b: 0.55 }
-    ]);
-    details = radomeSeam(0.19, 0.50, 0.89);
+    // Fokker 70 / 100 (pixel-fitted to `fokker100_2.jpg` VH-UQG & `fokker100_1.jpg` VH-FKK):
+    // Rounded Fokker radome (`tipY=0.678*H, tipUpR=0.088*H, tipDnR=0.118*H`) -> steep short flat windshield (`0.312,0.402 -> 0.470,0.190`, slope -1.3418) ->
+    // C1-smooth tall arched Fokker forehead (`P1=(0.585,0.036), P2=(0.770,0) -> 1.02*nl`) ->
+    // unmistakable 3-pane Fokker cockpit with downward-sloping Pane 2 sill & tall rounded-D Pane 3!
+    const tipY = crownY + H * 0.678;
+    const ws0x = ox + nl * 0.312, ws0y = crownY + H * 0.402;
+    const ws1x = ox + nl * 0.470, ws1y = crownY + H * 0.190;
+    const crownEndX = ox + nl * 1.02;
+    noseUpper = `M ${ox.toFixed(1)} ${tipY.toFixed(1)} ` +
+      `C ${ox.toFixed(1)} ${(tipY - H * 0.088).toFixed(1)}, ${(ox + nl * 0.130).toFixed(1)} ${(crownY + H * 0.505).toFixed(1)}, ${(ws0x - nl * 0.022).toFixed(1)} ${(ws0y + H * 0.015).toFixed(1)} ` +
+      `Q ${ws0x.toFixed(1)} ${ws0y.toFixed(1)}, ${(ws0x + nl * 0.018).toFixed(1)} ${(ws0y - H * 0.024).toFixed(1)} ` +
+      `L ${ws1x.toFixed(1)} ${ws1y.toFixed(1)} ` +
+      `C ${(ox + nl * 0.585).toFixed(1)} ${(crownY + H * 0.036).toFixed(1)}, ${(ox + nl * 0.770).toFixed(1)} ${crownY.toFixed(1)}, ${crownEndX.toFixed(1)} ${crownY.toFixed(1)}`;
+    // Full smooth convex Fokker lower chin reaching flat belly at `0.80*nl` right above nose gear (`VH-UQG`)
+    const cx0 = ox + nl * 0.80, cy0 = bellyY;
+    const c1x = ox + nl * 0.26, c1y = bellyY;
+    const c2x = ox, c2y = tipY + H * 0.118;
+    chinBez = { x0: cx0, y0: cy0, x1: c1x, y1: c1y, x2: c2x, y2: c2y, x3: ox, y3: tipY };
+    noseLower = `L ${cx0.toFixed(1)} ${cy0.toFixed(1)} ` +
+      `C ${c1x.toFixed(1)} ${c1y.toFixed(1)}, ${c2x.toFixed(1)} ${c2y.toFixed(1)}, ${ox.toFixed(1)} ${tipY.toFixed(1)} Z`;
+
+    const glassCol = f;
+    // Pane 1: steep raked front windshield strictly parallel to outer windshield slope (-1.3418), horizontal sill (`0.292..0.400*H`)
+    const p1 = `M ${(ox + nl * 0.340).toFixed(1)} ${(crownY + H * 0.400).toFixed(1)} ` +
+      `L ${(ox + nl * 0.421).toFixed(1)} ${(crownY + H * 0.292).toFixed(1)} ` +
+      `L ${(ox + nl * 0.488).toFixed(1)} ${(crownY + H * 0.292).toFixed(1)} ` +
+      `L ${(ox + nl * 0.424).toFixed(1)} ${(crownY + H * 0.400).toFixed(1)} Z`;
+    // Pane 2: middle sliding window with downward-sloping bottom sill (`0.402 -> 0.428*H`) & near-vertical rear pillar
+    const p2 = `M ${(ox + nl * 0.448).toFixed(1)} ${(crownY + H * 0.402).toFixed(1)} ` +
+      `L ${(ox + nl * 0.512).toFixed(1)} ${(crownY + H * 0.292).toFixed(1)} ` +
+      `L ${(ox + nl * 0.602).toFixed(1)} ${(crownY + H * 0.292).toFixed(1)} ` +
+      `L ${(ox + nl * 0.594).toFixed(1)} ${(crownY + H * 0.428).toFixed(1)} Z`;
+    // Pane 3: tall Fokker rounded-D aft side window (`0.618..0.710*nl`, `0.292..0.430*H`)
+    const p3 = `M ${(ox + nl * 0.618).toFixed(1)} ${(crownY + H * 0.430).toFixed(1)} ` +
+      `L ${(ox + nl * 0.624).toFixed(1)} ${(crownY + H * 0.292).toFixed(1)} ` +
+      `L ${(ox + nl * 0.660).toFixed(1)} ${(crownY + H * 0.292).toFixed(1)} ` +
+      `C ${(ox + nl * 0.712).toFixed(1)} ${(crownY + H * 0.292).toFixed(1)}, ${(ox + nl * 0.716).toFixed(1)} ${(crownY + H * 0.430).toFixed(1)}, ${(ox + nl * 0.662).toFixed(1)} ${(crownY + H * 0.430).toFixed(1)} Z`;
+    cockpit =
+      `<path d="${p1}" fill="${glassCol}" stroke="${st}" stroke-width="0.62" stroke-linejoin="round"/>` +
+      `<path d="${p2}" fill="${glassCol}" stroke="${st}" stroke-width="0.62" stroke-linejoin="round"/>` +
+      `<path d="${p3}" fill="${glassCol}" stroke="${st}" stroke-width="0.62" stroke-linejoin="round"/>`;
+    details = radomeSeam(0.21, 0.475, 0.925);
   }
 
   else if (p === 'bae_146') {
@@ -837,9 +872,14 @@ function buildSideFuselageAndNose(ac, ox, crownY, s, theme, winCY) {
     details = radomeSeam(0.18, 0.48, 0.89);
   }
 
-  if (p === 'bae_146' || p === 'fokker_70_100') {
-    // Clamshell tailcone speedbrake seam lines (`bae_146_200.png`, `fokker_100.jpeg`)
-    const abX = fusTipX - tl * (p === 'fokker_70_100' ? 0.24 : 0.32);
+  if (p === 'fokker_70_100') {
+    // Closed Fokker clamshell tailcone speedbrake hinge & center split seam (`fokker100_2.jpg` VH-UQG — airbrake stowed!)
+    const abX = fusTipX - tl * 0.20;
+    details += `<line x1="${abX.toFixed(1)}" y1="${(crownY + H * 0.06).toFixed(1)}" x2="${abX.toFixed(1)}" y2="${(apuMidY + apuHalfH + H * 0.14).toFixed(1)}" stroke="${st}" stroke-width="0.72" opacity="0.50"/>`;
+    details += `<line x1="${abX.toFixed(1)}" y1="${apuMidY.toFixed(1)}" x2="${(fusTipX + 0.4 * s).toFixed(1)}" y2="${apuMidY.toFixed(1)}" stroke="${st}" stroke-width="0.68" opacity="0.52"/>`;
+  } else if (p === 'bae_146') {
+    // Clamshell tailcone speedbrake seam lines (`bae_146_200.png`)
+    const abX = fusTipX - tl * 0.32;
     details += `<line x1="${abX.toFixed(1)}" y1="${(crownY + H * 0.12).toFixed(1)}" x2="${abX.toFixed(1)}" y2="${(bellyY - H * 0.32).toFixed(1)}" stroke="${st}" stroke-width="0.72" opacity="0.48"/>`;
     details += `<line x1="${abX.toFixed(1)}" y1="${apuMidY.toFixed(1)}" x2="${fusTipX.toFixed(1)}" y2="${apuMidY.toFixed(1)}" stroke="${st}" stroke-width="0.68" opacity="0.52"/>`;
   } else if (p === 'douglas_dc9_717') {
@@ -877,6 +917,7 @@ function buildSideEmpennage(ctx) {
   const isFalconTri = ac.tailType === 'trijet-cruciform';
   const isDC9 = p === 'douglas_dc9_717';
   const isCRJ = p === 'crj';
+  const isFokker = p === 'fokker_70_100';
   const isERJ145 = p === 'erj145';
   const isBAe = p === 'bae_146';
 
@@ -904,9 +945,9 @@ function buildSideEmpennage(ctx) {
   const rootBaseY = isGhost ? (crownY + H * 0.04) : (crownY + H * 0.34);
   const trailSeatY = isGhost ? (crownY + H * 0.18) : Math.min(crownY + H * 0.44, fuse.tailTipY + H * 0.02);
 
-  // Integrated forward-rounded T-tail bullet forehead cap (matched directly to g700_1, g600_1, g280_1, emb550_1, g550_1, Falcon 10X & CRJ700!)
+  // Integrated forward-rounded T-tail bullet forehead cap (matched directly to g700_1, g600_1, g280_1, emb550_1, g550_1, Falcon 10X, CRJ700 & Fokker 100!)
   const isModernGulfOr280 = p === 'gulf_g7' || p === 'gulf_g8' || p === 'gulf_g280' || p === 'praetor';
-  const capH = (isModernGulf ? 2.60 : (isG280 ? 2.45 : (isCRJ ? 2.35 : (isERJ145 ? 1.45 : (isModernGulfOr280 ? 2.30 : 2.15))))) * s;
+  const capH = (isModernGulf ? 2.60 : (isG280 ? 2.45 : (isCRJ ? 2.35 : (isFokker ? 2.05 : (isERJ145 ? 1.45 : (isModernGulfOr280 ? 2.30 : 2.15)))))) * s;
   const capBaseY = finTopY + capH;
   const capBaseX = rLeadX + effSweepDx * ((crownY - capBaseY) / Math.max(1, finH));
   const bulletFwd = (isModernGulf || isG280 ? 0.55 : (isModernGulfOr280 ? 0.82 : (isGulf || p === 'falcon_10x' || isCRJ ? 0.55 : 0.22))) * s;
@@ -933,11 +974,18 @@ function buildSideEmpennage(ctx) {
           `C ${(capBaseX + 4.30 * s).toFixed(1)} ${finTopY.toFixed(1)}, ${(tTrailX + 1.55 * s).toFixed(1)} ${(finTopY + 0.42 * s).toFixed(1)}, ${(tTrailX + 2.85 * s).toFixed(1)} ${(finTopY + 1.28 * s).toFixed(1)} ` +
           `Q ${(tTrailX + 2.95 * s).toFixed(1)} ${(finTopY + 1.72 * s).toFixed(1)}, ${(tTrailX + 2.20 * s).toFixed(1)} ${(finTopY + 1.88 * s).toFixed(1)} ` +
           `L ${(tTrailX - 0.05 * s).toFixed(1)} ${(finTopY + 2.38 * s).toFixed(1)}`
-        : (ac.tailType === 't-tail'
+        : (isFokker
+          // Fokker 70 / 100 low-crowned rounded T-tail bullet fairing (`fokker100_2.jpg` VH-UQG, `fokker100_1.jpg` VH-FKK)!
           ? `L ${capBaseX.toFixed(1)} ${capBaseY.toFixed(1)} ` +
-            `C ${(capBaseX - bulletFwd).toFixed(1)} ${(finTopY + capH * 0.26).toFixed(1)}, ${(capBaseX - bulletFwd * 0.35).toFixed(1)} ${finTopY.toFixed(1)}, ${(tLeadX + 1.15 * s).toFixed(1)} ${finTopY.toFixed(1)} ` +
-            `L ${(tTrailX + 0.35 * s).toFixed(1)} ${(finTopY + 0.48 * s).toFixed(1)}`
-          : `L ${(tLeadX - 0.35 * s).toFixed(1)} ${(finTopY + 0.40 * s).toFixed(1)} Q ${tLeadX.toFixed(1)} ${finTopY.toFixed(1)}, ${(tLeadX + 0.45 * s).toFixed(1)} ${finTopY.toFixed(1)} L ${tTrailX.toFixed(1)} ${(finTopY + 0.25 * s).toFixed(1)}`)));
+            `C ${(capBaseX + 0.18 * s).toFixed(1)} ${(finTopY + capH * 0.22).toFixed(1)}, ${(capBaseX + 0.72 * s).toFixed(1)} ${finTopY.toFixed(1)}, ${(capBaseX + 2.30 * s).toFixed(1)} ${finTopY.toFixed(1)} ` +
+            `C ${(capBaseX + 4.80 * s).toFixed(1)} ${finTopY.toFixed(1)}, ${(tTrailX + 1.40 * s).toFixed(1)} ${(finTopY + 0.42 * s).toFixed(1)}, ${(tTrailX + 2.75 * s).toFixed(1)} ${(finTopY + 1.05 * s).toFixed(1)} ` +
+            `L ${(tTrailX + 2.55 * s).toFixed(1)} ${(finTopY + 1.58 * s).toFixed(1)} ` +
+            `L ${(tTrailX - 0.05 * s).toFixed(1)} ${(finTopY + 2.15 * s).toFixed(1)}`
+          : (ac.tailType === 't-tail'
+            ? `L ${capBaseX.toFixed(1)} ${capBaseY.toFixed(1)} ` +
+              `C ${(capBaseX - bulletFwd).toFixed(1)} ${(finTopY + capH * 0.26).toFixed(1)}, ${(capBaseX - bulletFwd * 0.35).toFixed(1)} ${finTopY.toFixed(1)}, ${(tLeadX + 1.15 * s).toFixed(1)} ${finTopY.toFixed(1)} ` +
+              `L ${(tTrailX + 0.35 * s).toFixed(1)} ${(finTopY + 0.48 * s).toFixed(1)}`
+            : `L ${(tLeadX - 0.35 * s).toFixed(1)} ${(finTopY + 0.40 * s).toFixed(1)} Q ${tLeadX.toFixed(1)} ${finTopY.toFixed(1)}, ${(tLeadX + 0.45 * s).toFixed(1)} ${finTopY.toFixed(1)} L ${tTrailX.toFixed(1)} ${(finTopY + 0.25 * s).toFixed(1)}`)))) ;
 
   let finBehind = '';
 
@@ -976,6 +1024,22 @@ function buildSideEmpennage(ctx) {
       `L ${tTrailX.toFixed(1)} ${(finTopY + 0.28 * s).toFixed(1)} ` +
       `L ${rTrailSeatX.toFixed(1)} ${trailSeatY.toFixed(1)} ` +
       `L ${(finJoinX - 3.6 * s).toFixed(1)} ${rootBaseY.toFixed(1)} Z`;
+  } else if (isFokker) {
+    // Fokker 70 / 100 signature long straight triangular dorsal fin strake (`fokker100_2.jpg` VH-UQG, `fokker100_1.jpg` VH-FKK)!
+    // Starts ~11.4 ft ahead of fin root LE right over aft Tay nacelle, climbs straight to 24% fin height, C1-sweeps into 40° fin LE!
+    const fDorsalX = rLeadX - 11.4 * s;
+    const kX = rLeadX + effSweepDx * 0.24;
+    const kY = crownY - finH * 0.24;
+    const dJoinX = fDorsalX + (kX - fDorsalX) * 0.74;
+    const dJoinY = crownY + 0.5 + (kY - (crownY + 0.5)) * 0.70;
+    const fJoinX = rLeadX + effSweepDx * 0.36;
+    const fJoinY = crownY - finH * 0.36;
+    finPath = `M ${fDorsalX.toFixed(1)} ${(crownY + 0.5).toFixed(1)} ` +
+      `L ${dJoinX.toFixed(1)} ${dJoinY.toFixed(1)} ` +
+      `C ${(kX - 0.1 * s).toFixed(1)} ${(kY + 0.45 * s).toFixed(1)}, ${(rLeadX + effSweepDx * 0.26).toFixed(1)} ${(crownY - finH * 0.26).toFixed(1)}, ${fJoinX.toFixed(1)} ${fJoinY.toFixed(1)} ` +
+      `${tCapSeg} ` +
+      `L ${rTrailX.toFixed(1)} ${trailSeatY.toFixed(1)} ` +
+      `L ${fDorsalX.toFixed(1)} ${rootBaseY.toFixed(1)} Z`;
   } else if (isCRJ) {
     // Bombardier Challenger / CRJ compact horizontal dorsal ram-air scoop sitting cleanly RIGHT BEHIND the CF34 fan cowl (`grid_crj700_tail.png`, `bombardier_crj200.jpeg`)!
     // C1-continuous concave sweep into the fin leading edge (control point P2 collinear on fin LE ray -> zero knee!)
@@ -1037,12 +1101,12 @@ function buildSideEmpennage(ctx) {
   finBehind += `<path d="${finPath}" fill="${finFill}" fill-opacity="${finOp}" stroke="${strokeCol}" stroke-width="${isGhost ? 1.5 : 1.15}" ${isGhost ? 'stroke-dasharray="5,3"' : ''}/>`;
   if (!isGhost) {
     // Fin tip cap seam & rudder hinge line
-    if (isModernGulf || isG280 || isCRJ) {
-      // Lower rudder cutout + full-chord rudder hinge beneath proud T-tail bullet (`OO-WEG` g700_1.jpg, `N28GL` g280_1.jpg, `grid_crj700_tail.png`)
-      const rudTopY = finTopY + (isG280 ? 3.05 : (isCRJ ? 2.52 : 2.75)) * s;
-      const rudTopX = tTrailX - effTipPx * (isG280 ? 0.28 : (isCRJ ? 0.30 : 0.24));
-      const rudBotX = rTrailX - (rTrailX - rLeadX) * (isCRJ ? 0.28 : 0.26);
-      const rudBotY = crownY + H * (isCRJ ? 0.10 : 0.08);
+    if (isModernGulf || isG280 || isCRJ || isFokker) {
+      // Lower rudder cutout + full-chord rudder hinge beneath proud T-tail bullet (`OO-WEG`, `N28GL`, `grid_crj700_tail.png`, `VH-UQG`)
+      const rudTopY = finTopY + (isG280 ? 3.05 : (isCRJ ? 2.52 : (isFokker ? 2.30 : 2.75))) * s;
+      const rudTopX = tTrailX - effTipPx * (isG280 ? 0.28 : (isCRJ ? 0.30 : (isFokker ? 0.28 : 0.24)));
+      const rudBotX = rTrailX - (rTrailX - rLeadX) * (isCRJ ? 0.28 : (isFokker ? 0.26 : 0.26));
+      const rudBotY = crownY + H * (isCRJ ? 0.10 : (isFokker ? 0.085 : 0.08));
       finBehind += `<path d="M ${rudTopX.toFixed(1)} ${rudTopY.toFixed(1)} L ${rudBotX.toFixed(1)} ${rudBotY.toFixed(1)} L ${(rTrailX - 0.1 * s).toFixed(1)} ${(rudBotY + 0.18 * s).toFixed(1)}" fill="none" stroke="${strokeCol}" stroke-width="0.72" opacity="0.56"/>`;
     } else {
       if (ac.tailType === 't-tail') {
@@ -1124,14 +1188,14 @@ function buildSideEmpennage(ctx) {
   };
 
   if (ac.tailType === 't-tail') {
-    if (isModernGulf || isG280 || isCRJ) {
-      // Sleek tapered horizontal tailplane seated mid-bullet (`OO-WEG`, `N5456W`, `N28GL`, `grid_crj700_tail.png`)!
-      const stabY = finTopY + (isG280 ? 1.55 : (isCRJ ? 1.38 : 2.02)) * s;
-      const stabLeadX = capBaseX + (isG280 ? 0.65 : (isCRJ ? 0.55 : 0.55)) * s;
-      const stabEndX = Math.max(overallTailX, tTrailX + (isG280 ? 5.8 : (isCRJ ? 4.3 : 6.4)) * s);
+    if (isModernGulf || isG280 || isCRJ || isFokker) {
+      // Sleek tapered horizontal tailplane seated mid-bullet (`OO-WEG`, `N5456W`, `N28GL`, `grid_crj700_tail.png`, `VH-UQG`)!
+      const stabY = finTopY + (isG280 ? 1.55 : (isCRJ ? 1.38 : (isFokker ? 1.48 : 2.02))) * s;
+      const stabLeadX = capBaseX + (isG280 ? 0.65 : (isCRJ ? 0.55 : (isFokker ? 0.50 : 0.55))) * s;
+      const stabEndX = Math.max(overallTailX, tTrailX + (isG280 ? 5.8 : (isCRJ ? 4.3 : (isFokker ? 6.8 : 6.4))) * s);
       const sLen = Math.max(4, stabEndX - stabLeadX);
-      const hT = (isG280 ? 0.82 : (isCRJ ? 0.92 : 0.94)) * s;
-      const yTr = stabY + (isG280 ? -0.68 : (isCRJ ? 0.72 : -0.14)) * s;
+      const hT = (isG280 ? 0.82 : (isCRJ ? 0.92 : (isFokker ? 0.90 : 0.94))) * s;
+      const yTr = stabY + (isG280 ? -0.68 : (isCRJ ? 0.72 : (isFokker ? -0.28 : -0.14))) * s;
       hStabFront += `<path d="M ${stabLeadX.toFixed(1)} ${stabY.toFixed(1)} ` +
         `C ${(stabLeadX + sLen * 0.08).toFixed(1)} ${(stabY - hT * 0.52).toFixed(1)}, ${(stabLeadX + sLen * 0.42).toFixed(1)} ${(stabY - hT * 0.40).toFixed(1)}, ${stabEndX.toFixed(1)} ${(yTr - hT * 0.03).toFixed(1)} ` +
         `L ${stabEndX.toFixed(1)} ${(yTr + hT * 0.04).toFixed(1)} ` +
